@@ -1,0 +1,18 @@
+<script setup>
+import { computed } from 'vue'
+import PublicLayout from '@/app/layouts/PublicLayout.vue'
+import TacticalLayout from '@/app/layouts/TacticalLayout.vue'
+import { useSystemStore } from '@/shared/stores/useSystemStore'
+
+const systemStore = useSystemStore()
+
+const activeLayout = computed(() =>
+  systemStore.isTacticalMode ? TacticalLayout : PublicLayout,
+)
+</script>
+
+<template>
+  <component :is="activeLayout">
+    <RouterView />
+  </component>
+</template>
