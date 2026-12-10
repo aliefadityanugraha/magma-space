@@ -1,49 +1,118 @@
 import axios from 'axios'
 import { buildUrl, joinPaths } from './urlBuilder'
 
-const TOKEN_KEY = 'magma_auth_token'
-let cachedToken = null
+const SESSION_KEY = 'magma_auth_session'
+let cachedSession = null
 
 /**
- * Mengambil token autentikasi dari memori atau `localStorage`.
+ * Mengecek apakah token sudah melewati batas kedaluwarsa PVMBG.
+ * Sesuai dokumentasi, token habis pada akhir hari `expired_at`: `00:00 UTC` (`07:00 WIB`) keesokan harinya.
  *
- * @returns {string | null} Token Bearer yang tersimpan, atau `null` jika belum login.
+ * @param {string | null | undefined} expiredAt - Tanggal kedaluwarsa dari API (misal `'2026-12-31'`).
+ * @returns {boolean} `true` jika token sudah kedaluwarsa, `false` jika masih berlaku.
  */
-export function getAuthToken() {
-  if (cachedToken) return cachedToken
-  try {
-    return window?.localStorage?.getItem(TOKEN_KEY) || null
-  } catch {
-    return null
-  }
+export function isTokenExpired(expiredAt) {
+  if (!expiredAt || typeof expiredAt !== 'string') return false
+
+  const match = expiredAt.trim().match(/^(\d{4})-(\d{2})-(\d{2})/)
+  if (!match) return false
+
+  const year = Number(match[1])
+  const month = Number(match[2])
+  const day = Number(match[3])
+
+  // 00:00:00 UTC pada hari berikutnya (= 07:00 WIB hari berikutnya)
+  const expiresAtMs = Date.UTC(year, month - 1, day + 1, 0, 0, 0)
+  return Date.now() >= expiresAtMs
 }
 
 /**
- * Menyimpan atau menghapus token autentikasi di memori dan `localStorage`.
+ * Mengambil sesi autentikasi aktif (`token`, `type`, `daysRemaining`, `expiredAt`)
+ * dari memori atau `localStorage`. Jika sudah kedaluwarsa, sesi otomatis dihapus.
  *
- * @param {string | null} token - Token JWT/Bearer. Kirim `null` untuk menghapus token.
+ * @returns {{ token: string, type: string, daysRemaining: number | null, expiredAt: string } | null}
+ */
+export function getAuthSession() {
+  if (!cachedSession) {
+    try {
+      const saved = window?.localStorage?.getItem(SESSION_KEY)
+      cachedSession = saved ? JSON.parse(saved) : null
+    } catch {
+      cachedSession = null
+    }
+  }
+
+  if (!cachedSession?.token) return null
+
+  if (isTokenExpired(cachedSession.expiredAt)) {
+    clearAuthToken()
+    return null
+  }
+
+  return cachedSession
+}
+
+/**
+ * Menyimpan sesi autentikasi lengkap ke memori dan `localStorage`.
+ *
+ * @param {{ token: string, type?: string, daysRemaining?: number | null, expiredAt?: string } | null} session - Data sesi dari login.
  * @returns {void}
  */
-export function setAuthToken(token) {
-  cachedToken = typeof token === 'string' && token.trim() ? token.trim() : null
+export function setAuthSession(session) {
+  if (!session?.token) {
+    clearAuthToken()
+    return
+  }
+
+  cachedSession = {
+    token: String(session.token).trim(),
+    type: session.type || 'Bearer',
+    daysRemaining: session.daysRemaining ?? null,
+    expiredAt: session.expiredAt || '',
+  }
+
   try {
-    if (cachedToken) {
-      window?.localStorage?.setItem(TOKEN_KEY, cachedToken)
-    } else {
-      window?.localStorage?.removeItem(TOKEN_KEY)
-    }
+    window?.localStorage?.setItem(SESSION_KEY, JSON.stringify(cachedSession))
   } catch {
     // Abaikan jika browser memblokir akses localStorage
   }
 }
 
 /**
- * Menghapus token autentikasi yang sedang tersimpan.
+ * Mengambil string Bearer token yang masih aktif.
+ *
+ * @returns {string | null} Token Bearer aktif atau `null`.
+ */
+export function getAuthToken() {
+  return getAuthSession()?.token || null
+}
+
+/**
+ * Shortcut untuk menyimpan token Bearer saja (tanpa metadata tambahan).
+ *
+ * @param {string | null} token - Token Bearer, atau `null` untuk menghapus.
+ * @returns {void}
+ */
+export function setAuthToken(token) {
+  if (!token) {
+    clearAuthToken()
+    return
+  }
+  setAuthSession({ token, type: 'Bearer', daysRemaining: null, expiredAt: '' })
+}
+
+/**
+ * Menghapus sesi dan token autentikasi dari memori serta `localStorage`.
  *
  * @returns {void}
  */
 export function clearAuthToken() {
-  setAuthToken(null)
+  cachedSession = null
+  try {
+    window?.localStorage?.removeItem(SESSION_KEY)
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
 }
 
 /**
@@ -58,20 +127,25 @@ export const httpClient = axios.create({
   },
 })
 
-// Sisipkan Bearer token secara otomatis jika belum diisi manual di header request
+// Sisipkan header Authorization: Bearer {token} secara otomatis pada setiap request
 httpClient.interceptors.request.use((config) => {
-  const token = getAuthToken()
-  if (token && !config.headers?.Authorization) {
-    config.headers = { ...config.headers, Authorization: `Bearer ${token}` }
+  const session = getAuthSession()
+  if (session?.token && !config.headers?.Authorization) {
+    config.headers = {
+      ...config.headers,
+      Authorization: `${session.type || 'Bearer'} ${session.token}`,
+    }
   }
   return config
 })
 
 /**
- * Menormalisasi semua error Axios maupun error validasi menjadi objek aman anti-crash.
+ * Menormalisasi error Axios maupun error validasi menjadi objek aman anti-crash.
+ * Mendukung deteksi `401` (token/app_id dicabut), `403` (app_id nonaktif/kedaluwarsa),
+ * dan `429` (rate limit beserta detik tunggu dari header `Retry-After`).
  *
  * @param {any} error - Objek error dari Axios atau blok `try/catch`.
- * @returns {{ ok: false, status: number, message: string, data: null, isCanceled?: boolean }} Format error standar.
+ * @returns {{ ok: false, status: number, message: string, data: null, retryAfter?: number | null, isCanceled?: boolean }}
  */
 export function normalizeApiError(error) {
   if (axios.isCancel(error) || error?.code === 'ERR_CANCELED') {
@@ -83,9 +157,32 @@ export function normalizeApiError(error) {
   }
 
   if (error?.response) {
-    const { status, data } = error.response
-    const message = data?.message || data?.error || error.message || 'Terjadi kesalahan server.'
-    return { ok: false, status: status ?? 500, message: String(message), data: null }
+    const { status, data, headers } = error.response
+    const serverMessage = data?.message || data?.error || error.message
+
+    // Jika 401 saat sudah punya token (misal app_id dicabut/nonaktif), bersihkan token lokal
+    if (status === 401 && error.config?.headers?.Authorization) {
+      clearAuthToken()
+    }
+
+    if (status === 429) {
+      const retryHeader = headers?.['retry-after'] ?? headers?.['Retry-After']
+      const retryAfter = retryHeader ? Number(retryHeader) : null
+      return {
+        ok: false,
+        status: 429,
+        message: String(serverMessage || 'Batas percobaan login tercapai. Coba lagi nanti.'),
+        retryAfter: Number.isFinite(retryAfter) ? retryAfter : null,
+        data: null,
+      }
+    }
+
+    return {
+      ok: false,
+      status: status ?? 500,
+      message: String(serverMessage || 'Terjadi kesalahan server.'),
+      data: null,
+    }
   }
 
   if (error?.request) {
@@ -101,18 +198,11 @@ export function normalizeApiError(error) {
 }
 
 /**
- * Membuat wrapper client berbasis prefix/versi (misal `'/auth'`, `'/v1'`, `'/v2/volcano'`)
+ * Membuat wrapper client berbasis prefix/versi (misal `'/api/v2'`, `'/api/v1'`)
  * di atas satu `httpClient` inti tanpa menduplikasi konfigurasi Axios.
  *
  * @param {string} [prefix=''] - Prefix atau versi path API.
- * @returns {{
- *   request: Function,
- *   get: Function,
- *   post: Function,
- *   put: Function,
- *   patch: Function,
- *   delete: Function
- * }} Client siap pakai dengan respons standar `{ ok, status, message, data }`.
+ * @returns {{ request: Function, get: Function, post: Function, put: Function, patch: Function, delete: Function }}
  */
 export function createServiceClient(prefix = '') {
   /**
@@ -120,9 +210,9 @@ export function createServiceClient(prefix = '') {
    * lalu meneruskan respons mentah ke `adapter` (jika ada).
    *
    * @param {string} method - Metode HTTP (`'GET'`, `'POST'`, `'PUT'`, `'PATCH'`, `'DELETE'`).
-   * @param {string} path - Path endpoint (bisa mengandung placeholder seperti `'/volcano/:id'`).
+   * @param {string} path - Path endpoint (mendukung placeholder seperti `'/volcano/:id'`).
    * @param {object} [options={}] - Opsi request (`body`, `config`, `adapter`).
-   * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>} Hasil request standar.
+   * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
    */
   async function request(method, path, { body = null, config = {}, adapter = null } = {}) {
     try {
@@ -152,7 +242,7 @@ export function createServiceClient(prefix = '') {
      *
      * @param {string} path - Path endpoint.
      * @param {object} [config={}] - Konfigurasi Axios (`params`, `headers`, `signal`, `pathParams`).
-     * @param {Function | null} [adapter=null] - Fungsi adapter untuk menormalisasi respons mentah.
+     * @param {Function | null} [adapter=null] - Adapter normalisasi respons.
      * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
      */
     get: (path, config = {}, adapter = null) => request('GET', path, { config, adapter }),
@@ -161,9 +251,9 @@ export function createServiceClient(prefix = '') {
      * Mengirim request HTTP `POST`.
      *
      * @param {string} path - Path endpoint.
-     * @param {any} [body=null] - Payload data yang dikirim.
-     * @param {object} [config={}] - Konfigurasi Axios tambahan.
-     * @param {Function | null} [adapter=null] - Fungsi adapter opsional.
+     * @param {any} [body=null] - Payload body request.
+     * @param {object} [config={}] - Konfigurasi Axios tambahan (`params`, `headers`, `signal`).
+     * @param {Function | null} [adapter=null] - Adapter normalisasi respons.
      * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
      */
     post: (path, body = null, config = {}, adapter = null) =>
@@ -173,9 +263,9 @@ export function createServiceClient(prefix = '') {
      * Mengirim request HTTP `PUT`.
      *
      * @param {string} path - Path endpoint.
-     * @param {any} [body=null] - Payload data yang dikirim.
+     * @param {any} [body=null] - Payload body request.
      * @param {object} [config={}] - Konfigurasi Axios tambahan.
-     * @param {Function | null} [adapter=null] - Fungsi adapter opsional.
+     * @param {Function | null} [adapter=null] - Adapter normalisasi respons.
      * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
      */
     put: (path, body = null, config = {}, adapter = null) =>
@@ -187,7 +277,7 @@ export function createServiceClient(prefix = '') {
      * @param {string} path - Path endpoint.
      * @param {any} [body=null] - Payload perubahan parsial.
      * @param {object} [config={}] - Konfigurasi Axios tambahan.
-     * @param {Function | null} [adapter=null] - Fungsi adapter opsional.
+     * @param {Function | null} [adapter=null] - Adapter normalisasi respons.
      * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
      */
     patch: (path, body = null, config = {}, adapter = null) =>
@@ -198,7 +288,7 @@ export function createServiceClient(prefix = '') {
      *
      * @param {string} path - Path endpoint.
      * @param {object} [config={}] - Konfigurasi Axios tambahan.
-     * @param {Function | null} [adapter=null] - Fungsi adapter opsional.
+     * @param {Function | null} [adapter=null] - Adapter normalisasi respons.
      * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
      */
     delete: (path, config = {}, adapter = null) => request('DELETE', path, { config, adapter }),

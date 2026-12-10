@@ -1,9 +1,9 @@
 /**
- * Daftar prefix versi API MAGMA yang didukung.
+ * Daftar prefix versi API MAGMA (`/api/v1/**`, `/api/v2/**`).
  */
 export const MAGMA_VERSIONS = {
-  v1: '/v1',
-  v2: '/v2',
+  v1: '/api/v1',
+  v2: '/api/v2',
 }
 
 /**

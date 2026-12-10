@@ -1,17 +1,12 @@
 <script setup></script>
 
 <template>
-  <section>
-    <h1>Evakuasi</h1>
-    <nav class="sub-nav">
-      <RouterLink :to="{ name: 'evacuation-logistics' }">Logistik</RouterLink>
+  <section class="space-y-4">
+    <h1 class="text-2xl font-bold">Evakuasi</h1>
+    <nav class="flex gap-4 text-sm font-medium text-blue-600">
+      <RouterLink :to="{ name: 'evacuation-logistics' }" class="hover:underline">
+        Logistik
+      </RouterLink>
     </nav>
   </section>
 </template>
-
-<style scoped>
-.sub-nav {
-  display: flex;
-  gap: 1rem;
-}
-</style>

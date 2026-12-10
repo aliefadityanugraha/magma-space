@@ -10,6 +10,9 @@ export { landslideApi } from './modules/landslideApi'
 export {
   httpClient,
   createServiceClient,
+  isTokenExpired,
+  getAuthSession,
+  setAuthSession,
   getAuthToken,
   setAuthToken,
   clearAuthToken,

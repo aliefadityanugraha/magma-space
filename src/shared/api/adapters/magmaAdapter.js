@@ -164,36 +164,20 @@ export function adaptLandslideList(raw) {
 }
 
 /**
- * Menormalisasi data profil pengguna dari endpoint autentikasi.
+ * Menormalisasi respons login token Bearer PVMBG MAGMA API.
+ * Field standar: `token`, `type` (`"Bearer"`), `daysRemaining`, dan `expiredAt`.
  *
- * @param {any} raw - Data mentah profil pengguna.
- * @returns {object | null} Data user siap pakai atau `null`.
- */
-export function adaptAuthUser(raw) {
-  const item = extractObject(raw)
-  if (!item) return null
-
-  return {
-    id: toText(item.id ?? item.user_id),
-    name: toText(item.name ?? item.full_name ?? item.username),
-    email: toText(item.email),
-    role: toText(item.role, 'public'),
-  }
-}
-
-/**
- * Menormalisasi data sesi login/refresh token dari endpoint autentikasi.
- *
- * @param {any} raw - Respons mentah login atau refresh token.
- * @returns {object | null} Objek sesi `{ token, refreshToken, user }` atau `null`.
+ * @param {any} raw - Respons mentah dari endpoint login.
+ * @returns {{ token: string, type: string, daysRemaining: number | null, expiredAt: string } | null}
  */
 export function adaptAuthSession(raw) {
   const item = extractObject(raw)
   if (!item) return null
 
   return {
-    token: toText(item.token ?? item.access_token ?? item.accessToken),
-    refreshToken: toText(item.refresh_token ?? item.refreshToken),
-    user: item.user ? adaptAuthUser(item.user) : null,
+    token: toText(item.token),
+    type: toText(item.type, 'Bearer'),
+    daysRemaining: toNumber(item.days_remaining ?? item.daysRemaining),
+    expiredAt: toText(item.expired_at ?? item.expiredAt),
   }
 }

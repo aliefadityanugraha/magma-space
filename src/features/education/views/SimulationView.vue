@@ -1,7 +1,7 @@
 <script setup></script>
 
 <template>
-  <section>
-    <h1>Simulasi</h1>
+  <section class="space-y-4">
+    <h1 class="text-2xl font-bold">Simulasi</h1>
   </section>
 </template>

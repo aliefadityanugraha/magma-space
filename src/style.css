@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+
+/* Semantic Theme Tokens untuk 4 Tingkat Bahaya Geologi (MAGMA Indonesia) */
+@theme {
+  /* Level I - Normal (Hijau) */
+  --color-hazard-normal: #16a34a;
+  --color-hazard-normal-bg: #dcfce7;
+  --color-hazard-normal-text: #166534;
+
+  /* Level II - Waspada (Kuning) */
+  --color-hazard-waspada: #ca8a04;
+  --color-hazard-waspada-bg: #fef9c3;
+  --color-hazard-waspada-text: #854d0e;
+
+  /* Level III - Siaga (Oranye) */
+  --color-hazard-siaga: #ea580c;
+  --color-hazard-siaga-bg: #ffedd5;
+  --color-hazard-siaga-text: #9a3412;
+
+  /* Level IV - Awas (Merah) */
+  --color-hazard-awas: #dc2626;
+  --color-hazard-awas-bg: #fee2e2;
+  --color-hazard-awas-text: #991b1b;
+}
+
+/* Utilitas komponen minimal untuk tombol yang sering dipakai ulang */
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-700 cursor-pointer;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100 cursor-pointer;
+  }
+}
