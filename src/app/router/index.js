@@ -4,10 +4,6 @@ import educationRoutes from '@/features/education/routes'
 import evacuationRoutes from '@/features/evacuation/routes'
 
 const routes = [
-  {
-    path: '/',
-    redirect: { name: 'information' },
-  },
   ...informationRoutes,
   ...educationRoutes,
   ...evacuationRoutes,

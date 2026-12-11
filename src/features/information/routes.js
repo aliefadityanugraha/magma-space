@@ -1,11 +1,13 @@
 export default [
   {
-    path: '/informasi',
+    path: '/',
     name: 'information',
+    alias: '/informasi',
     component: () => import('./views/InformationView.vue'),
     meta: {
-      title: 'Informasi Geologi',
+      title: 'Peta Siaga — Informasi Kebencanaan Geologi Indonesia',
       pillar: 'information',
+      fullWidth: true,
     },
   },
 ]

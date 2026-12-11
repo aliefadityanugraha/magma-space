@@ -1,12 +1,29 @@
 <script setup>
+import { useRoute } from 'vue-router'
 import AppNavbar from '@/shared/components/AppNavbar.vue'
+import InformationModals from '@/features/information/components/InformationModals.vue'
+
+const route = useRoute()
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-900">
+  <div
+    :class="
+      route.meta?.fullWidth
+        ? 'h-screen flex flex-col overflow-hidden bg-[#E6ECEB] text-ink font-sans'
+        : 'min-h-screen flex flex-col bg-paper text-ink font-sans'
+    "
+  >
     <AppNavbar />
-    <main class="mx-auto max-w-6xl px-4 py-6">
+    <main
+      :class="
+        route.meta?.fullWidth
+          ? 'w-full flex-1 min-h-0 flex flex-col'
+          : 'mx-auto w-full max-w-6xl px-4 py-6 flex-1'
+      "
+    >
       <slot />
     </main>
+    <InformationModals />
   </div>
 </template>
