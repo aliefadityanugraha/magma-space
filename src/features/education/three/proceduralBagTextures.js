@@ -266,3 +266,67 @@ export function createPedestalDegreeRingTexture() {
   texture.anisotropy = 4
   return texture
 }
+
+/**
+ * Tekstur lantai studio topografi lembut (`PlaneGeometry`) dengan radial alpha fade
+ * serta cincin koordinat konsentris tipis berwarna `#cbd5e1` di bawah pedestal tas.
+ */
+export function createStudioTopoFloorTexture() {
+  const size = 1024
+  const cx = size / 2
+  const cy = size / 2
+  const canvas = createCanvas(size, size)
+  const ctx = canvas.getContext('2d')
+
+  ctx.clearRect(0, 0, size, size)
+
+  // Kisi koordinat studio halus (#cbd5e1)
+  ctx.strokeStyle = 'rgba(203, 213, 225, 0.7)'
+  ctx.lineWidth = 1.1
+  for (let i = 0; i <= size; i += 64) {
+    ctx.beginPath()
+    ctx.moveTo(i, 0)
+    ctx.lineTo(i, size)
+    ctx.stroke()
+
+    ctx.beginPath()
+    ctx.moveTo(0, i)
+    ctx.lineTo(size, i)
+    ctx.stroke()
+  }
+
+  // Cincin koordinat konsentris tipis mengelilingi pedestal
+  const ringRadii = [110, 175, 240, 315, 395, 465]
+  ringRadii.forEach((r, idx) => {
+    ctx.strokeStyle = idx % 2 === 0 ? 'rgba(148, 163, 184, 0.72)' : 'rgba(203, 213, 225, 0.85)'
+    ctx.lineWidth = idx % 2 === 0 ? 1.8 : 1.2
+    ctx.beginPath()
+    ctx.arc(cx, cy, r, 0, Math.PI * 2)
+    ctx.stroke()
+  })
+
+  // Garis sumbu silang halus
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.45)'
+  ctx.lineWidth = 1.2
+  ctx.beginPath()
+  ctx.moveTo(cx, 36)
+  ctx.lineTo(cx, size - 36)
+  ctx.moveTo(36, cy)
+  ctx.lineTo(size - 36, cy)
+  ctx.stroke()
+
+  // Masker Radial Alpha Fade agar menyatu mulus ke lantai studio tanpa garis tepi kaku
+  ctx.globalCompositeOperation = 'destination-in'
+  const mask = ctx.createRadialGradient(cx, cy, size * 0.08, cx, cy, size * 0.48)
+  mask.addColorStop(0, 'rgba(0, 0, 0, 0.65)')
+  mask.addColorStop(0.58, 'rgba(0, 0, 0, 0.42)')
+  mask.addColorStop(1, 'rgba(0, 0, 0, 0)')
+  ctx.fillStyle = mask
+  ctx.fillRect(0, 0, size, size)
+  ctx.globalCompositeOperation = 'source-over'
+
+  const texture = new THREE.CanvasTexture(canvas)
+  texture.colorSpace = THREE.SRGBColorSpace
+  texture.anisotropy = 4
+  return texture
+}

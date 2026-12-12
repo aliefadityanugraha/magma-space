@@ -35,6 +35,7 @@ const webglError = ref(null)
 // Kontrol visibilitas overlay sidebar (auto-hide saat user berinteraksi dengan 3D)
 const isLeftVisible = ref(true)
 const isRightVisible = ref(false)
+const isSheetCollapsed = ref(false)
 const is3DInteracting = ref(false)
 
 // State Tur 3D Terpandu (12 fenomena berurutan)
@@ -63,7 +64,7 @@ const tourTerms = computed(() => {
 })
 
 function isCompactViewport() {
-  return typeof window !== 'undefined' && window.innerWidth < 1024
+  return typeof window !== 'undefined' && window.innerWidth < 768
 }
 
 function handleOpenLeftSidebar() {
@@ -88,6 +89,7 @@ function goToTourStep(index) {
   educationStore.setExpandedLetter(String(term.letter || term.title?.[0] || 'A').toUpperCase())
   educationStore.selectTerm(term)
   isRightVisible.value = true
+  isSheetCollapsed.value = false
   if (isCompactViewport()) isLeftVisible.value = false
 }
 
@@ -116,7 +118,8 @@ function handleSelectFromSidebar(term) {
   isTourActive.value = false
   educationStore.selectTerm(term)
   isRightVisible.value = true
-  // Di layar mobile & tablet (< 1024px), tutup sidebar kiri agar area 3D tetap lega
+  isSheetCollapsed.value = false
+  // Di layar mobile (< 768px), tutup drawer kiri otomatis & buka bottom sheet detail
   if (isCompactViewport()) {
     isLeftVisible.value = false
   }
@@ -125,8 +128,8 @@ function handleSelectFromSidebar(term) {
 function handleSelectFromPin(term) {
   isTourActive.value = false
   educationStore.selectTerm(term)
-  // Saat klik pin 3D, Sidebar Kanan otomatis muncul sementara Sidebar Kiri tetap sesuai kondisi terakhir
   isRightVisible.value = true
+  isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
   }
@@ -138,6 +141,7 @@ function handleSelectRelatedTerm(term) {
   educationStore.setExpandedLetter(String(term.letter || term.title?.[0] || 'A').toUpperCase())
   educationStore.selectTerm(term)
   isRightVisible.value = true
+  isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
   }
@@ -146,6 +150,7 @@ function handleSelectRelatedTerm(term) {
 function handleCloseRightSidebar() {
   isTourActive.value = false
   isRightVisible.value = false
+  isSheetCollapsed.value = false
   educationStore.clearActiveTerm()
   diorama?.setHighlight(null)
   syncPinStates()
@@ -172,12 +177,13 @@ function createPinEntry(term, fallbackMarkerPos) {
   button.style.transition =
     'opacity 0.25s ease, transform 0.25s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease'
   button.className =
-    'flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2.5 py-1 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-sky-600 hover:bg-sky-600 hover:text-white sm:text-[11px]'
+    'flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-sky-600 hover:bg-sky-600 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]'
 
   const dot = document.createElement('span')
-  dot.className = 'inline-block h-2 w-2 shrink-0 rounded-full bg-sky-600'
+  dot.className = 'inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-sky-600 sm:h-2 sm:w-2'
 
   const label = document.createElement('span')
+  label.className = 'max-w-[115px] truncate sm:max-w-none'
   label.textContent = term.title
 
   button.appendChild(dot)
@@ -193,7 +199,9 @@ function createPinEntry(term, fallbackMarkerPos) {
   const object = new CSS2DObject(wrapper)
   object.userData.id = term.id
   if (term.pinPos) {
-    object.position.set(term.pinPos.x, term.pinPos.y, term.pinPos.z)
+    // Geser pin pesisir/tsunami 1.2 unit lebih ke dalam agar tidak menabrak tepi kanan layar HP
+    const insetX = term.zoneId === 'tsunami' ? term.pinPos.x - 1.2 : term.pinPos.x
+    object.position.set(insetX, term.pinPos.y, term.pinPos.z)
   } else if (fallbackMarkerPos) {
     object.position.copy(fallbackMarkerPos)
   } else {
@@ -222,7 +230,9 @@ function syncPinStates() {
     }
   })
   if (sceneManager && diorama) {
-    updateOcclusion(sceneManager.camera, diorama.terrainMesh, pinEntries, activeId, { dimInactive: true })
+    updateOcclusion(sceneManager.camera, diorama.terrainMesh, pinEntries, activeId, {
+      dimInactive: true,
+    })
   }
 }
 
@@ -270,19 +280,26 @@ onMounted(() => {
     diorama = buildGeologyDiorama()
     sceneManager.scene.add(diorama.group)
 
-    // Auto-hide kedua sidebar begitu pengguna mulai drag / zoom / pan di kanvas 3D
+    // Auto-hide / collapse panel saat pengguna mulai drag / zoom / pan di kanvas 3D
     const onInteractStart = () => {
       is3DInteracting.value = true
       isTourActive.value = false
       isLeftVisible.value = false
-      isRightVisible.value = false
+      if (isCompactViewport()) {
+        if (isRightVisible.value && activeTerm.value) {
+          isSheetCollapsed.value = true
+        }
+      } else {
+        isRightVisible.value = false
+      }
     }
     const onInteractEnd = () => {
       is3DInteracting.value = false
     }
     sceneManager.controls.addEventListener('start', onInteractStart)
     sceneManager.controls.addEventListener('end', onInteractEnd)
-    removeControlsStart = () => sceneManager?.controls?.removeEventListener('start', onInteractStart)
+    removeControlsStart = () =>
+      sceneManager?.controls?.removeEventListener('start', onInteractStart)
     removeControlsEnd = () => sceneManager?.controls?.removeEventListener('end', onInteractEnd)
 
     educationStore.featured3DTerms.forEach((term) => {
@@ -302,7 +319,10 @@ onMounted(() => {
       isRightVisible.value = !isCompactViewport()
     } else if (educationStore.activeTerm) {
       if (educationStore.has3DVisual(educationStore.activeTerm)) {
-        diorama.setHighlight(educationStore.activeTerm.zoneId, educationStore.activeTerm.pinPos || null)
+        diorama.setHighlight(
+          educationStore.activeTerm.zoneId,
+          educationStore.activeTerm.pinPos || null,
+        )
       }
       isRightVisible.value = !isCompactViewport()
     }
@@ -388,7 +408,7 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Buka Panel Glosarium Geologi"
-      class="absolute left-3 top-3 z-30 inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4"
+      class="absolute left-3 top-3 z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4 sm:gap-2 sm:px-3.5 sm:py-2"
       :class="
         isLeftVisible
           ? 'pointer-events-none scale-75 opacity-0'
@@ -396,32 +416,34 @@ onUnmounted(() => {
       "
       @click="handleOpenLeftSidebar"
     >
-      <EduIcon name="dock_to_right" class="text-[18px] text-emerald-700" />
-      <span>Buka Panel</span>
+      <EduIcon name="menu_book" class="text-[17px] text-emerald-700 md:hidden" />
+      <span class="md:hidden">Daftar Istilah</span>
+      <span class="hidden md:inline">Buka Panel</span>
     </button>
 
-    <!-- 2B. FLOATING CONTROL BAR MINIMALIS + TUR 3D TERPANDU (Atas Tengah, z-30) -->
+    <!-- 2B. FLOATING CONTROL BAR MINIMALIS + TUR 3D TERPANDU (Mobile: Kanan Atas | Desktop: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute left-1/2 top-3 z-30 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md sm:top-3.5 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-3 z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-3.5 md:-translate-x-1/2 sm:gap-1.5"
     >
       <template v-if="!isTourActive">
         <button
           type="button"
-          class="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full bg-sky-600 px-3 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:px-3.5 sm:py-1.5 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
           @click="handleStartTour"
         >
           <EduIcon name="play_circle" :filled="true" class="text-[16px]" />
-          <span>Tur 3D ({{ tourTerms.length }} Fenomena)</span>
+          <span class="sm:hidden">Tur 3D</span>
+          <span class="hidden sm:inline">Tur 3D ({{ tourTerms.length }} Fenomena)</span>
         </button>
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3.5 sm:py-1.5 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
           @click="handleResetCamera"
         >
           <EduIcon name="center_focus_strong" class="text-[16px]" />
-          <span>Reset Kamera</span>
+          <span class="hidden sm:inline">Reset Kamera</span>
         </button>
       </template>
 
@@ -429,46 +451,60 @@ onUnmounted(() => {
         <span
           class="whitespace-nowrap rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-800 sm:px-3 sm:text-xs"
         >
-          Langkah {{ tourStepIndex + 1 }} / {{ tourTerms.length }}
+          <span class="sm:hidden">{{ tourStepIndex + 1 }}/{{ tourTerms.length }}</span>
+          <span class="hidden sm:inline"
+            >Langkah {{ tourStepIndex + 1 }} / {{ tourTerms.length }}</span
+          >
         </span>
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3 sm:text-xs"
+          aria-label="Langkah sebelumnya"
           @click="goToTourStep(tourStepIndex - 1)"
         >
-          <EduIcon name="arrow_back" class="text-[14px]" />
-          <span>Sebelumnya</span>
+          <EduIcon name="arrow_back" class="text-[15px]" />
+          <span class="hidden sm:inline">Sebelumnya</span>
         </button>
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:px-3 sm:text-xs"
+          aria-label="Langkah berikutnya"
           @click="goToTourStep(tourStepIndex + 1)"
         >
-          <span>Lanjut</span>
-          <EduIcon name="arrow_forward" class="text-[14px]" />
+          <span class="hidden sm:inline">Lanjut</span>
+          <EduIcon name="arrow_forward" class="text-[15px]" />
         </button>
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 sm:px-3 sm:text-xs"
+          aria-label="Hentikan Tur"
           @click="handleStopTour"
         >
-          <EduIcon name="stop_circle" :filled="true" class="text-[15px]" />
-          <span>Hentikan Tur</span>
+          <EduIcon name="stop_circle" :filled="true" class="text-[16px]" />
+          <span class="hidden sm:inline">Hentikan Tur</span>
         </button>
       </template>
     </div>
 
-    <!-- 3. OVERLAY SIDEBAR KIRI (Animasi Minimize ke Kiri Atas) -->
+    <!-- Backdrop Mobile Drawer (< md) -->
+    <div
+      v-if="isLeftVisible"
+      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] transition-opacity md:hidden"
+      aria-hidden="true"
+      @click="handleMinimizeLeftSidebar"
+    />
+
+    <!-- 3. OVERLAY SIDEBAR KIRI (Mobile: Slide-Over Drawer | Desktop: Minimize ke Kiri Atas) -->
     <aside
       aria-label="Daftar Istilah Glosarium Geologi"
-      class="absolute inset-x-3 top-14 z-20 flex max-h-[60dvh] origin-top-left flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/92 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:inset-x-auto md:bottom-4 md:left-4 md:top-4 md:max-h-none md:w-72 xl:w-80"
+      class="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-hidden bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-4 md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-2xl md:border md:border-slate-200/90 md:bg-white/92 md:shadow-xl md:backdrop-blur-md xl:w-80"
       :class="
         isLeftVisible
-          ? 'pointer-events-auto scale-100 opacity-100'
-          : 'pointer-events-none scale-[0.2] opacity-0'
+          ? 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
+          : 'pointer-events-none -translate-x-full opacity-0 md:translate-x-0 md:scale-[0.2]'
       "
     >
       <!-- Header Sidebar Kiri -->
@@ -479,7 +515,9 @@ onUnmounted(() => {
             <h1 class="text-sm font-bold tracking-tight text-slate-900">Glosarium Geologi</h1>
           </div>
           <div class="flex items-center gap-1.5">
-            <span class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600">
+            <span
+              class="rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-semibold text-slate-600"
+            >
               {{ educationStore.filteredTerms.length }} istilah
             </span>
             <button
@@ -625,19 +663,69 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <!-- 4. OVERLAY SIDEBAR KANAN: Detail Istilah Aktif (Desktop: Kanan | Mobile: Bottom Sheet) -->
+    <!-- 4A. MOBILE COLLAPSED MINI-BAR (< md saat Bottom Sheet dilipat, h-14) -->
+    <div
+      v-if="isRightVisible && activeTerm && isSheetCollapsed"
+      class="fixed inset-x-3 bottom-3 z-40 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3.5 shadow-xl backdrop-blur-md md:hidden"
+    >
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+        @click="isSheetCollapsed = false"
+      >
+        <EduIcon
+          :name="educationStore.has3DVisual(activeTerm) ? 'view_in_ar' : 'dictionary'"
+          class="text-[18px] text-sky-600"
+        />
+        <span class="truncate text-xs font-bold text-slate-900">{{ activeTerm.title }}</span>
+      </button>
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700"
+          aria-label="Perluas detail"
+          @click="isSheetCollapsed = false"
+        >
+          <EduIcon name="expand_less" class="text-[18px]" />
+        </button>
+        <button
+          type="button"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
+          aria-label="Tutup detail"
+          @click="handleCloseRightSidebar"
+        >
+          <EduIcon name="close" class="text-[18px]" />
+        </button>
+      </div>
+    </div>
+
+    <!-- 4B. OVERLAY SIDEBAR KANAN (Mobile: Collapsible Bottom Sheet max-h-38dvh | Desktop: Kanan) -->
     <aside
       aria-label="Detail Istilah Glosarium"
-      class="absolute bottom-0 left-0 right-0 z-20 flex max-h-[48dvh] flex-col overflow-hidden rounded-t-2xl border border-slate-200/90 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:bottom-auto md:left-auto md:right-4 md:top-4 md:max-h-[calc(100%-2rem)] md:w-80 md:rounded-2xl xl:w-96"
+      class="fixed inset-x-0 bottom-0 z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-4 md:z-20 md:max-h-[calc(100%-2rem)] md:w-80 md:rounded-2xl md:border md:border-slate-200/90 md:shadow-xl xl:w-96"
       :class="
         isRightVisible && activeTerm
-          ? 'translate-y-0 opacity-100 md:translate-x-0'
+          ? isSheetCollapsed
+            ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-x-0 md:translate-y-0 md:opacity-100'
+            : 'translate-y-0 opacity-100 md:translate-x-0'
           : 'pointer-events-none translate-y-full opacity-0 md:translate-x-[120%] md:translate-y-0'
       "
     >
       <template v-if="activeTerm">
+        <!-- Drag Handle Bar Mobile -->
+        <button
+          type="button"
+          class="flex w-full shrink-0 cursor-pointer justify-center pt-2 pb-1 md:hidden"
+          aria-label="Lipat panel detail"
+          @click="isSheetCollapsed = true"
+        >
+          <span class="h-1 w-10 rounded-full bg-slate-300" />
+        </button>
+
         <!-- Header Detail -->
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
+        <div
+          class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pt-2 pb-3.5 sm:p-5"
+        >
           <div class="min-w-0">
             <span
               class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
@@ -651,7 +739,9 @@ onUnmounted(() => {
                 :name="educationStore.has3DVisual(activeTerm) ? 'view_in_ar' : 'dictionary'"
                 class="text-[14px]"
               />
-              <span>{{ educationStore.has3DVisual(activeTerm) ? 'Objek Visual 3D' : 'Definisi Kamus' }}</span>
+              <span>{{
+                educationStore.has3DVisual(activeTerm) ? 'Objek Visual 3D' : 'Definisi Kamus'
+              }}</span>
             </span>
 
             <h2 class="mt-2 text-base font-bold leading-snug text-slate-900 sm:text-lg">
@@ -663,14 +753,24 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <button
-            type="button"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Tutup panel detail"
-            @click="handleCloseRightSidebar"
-          >
-            <EduIcon name="close" class="text-[18px]" />
-          </button>
+          <div class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 md:hidden"
+              aria-label="Lipat panel detail"
+              @click="isSheetCollapsed = true"
+            >
+              <EduIcon name="expand_more" class="text-[20px]" />
+            </button>
+            <button
+              type="button"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Tutup panel detail"
+              @click="handleCloseRightSidebar"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
         </div>
 
         <!-- Isi Definisi, Referensi, Istilah Terkait & Pintasan Simulasi -->
@@ -692,7 +792,9 @@ onUnmounted(() => {
 
           <!-- Istilah Terkait (Maksimal 3 Pill) -->
           <div v-if="relatedTerms.length" class="mt-4 border-t border-slate-100 pt-3">
-            <p class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase">
+            <p
+              class="inline-flex items-center gap-1 text-[11px] font-semibold tracking-wide text-slate-500 uppercase"
+            >
               <EduIcon name="link" class="text-[14px]" />
               <span>Istilah Terkait</span>
             </p>
@@ -730,7 +832,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Footer Navigasi Cepat -->
-        <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 p-3.5 sm:px-5">
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 p-3.5 sm:px-5"
+        >
           <button
             type="button"
             class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"

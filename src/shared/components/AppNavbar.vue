@@ -3,10 +3,13 @@ import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useInformationStore } from '@/features/information/store/useInformationStore'
 import { searchLocationId } from '@/shared/api/modules/nominatimApi'
+import EduIcon from '@/features/education/components/EduIcon.vue'
+import { usePwaOfflineSync } from '@/composables/usePwaOfflineSync'
 
 const route = useRoute()
 const router = useRouter()
 const store = useInformationStore()
+const { canInstall, isIosSafari, isStandalone, promptInstall } = usePwaOfflineSync()
 
 const searchQuery = ref('')
 const showDropdown = ref(false)
@@ -19,9 +22,10 @@ let nomTimer = null
 let nomSeq = 0
 
 const EDUCATION_MENUS = [
-  { name: 'education-glossary', label: 'Glosarium Interaktif' },
-  { name: 'education-simulation', label: 'Simulasi Bencana' },
-  { name: 'education-bag', label: 'Tas Siaga Bencana' },
+  { name: 'education-glossary', label: 'Glosarium Interaktif', icon: 'menu_book' },
+  { name: 'education-simulation', label: 'Simulasi Bencana', icon: 'volcano' },
+  { name: 'education-bag', label: 'Tas Siaga Bencana', icon: 'backpack' },
+  { name: 'education-media', label: 'Video & Artikel Edukasi', icon: 'video_library' },
 ]
 
 const EVACUATION_MENUS = [
@@ -293,7 +297,7 @@ onBeforeUnmount(() => {
               v-for="item in EDUCATION_MENUS"
               :key="item.name"
               type="button"
-              class="w-full text-left px-3.5 py-2 text-xs transition-colors cursor-pointer flex items-center justify-between"
+              class="w-full text-left px-3.5 py-2 text-xs transition-colors cursor-pointer flex items-center justify-between gap-2"
               :class="
                 route.name === item.name
                   ? 'bg-basalt-soft/70 text-basalt font-bold'
@@ -301,8 +305,11 @@ onBeforeUnmount(() => {
               "
               @click="navigateTo(item.name)"
             >
-              <span>{{ item.label }}</span>
-              <span v-if="route.name === item.name" class="w-1.5 h-1.5 rounded-full bg-basalt" />
+              <span class="inline-flex items-center gap-2 min-w-0">
+                <EduIcon :name="item.icon" class="text-[16px] opacity-80" />
+                <span class="truncate">{{ item.label }}</span>
+              </span>
+              <span v-if="route.name === item.name" class="w-1.5 h-1.5 shrink-0 rounded-full bg-basalt" />
             </button>
           </div>
         </div>
@@ -350,6 +357,15 @@ onBeforeUnmount(() => {
           </div>
         </div>
       </nav>
+      <button
+        v-if="(canInstall || isIosSafari) && !isStandalone"
+        type="button"
+        class="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 cursor-pointer"
+        @click="promptInstall"
+      >
+        <EduIcon name="install_mobile" class="text-[16px]" />
+        <span>Pasang Aplikasi</span>
+      </button>
       <button
         type="button"
         title="Kontak Darurat & Sumber Data"

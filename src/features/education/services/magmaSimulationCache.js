@@ -2,6 +2,7 @@ import { getApiLockUntil } from '@/shared/api/core/httpClient'
 import { volcanoApi } from '@/shared/api/modules/volcanoApi'
 import { landslideApi } from '@/shared/api/modules/landslideApi'
 import { earthquakeApi } from '@/shared/api/modules/earthquakeApi'
+import { geohazardApi } from '@/shared/api/modules/geohazardApi'
 import volcanoVarSnapshot from '../data/volcanoVarSnapshot.json'
 import multiHazardSnapshot from '../data/multiHazardSnapshot.json'
 import { formatRelativeAge } from './volcanoVarCache'
@@ -13,6 +14,7 @@ const DOMAIN_CACHE_KEYS = {
   volcano: 'geopulse_magma_var_cache_v1',
   landslide: 'geopulse_magma_landslide_cache_v1',
   earthquake: 'geopulse_magma_earthquake_cache_v1',
+  pressRelease: 'geopulse_magma_press_cache_v1',
 }
 
 // Single-flight deduplication per domain & in-memory detail cache per ID
@@ -49,6 +51,18 @@ function writeDomainCache(domain, data, source) {
     }
   }
   return payload
+}
+
+/**
+ * Mengecek apakah cache domain tertentu sudah melewati TTL 6 jam (atau belum ada sama sekali).
+ *
+ * @param {'volcano' | 'landslide' | 'earthquake'} domain
+ * @returns {boolean}
+ */
+export function isDomainCacheExpired(domain) {
+  const cached = readDomainCache(domain)
+  if (!cached?.timestamp) return true
+  return Date.now() - cached.timestamp >= CACHE_TTL_MS
 }
 
 /**
@@ -236,6 +250,51 @@ export async function loadLandslideDetail(id) {
 
   inflightDetailPromises.set(id, p)
   return p
+}
+
+/**
+ * Memuat postingan Press Release / Laporan Khusus PVMBG (`GET /api/v2/press-release`)
+ * dengan aturan cache browser TTL 6 jam, single-flight deduplication, 429 guard, dan fallback senyap `[]`.
+ *
+ * @param {{ forceRefresh?: boolean }} [options]
+ */
+export async function loadPressReleasesCached({ forceRefresh = false } = {}) {
+  const domain = 'pressRelease'
+  const now = Date.now()
+  const cached = readDomainCache(domain)
+
+  if (!forceRefresh && cached && now - cached.timestamp < CACHE_TTL_MS) {
+    return { data: cached.data, timestamp: cached.timestamp, source: cached.source, fromCache: true }
+  }
+
+  if (forceRefresh && cached && now - cached.timestamp < REFRESH_COOLDOWN_MS) {
+    return { data: cached.data, timestamp: cached.timestamp, source: cached.source, fromCache: true }
+  }
+
+  if (inflightDomainPromises.has(domain)) {
+    return inflightDomainPromises.get(domain)
+  }
+
+  if (getApiLockUntil() > now) {
+    return { data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }
+  }
+
+  const promise = geohazardApi
+    .getPressReleases({ version: 'v2' })
+    .then((res) => {
+      if (res?.ok && Array.isArray(res.data) && res.data.length > 0) {
+        const saved = writeDomainCache(domain, res.data, 'MAGMA Open API v2 (Press Release)')
+        return { data: saved.data, timestamp: saved.timestamp, source: saved.source, fromCache: false }
+      }
+      return { data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }
+    })
+    .catch(() => ({ data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }))
+    .finally(() => {
+      inflightDomainPromises.delete(domain)
+    })
+
+  inflightDomainPromises.set(domain, promise)
+  return promise
 }
 
 export { formatRelativeAge }

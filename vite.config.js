@@ -3,6 +3,7 @@ import { fileURLToPath, URL } from 'node:url'
 import { defineConfig, loadEnv } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
+import { VitePWA } from 'vite-plugin-pwa'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -12,7 +13,142 @@ export default defineConfig(({ mode }) => {
   const bearerToken = env.MAGMA_BEARER_TOKEN || ''
 
   return {
-    plugins: [vue(), tailwindcss()],
+    plugins: [
+      vue(),
+      tailwindcss(),
+      VitePWA({
+        registerType: 'autoUpdate',
+        // Registrasi SW ditunda secara manual setelah render awal & browser idle di usePwaOfflineSync.js
+        injectRegister: false,
+        // Matikan generasi Service Worker di mode dev agar server Vite tetap ringan
+        devOptions: {
+          enabled: false,
+        },
+        includeAssets: [
+          'magma-space-logomark.ico',
+          'apple-touch-icon.png',
+          'pwa-192x192.png',
+          'pwa-512x512.png',
+        ],
+        manifest: {
+          name: 'GEOPULSE — Sistem Informasi & Edukasi Kebencanaan',
+          short_name: 'GEOPULSE',
+          description:
+            'Platform informasi kebencanaan geologi, simulasi 3D, glosarium, dan kesiapsiagaan warga berbasis MAGMA PVMBG.',
+          start_url: '/',
+          scope: '/',
+          display: 'standalone',
+          background_color: '#f8fafc',
+          theme_color: '#0f172a',
+          lang: 'id',
+          icons: [
+            {
+              src: '/pwa-192x192.png',
+              sizes: '192x192',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
+            {
+              src: '/pwa-512x512.png',
+              sizes: '512x512',
+              type: 'image/png',
+              purpose: 'any maskable',
+            },
+          ],
+        },
+        workbox: {
+          cleanupOutdatedCaches: true,
+          clientsClaim: true,
+          skipWaiting: true,
+          // Precache HANYA app shell ringan; gambar besar & JSON di-cache bertahap via runtimeCaching
+          globPatterns: ['**/*.{js,css,html,ico,woff2}'],
+          globIgnores: ['**/images/**', '**/*.map'],
+          maximumFileSizeToCacheInBytes: 3 * 1024 * 1024,
+          runtimeCaching: [
+            {
+              // 1. Google Fonts & Material Symbols (1 tahun)
+              urlPattern: /^https:\/\/fonts\.(?:googleapis|gstatic)\.com\/.*/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'geopulse-google-fonts-v1',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 365,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              // 2. Gambar lokal (logo, ikon, aset edukasi) di-cache bertahap saat diakses
+              urlPattern: ({ sameOrigin, url }) =>
+                sameOrigin && /\.(?:png|jpg|jpeg|webp|svg)$/i.test(url.pathname),
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'geopulse-local-images-v1',
+                expiration: {
+                  maxEntries: 80,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              // 3. Data JSON lokal di-cache bertahap dengan StaleWhileRevalidate
+              urlPattern: ({ sameOrigin, url }) =>
+                sameOrigin && /\.json$/i.test(url.pathname) && !url.pathname.startsWith('/api/'),
+              handler: 'StaleWhileRevalidate',
+              options: {
+                cacheName: 'geopulse-local-json-v1',
+                expiration: {
+                  maxEntries: 30,
+                  maxAgeSeconds: 60 * 60 * 24 * 7,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              // 4. Gambar Laporan & Peta PVMBG (foto kawah, longsor, peta episenter gempa)
+              urlPattern: /^https:\/\/(?:magma\.vsi\.esdm\.go\.id\/.*|vsi\.esdm\.go\.id\/data\/api\/files\/.*)/i,
+              handler: 'CacheFirst',
+              options: {
+                cacheName: 'geopulse-pvmbg-media-v1',
+                expiration: {
+                  maxEntries: 150,
+                  maxAgeSeconds: 60 * 60 * 24 * 30,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+            {
+              // 5. Endpoint API Data (/api/** atau proxy MAGMA) sebagai pelapis di atas browser cache
+              urlPattern: ({ url }) =>
+                url.pathname.startsWith('/api/') ||
+                (url.hostname === 'vsi.esdm.go.id' && url.pathname.includes('/api/')),
+              handler: 'NetworkFirst',
+              options: {
+                cacheName: 'geopulse-magma-api-v1',
+                networkTimeoutSeconds: 5,
+                expiration: {
+                  maxEntries: 60,
+                  maxAgeSeconds: 60 * 60 * 24,
+                },
+                cacheableResponse: {
+                  statuses: [0, 200],
+                },
+              },
+            },
+          ],
+        },
+      }),
+    ],
     resolve: {
       alias: {
         '@': fileURLToPath(new URL('./src', import.meta.url)),

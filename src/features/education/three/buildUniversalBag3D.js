@@ -7,6 +7,7 @@ import {
   createPedestalDegreeRingTexture,
   createPhoneScreenTexture,
   createSoftShadowTexture,
+  createStudioTopoFloorTexture,
   createZipperTexture,
 } from './proceduralBagTextures'
 
@@ -580,6 +581,7 @@ export function buildUniversalBag3D(items = []) {
     docSheet: createDocumentSheetTexture(),
     phoneScreen: createPhoneScreenTexture(),
     shadow: createSoftShadowTexture(),
+    studioTopo: createStudioTopoFloorTexture(),
   }
 
   // Material utama tas (Deep Navy Cordura + Dark Slate Reinforced Base + Silver Reflective)
@@ -634,6 +636,19 @@ export function buildUniversalBag3D(items = []) {
   cycloramaFloor.position.y = -1.85
   cycloramaFloor.receiveShadow = true
   rootGroup.add(cycloramaFloor)
+
+  // Lantai studio topografi lembut (radial alpha fade + cincin koordinat konsentris #cbd5e1)
+  const studioTopoFloor = new THREE.Mesh(
+    new THREE.PlaneGeometry(46, 46),
+    new THREE.MeshBasicMaterial({
+      map: textures.studioTopo,
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+  studioTopoFloor.rotation.x = -Math.PI / 2
+  studioTopoFloor.position.y = -1.842
+  rootGroup.add(studioTopoFloor)
 
   const pedestalSideMat = mat(0xe2e8f0, { roughness: 0.42, metalness: 0.08 })
   const pedestalTopMat = new THREE.MeshStandardMaterial({
@@ -833,6 +848,30 @@ export function buildUniversalBag3D(items = []) {
       if (child.isMesh) clickableMeshes.push(child)
     })
 
+    // Soft frosted disc di belakang item (meningkatkan kontras objek putih spt Masker & Dokumen di mode Breakdown)
+    const frostedDiscMat = new THREE.MeshBasicMaterial({
+      color: index % 2 === 0 ? 0xe2e8f0 : 0xbae6fd,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+    const frostedDisc = new THREE.Mesh(new THREE.CircleGeometry(0.62, 32), frostedDiscMat)
+    frostedDisc.position.set(0, 0, -0.26)
+    meshGroup.add(frostedDisc)
+
+    // Cincin sorot hijau (saat item dicentang siap) / berdenyut (saat disorot filter prioritas bencana)
+    const statusRingMat = new THREE.MeshBasicMaterial({
+      color: 0x10b981,
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+    })
+    const statusRing = new THREE.Mesh(new THREE.RingGeometry(0.6, 0.7, 36), statusRingMat)
+    statusRing.position.set(0, 0, -0.23)
+    meshGroup.add(statusRing)
+
     const lineGeo = new THREE.BufferGeometry().setFromPoints([insideVec.clone(), insideVec.clone()])
     const lineMat = new THREE.LineDashedMaterial({
       color: 0x475569,
@@ -854,6 +893,10 @@ export function buildUniversalBag3D(items = []) {
       explodedVec,
       leaderLine,
       lineMat,
+      frostedDisc,
+      frostedDiscMat,
+      statusRing,
+      statusRingMat,
       bobPhase: index * 0.62,
     })
   })
@@ -866,17 +909,45 @@ export function buildUniversalBag3D(items = []) {
   }
 
   /**
-   * Animasi mengambang pelan (gentle floating bobbing) + sinkronisasi garis penghubung setiap frame.
+   * Animasi mengambang pelan + cincin sorot hijau (siap) & denyut prioritas bencana setiap frame.
    */
-  function update(elapsedTime, viewMode, selectedItemId = null) {
-    if (viewMode !== 'EXPLODED_VIEW') return
+  function update(
+    elapsedTime,
+    viewMode,
+    selectedItemId = null,
+    packedSet = null,
+    prioritySet = null,
+    priorityColorHex = 0xf97316,
+  ) {
+    const isExploded = viewMode === 'EXPLODED_VIEW'
+    const hasPriority = Boolean(prioritySet && prioritySet.size > 0)
 
     itemEntries.forEach((entry) => {
       const isSelected = entry.id === selectedItemId
-      const amp = isSelected ? 0.085 : 0.055
-      entry.group.position.y = entry.explodedVec.y + Math.sin(elapsedTime * 1.9 + entry.index) * amp
-      entry.group.rotation.y = Math.sin(elapsedTime * 0.8 + entry.bobPhase) * (isSelected ? 0.55 : 0.24)
-      syncLeaderLine(entry)
+      const isPacked = Boolean(packedSet?.has(entry.id))
+      const isPriority = hasPriority && prioritySet.has(entry.id)
+
+      if (isExploded) {
+        const amp = isSelected || isPriority ? 0.095 : 0.055
+        entry.group.position.y = entry.explodedVec.y + Math.sin(elapsedTime * 1.9 + entry.index) * amp
+        entry.group.rotation.y =
+          Math.sin(elapsedTime * 0.8 + entry.bobPhase) * (isSelected || isPriority ? 0.52 : 0.22)
+        syncLeaderLine(entry)
+      }
+
+      // Cincin sorot 3D: prioritas bencana berdenyut, atau cincin hijau lembut jika sudah dicentang siap
+      if (isPriority && viewMode !== 'CLOSED') {
+        const pulse = 0.5 + 0.5 * Math.sin(elapsedTime * 4.2 + entry.bobPhase)
+        entry.statusRingMat.color.setHex(priorityColorHex)
+        entry.statusRingMat.opacity = 0.45 + pulse * 0.48
+        entry.statusRing.scale.setScalar(1.0 + pulse * 0.16)
+      } else if (isPacked && viewMode !== 'CLOSED') {
+        entry.statusRingMat.color.setHex(0x10b981)
+        entry.statusRingMat.opacity = isExploded ? 0.68 : 0.35
+        entry.statusRing.scale.setScalar(1.0 + Math.sin(elapsedTime * 2.2 + entry.bobPhase) * 0.04)
+      } else {
+        entry.statusRingMat.opacity = 0
+      }
     })
   }
 

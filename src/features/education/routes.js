@@ -36,6 +36,16 @@ export default [
           pillar: 'education',
         },
       },
+      {
+        path: 'materi',
+        name: 'education-media',
+        component: () => import('./views/EducationMediaView.vue'),
+        meta: {
+          title: 'Video & Artikel Edukasi',
+          pillar: 'education',
+          fullWidth: false,
+        },
+      },
     ],
   },
 ]

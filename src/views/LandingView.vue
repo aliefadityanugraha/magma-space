@@ -2,11 +2,14 @@
 import { computed } from 'vue'
 import { RouterLink } from 'vue-router'
 import EduIcon from '@/features/education/components/EduIcon.vue'
+import { usePwaOfflineSync } from '@/composables/usePwaOfflineSync'
 import volcanoVarSnapshot from '@/features/education/data/volcanoVarSnapshot.json'
 import multiHazardSnapshot from '@/features/education/data/multiHazardSnapshot.json'
 import { mapVarReportTo3DState } from '@/features/education/three/mappers/volcanoVarMapper'
 import { mapLandslideTo3DState } from '@/features/education/three/mappers/landslideMapper'
 import { mapEarthquakeTo3DState } from '@/features/education/three/mappers/earthquakeMapper'
+
+const { canInstall, isIosSafari, isStandalone, promptInstall } = usePwaOfflineSync()
 
 /**
  * Membaca data cache browser lokal tanpa memicu network request API baru.
@@ -141,6 +144,16 @@ const PILLARS = [
             <EduIcon name="volcano" class="text-[19px] text-orange-600" />
             <span>Coba Simulasi 3D</span>
           </RouterLink>
+
+          <button
+            v-if="(canInstall || isIosSafari) && !isStandalone"
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-800 transition hover:bg-emerald-100"
+            @click="promptInstall"
+          >
+            <EduIcon name="install_mobile" class="text-[19px]" />
+            <span>Pasang Aplikasi</span>
+          </button>
         </div>
       </div>
     </section>
@@ -300,6 +313,34 @@ const PILLARS = [
           </div>
         </RouterLink>
       </div>
+      <!-- Pintasan Video & Artikel Edukasi -->
+      <RouterLink
+        to="/edukasi/materi"
+        class="group mt-4 flex flex-col justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-5 transition hover:border-emerald-300 hover:shadow-md sm:flex-row sm:items-center"
+      >
+        <div class="flex items-start gap-3.5 sm:items-center">
+          <span
+            class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-teal-200/80 bg-teal-50 text-teal-700"
+          >
+            <EduIcon name="video_library" class="text-[22px]" />
+          </span>
+          <div>
+            <h3 class="text-sm font-bold text-slate-900 sm:text-base">
+              Video &amp; Artikel Edukasi Mitigasi (Offline-Ready)
+            </h3>
+            <p class="mt-0.5 text-xs leading-relaxed text-slate-600">
+              Tonton video panduan evakuasi resmi PVMBG/BNPB dan baca ringkasan kajian kebencanaan
+              kapan saja tanpa internet.
+            </p>
+          </div>
+        </div>
+        <span
+          class="inline-flex shrink-0 items-center gap-1 text-xs font-bold text-emerald-700 transition group-hover:gap-1.5"
+        >
+          <span>Buka Materi</span>
+          <EduIcon name="arrow_forward" class="text-[16px]" />
+        </span>
+      </RouterLink>
     </section>
 
     <!-- 4. FOOTER MINIMALIS -->
@@ -320,6 +361,7 @@ const PILLARS = [
         <RouterLink to="/edukasi/simulasi" class="hover:text-emerald-700">Simulasi 3D</RouterLink>
         <RouterLink to="/edukasi/glosarium" class="hover:text-emerald-700">Glosarium 3D</RouterLink>
         <RouterLink to="/edukasi/tas-siaga" class="hover:text-emerald-700">Tas Siaga</RouterLink>
+        <RouterLink to="/edukasi/materi" class="hover:text-emerald-700">Video &amp; Artikel</RouterLink>
         <RouterLink to="/evakuasi" class="hover:text-emerald-700">Evakuasi</RouterLink>
       </nav>
     </footer>

@@ -16,8 +16,9 @@ export const BAG_MODE_CAMERAS = {
     targetPos: { x: 0, y: -0.05, z: -0.1 },
   },
   EXPLODED_VIEW: {
-    camPos: { x: 0, y: 1.9, z: 12.2 },
-    targetPos: { x: 0, y: 0.45, z: 0 },
+    // Kompensasi target ke -X & jarak sedikit mundur agar 11 item & pin kiri tidak tertutup Sidebar Kiri
+    camPos: { x: -0.9, y: 2.0, z: 13.6 },
+    targetPos: { x: -1.1, y: 0.4, z: 0 },
   },
 }
 
@@ -35,7 +36,40 @@ export function killAllBagTweens(bagRig, camera, controls) {
     gsap.killTweensOf(entry.group.rotation)
     gsap.killTweensOf(entry.group.scale)
     gsap.killTweensOf(entry.lineMat)
+    if (entry.frostedDiscMat) gsap.killTweensOf(entry.frostedDiscMat)
   })
+}
+
+function isMobilePortrait() {
+  if (typeof window === 'undefined') return false
+  const aspect = window.innerWidth / Math.max(window.innerHeight, 1)
+  return window.innerWidth < 768 && aspect < 0.85
+}
+
+/**
+ * Mengompensasi framing kamera pada layar portrait mobile (< 768px) agar lingkaran
+ * 11 item Breakdown Isi tidak keluar dari tepi kiri/kanan layar HP dan terangkat di atas bottom sheet.
+ */
+function getResponsiveBagPreset(mode) {
+  const base = BAG_MODE_CAMERAS[mode] || BAG_MODE_CAMERAS.CLOSED
+  if (!isMobilePortrait()) return base
+
+  if (mode === 'EXPLODED_VIEW') {
+    return {
+      camPos: { x: 0, y: 1.2, z: 19.2 },
+      targetPos: { x: 0, y: -1.1, z: 0 },
+    }
+  }
+  if (mode === 'INTERIOR_POV') {
+    return {
+      camPos: { x: 0, y: 0.6, z: 5.4 },
+      targetPos: { x: 0, y: -0.9, z: -0.1 },
+    }
+  }
+  return {
+    camPos: { x: 2.8, y: 1.4, z: 7.8 },
+    targetPos: { x: 0, y: -0.9, z: 0 },
+  }
 }
 
 /**
@@ -128,11 +162,89 @@ export function transitionToMode(mode, bagRig, camera, controls) {
       duration: isExploded ? 0.45 : 0.25,
       delay: isExploded ? delay + 0.18 : 0,
     })
+
+    if (entry.frostedDiscMat) {
+      gsap.to(entry.frostedDiscMat, {
+        opacity: isExploded ? 0.72 : 0,
+        duration: isExploded ? 0.45 : 0.25,
+        delay: isExploded ? delay + 0.1 : 0,
+      })
+    }
   })
 
-  // 4. Transisi kamera GSAP sesuai preset mode
-  const preset = BAG_MODE_CAMERAS[mode] || BAG_MODE_CAMERAS.CLOSED
+  // 4. Transisi kamera GSAP sesuai preset mode (adaptif mobile portrait)
+  const preset = getResponsiveBagPreset(mode)
   flyCamera(camera, controls, preset.camPos, preset.targetPos, 1.15)
+}
+
+/**
+ * Menganimasikan seluruh 11 barang terbang masuk secara berurutan ke dalam kompartemen
+ * masing-masing di dalam tas (`INTERIOR_POV`).
+ */
+export function animateSequentialPack(bagRig, camera, controls, onComplete) {
+  if (!bagRig) return
+  killAllBagTweens(bagRig, camera, controls)
+
+  // Pastikan panel depan tas terbuka & lampu interior menyala
+  gsap.to(bagRig.frontFlapGroup.rotation, {
+    x: Math.PI * 0.48,
+    duration: 0.65,
+    ease: 'power2.inOut',
+  })
+  gsap.to(bagRig.interiorLight, {
+    intensity: 2.6,
+    duration: 0.5,
+  })
+
+  // Pastikan semua barang mulai dari posisi melingkar sebelum terbang masuk satu per satu
+  const total = bagRig.itemEntries.length
+  bagRig.itemEntries.forEach((entry, idx) => {
+    const startDelay = 0.22 + idx * 0.13
+
+    gsap.to(entry.group.position, {
+      x: entry.insideVec.x,
+      y: entry.insideVec.y,
+      z: entry.insideVec.z,
+      duration: 0.58,
+      delay: startDelay,
+      ease: 'power3.inOut',
+      onUpdate: () => bagRig.syncLeaderLine(entry),
+      onComplete: idx === total - 1 ? () => onComplete?.() : undefined,
+    })
+
+    gsap.to(entry.group.rotation, {
+      y: 0,
+      duration: 0.45,
+      delay: startDelay,
+      ease: 'power2.out',
+    })
+
+    gsap.to(entry.group.scale, {
+      x: 1,
+      y: 1,
+      z: 1,
+      duration: 0.4,
+      delay: startDelay,
+      ease: 'power2.out',
+    })
+
+    gsap.to(entry.lineMat, {
+      opacity: 0,
+      duration: 0.28,
+      delay: startDelay + 0.2,
+    })
+
+    if (entry.frostedDiscMat) {
+      gsap.to(entry.frostedDiscMat, {
+        opacity: 0,
+        duration: 0.25,
+        delay: startDelay,
+      })
+    }
+  })
+
+  const preset = getResponsiveBagPreset('INTERIOR_POV')
+  flyCamera(camera, controls, preset.camPos, preset.targetPos, 1.35)
 }
 
 /**
@@ -209,6 +321,6 @@ export function resetModeCamera(mode, bagRig, camera, controls) {
     })
   }
 
-  const preset = BAG_MODE_CAMERAS[mode] || BAG_MODE_CAMERAS.CLOSED
+  const preset = getResponsiveBagPreset(mode)
   flyCamera(camera, controls, preset.camPos, preset.targetPos, 0.95)
 }

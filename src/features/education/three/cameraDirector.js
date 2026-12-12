@@ -65,11 +65,47 @@ export function killCameraTweens(camera, controls) {
  * @param {{ x: number, y: number, z: number }} targetPos
  * @param {{ onStart?: Function, onComplete?: Function, resumeAutoRotate?: boolean }} [options={}]
  */
+function isMobilePortrait() {
+  if (typeof window === 'undefined') return false
+  const aspect = window.innerWidth / Math.max(window.innerHeight, 1)
+  return window.innerWidth < 768 && aspect < 0.85
+}
+
+/**
+ * Menyesuaikan posisi kamera & target pada layar portrait mobile (`window.innerWidth < 768`, `aspect < 0.85`):
+ * - Menarik jarak kamera ~1.55x lebih mundur agar seluruh lebar maket masuk utuh ke layar HP.
+ * - Menurunkan `controls.target.y` ke `-2.4` agar seluruh maket + penampang bawah tanah
+ *   (hiposenter gempa, gelombang P/S, kantong magma) terangkat ke 55% bagian atas layar di atas bottom sheet.
+ * - Memusatkan `target.x` ke `0.4` (untuk fokus sisi kanan Gempa/Longsor) atau `0` (Gunung/Glosarium).
+ */
+export function adjustForMobileViewport(cam, target) {
+  if (!isMobilePortrait()) return { cam, target }
+  const isRightFocus = target.x > 2.5
+  const adjTarget = {
+    x: isRightFocus ? 0.4 : 0,
+    y: -2.4,
+    z: target.z * 0.45,
+  }
+  const dx = cam.x - target.x
+  const dy = cam.y - target.y
+  const dz = cam.z - target.z
+  const scale = 1.55
+  return {
+    cam: {
+      x: adjTarget.x + dx * scale,
+      y: Math.max(4.2, adjTarget.y + dy * scale),
+      z: adjTarget.z + dz * scale,
+    },
+    target: adjTarget,
+  }
+}
+
 export function flyToTarget(camera, controls, camPos, targetPos, options = {}) {
   if (!camera || !controls) return
 
-  const cam = toXYZ(camPos, DEFAULT_OVERVIEW_CAMERA.camPos)
-  const target = toXYZ(targetPos, DEFAULT_OVERVIEW_CAMERA.targetPos)
+  const rawCam = toXYZ(camPos, DEFAULT_OVERVIEW_CAMERA.camPos)
+  const rawTarget = toXYZ(targetPos, DEFAULT_OVERVIEW_CAMERA.targetPos)
+  const { cam, target } = adjustForMobileViewport(rawCam, rawTarget)
 
   killCameraTweens(camera, controls)
   controls.autoRotate = false

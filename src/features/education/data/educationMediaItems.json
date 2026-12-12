@@ -1,0 +1,1123 @@
+[
+  {
+    "id": "art-daftar-127-gunung-api-indonesia",
+    "type": "article",
+    "title": "Daftar 127 Gunung Api Aktif di Indonesia (Tipe A, B, dan C)",
+    "category": "Gunung Api",
+    "durationOrReadTime": "5 mnt baca",
+    "source": "PVMBG / Badan Geologi",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "/images/education/tipe-bagus.jpg",
+    "youtubeId": null,
+    "summary": "Indonesia memiliki 127 gunung api aktif terbanyak di dunia yang dibagi menjadi Tipe A (76), Tipe B (30), dan Tipe C (21), dengan 69 di antaranya dipantau 24 jam oleh PVMBG.",
+    "body": "Indonesia memiliki jumlah gunungapi aktif sebanyak 127, terbanyak di dunia dan menduduki peringkat pertama dengan jumlah korban jiwa terbanyak. Dari 127 gunung api tersebut, hanya 69 gunung api aktif yang dipantau oleh PVMBG. Masyarakat Indonesia yang tinggal di daerah aktif gunungapi akan selalu memiliki ancaman bahaya. Di sinilah fungsi PVMBG sebagai pelayan publik terus melakukan monitoring atau pengawasan 24 jam terhadap gunungapi aktif di Indonesia.\n\nGunung api aktif ini sendiri dibagi menjadi beberapa tipe di antaranya adalah sebagai berikut:\n• Gunung api Tipe A, berjumlah 76. Merupakan gunung api yang memiliki catatan sejarah letusan sejak tahun 1600.\n• Gunung api Tipe B, berjumlah 30. Merupakan gunung api yang memiliki catatan sejarah letusan sebelum tahun 1600.\n• Gunung api Tipe C, berjumlah 21. Merupakan gunung api yang tidak memiliki catatan sejarah letusan, tetapi masih memperlihatkan jejak aktivitas vulkanik, seperti solfatara atau fumarole.\n• Keterangan (BL) menandakan gunung api bawah laut.",
+    "keyTakeaways": [
+      "Indonesia memiliki 127 gunung api aktif: 76 Tipe A, 30 Tipe B, dan 21 Tipe C.",
+      "Sebanyak 69 gunung api aktif dipantau secara intensif 24 jam oleh PVMBG.",
+      "Tipe A memiliki sejarah letusan sejak 1600, Tipe B sebelum 1600, dan Tipe C menunjukkan aktivitas solfatara/fumarola.",
+      "Label (BL) menandakan gunung api bawah laut."
+    ],
+    "tables": [
+      {
+        "title": "Daftar Gunung Api Tipe A (76 Gunung)",
+        "columns": [
+          "Tipe",
+          "Gunung Api",
+          "Latitude (LU)",
+          "Longitude (BT)",
+          "Regional"
+        ],
+        "rows": [
+          [
+            "A",
+            "Seulawah Agam",
+            "5.447028",
+            "95.656664",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Peut Sague",
+            "4.902609",
+            "96.288863",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Burni Telong",
+            "4.766995",
+            "96.824227",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Sinabung",
+            "3.169905",
+            "98.391041",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Sorik Marapi",
+            "0.685781",
+            "99.536326",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Marapi",
+            "-0.391069",
+            "100.457098",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Tandikat",
+            "-0.431490",
+            "100.319300",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Talang",
+            "-0.980094",
+            "100.680456",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Kerinci",
+            "-1.696001",
+            "101.267191",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Dempo",
+            "-4.015894",
+            "103.121473",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Kaba",
+            "-3.515538",
+            "102.626557",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Anak Krakatau",
+            "-6.102814",
+            "105.422793",
+            "Sumatera"
+          ],
+          [
+            "A",
+            "Sumbing",
+            "-7.383326",
+            "110.073623",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Salak",
+            "-6.718084",
+            "106.713329",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Gede",
+            "-6.787805",
+            "106.982276",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Tangkuban Parahu",
+            "-6.759896",
+            "107.615229",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Guntur",
+            "-7.155590",
+            "107.851283",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Papandayan",
+            "-7.316929",
+            "107.731637",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Galunggung",
+            "-7.257617",
+            "108.077490",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Ciremai",
+            "-6.895490",
+            "108.407726",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Slamet",
+            "-7.241794",
+            "109.214924",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Dieng",
+            "-7.218345",
+            "109.906572",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Sundoro",
+            "-7.301527",
+            "109.996990",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Merapi",
+            "-7.541307",
+            "110.446271",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Kelud",
+            "-7.937588",
+            "112.304160",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Arjuno Welirang",
+            "-7.733569",
+            "112.574709",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Bromo",
+            "-7.942861",
+            "112.952966",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Semeru",
+            "-8.112845",
+            "112.924763",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Lamongan",
+            "-7.981687",
+            "113.340462",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Raung",
+            "-8.120163",
+            "114.056033",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Ijen",
+            "-8.058562",
+            "114.242574",
+            "Jawa"
+          ],
+          [
+            "A",
+            "Batur",
+            "-8.240401",
+            "115.377905",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Agung",
+            "-8.343979",
+            "115.507482",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Rinjani/Barujari",
+            "-8.411111",
+            "116.423159",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Tambora",
+            "-8.246973",
+            "117.993205",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Sangeangapi",
+            "-8.197825",
+            "119.069354",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Inielika",
+            "-8.740591",
+            "120.976483",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Inierie",
+            "-8.878226",
+            "120.956038",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Ebulobo",
+            "-8.816140",
+            "121.191325",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Kelimutu",
+            "-8.765970",
+            "121.814898",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Iya",
+            "-8.894768",
+            "121.638719",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Rokatenda",
+            "-8.333086",
+            "121.706765",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Egon",
+            "-8.678368",
+            "122.453905",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Lewotobi Laki-laki",
+            "-8.538096",
+            "122.767356",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Lewotobi Perempuan",
+            "-8.551994",
+            "122.780172",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Lereboleng",
+            "-8.368342",
+            "122.835775",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Ili boleng",
+            "-8.343404",
+            "123.252370",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Ili Lewotolok",
+            "-8.273659",
+            "123.508398",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Ili Werung",
+            "-8.531772",
+            "123.573591",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Batutara",
+            "-7.789810",
+            "123.587492",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Sirung",
+            "-8.498084",
+            "124.131089",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Hobal (BL)",
+            "-8.554418",
+            "123.639348",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Anak Ranakah",
+            "-8.633779",
+            "120.533081",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "A",
+            "Wetar",
+            "-6.636496",
+            "126.658951",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Nieuwerkerk (BL)",
+            "-6.433417",
+            "125.242421",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Wurlali",
+            "-7.121144",
+            "128.683869",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Teon",
+            "-6.962426",
+            "129.143689",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Nila",
+            "-6.750946",
+            "129.516736",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Serua",
+            "-6.312679",
+            "130.016589",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Banda api",
+            "-4.523056",
+            "129.879649",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Dukono",
+            "1.698673",
+            "127.878017",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Ibu",
+            "1.492409",
+            "127.633670",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Gamkonora",
+            "1.377223",
+            "127.532529",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Gamalama",
+            "0.809690",
+            "127.332358",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Kie Besi",
+            "0.322824",
+            "127.398041",
+            "Maluku"
+          ],
+          [
+            "A",
+            "Colo",
+            "-0.170456",
+            "121.602492",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Ambang",
+            "0.748961",
+            "124.422015",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Soputan",
+            "1.114509",
+            "124.737790",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Lokon",
+            "1.363851",
+            "124.799218",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Mahawu",
+            "1.352764",
+            "124.862659",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Tangkoko",
+            "1.514796",
+            "125.185356",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Ruang",
+            "2.303909",
+            "125.367031",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Karangetang",
+            "2.777022",
+            "125.406095",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Awu",
+            "3.681553",
+            "125.454054",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Banua Wuhu (BL)",
+            "3.049349",
+            "125.670691",
+            "Sulawesi"
+          ],
+          [
+            "A",
+            "Sangir (BL)",
+            "3.618099",
+            "124.599818",
+            "Sulawesi"
+          ]
+        ]
+      },
+      {
+        "title": "Daftar Gunung Api Tipe B (30 Gunung)",
+        "columns": [
+          "Tipe",
+          "Gunung Api",
+          "Latitude (LU)",
+          "Longitude (BT)",
+          "Regional"
+        ],
+        "rows": [
+          [
+            "B",
+            "Burni Geureudong",
+            "4.793254",
+            "96.820460",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Sibayak",
+            "3.239658",
+            "98.504507",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Pusuk Bukit",
+            "2.614333",
+            "98.668112",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Talamau",
+            "0.073933",
+            "99.980202",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Sibual-buali",
+            "1.554116",
+            "99.255915",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Sumbing",
+            "-2.411531",
+            "101.725322",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Kunyit",
+            "-2.278645",
+            "101.482607",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Belirang Beriti",
+            "-2.826829",
+            "102.164462",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Bukit Daun",
+            "-3.383355",
+            "102.372887",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Lumut Balai",
+            "-4.223598",
+            "103.623192",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Sekincau Belirang",
+            "-5.099013",
+            "104.345009",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Rajabasa",
+            "-5.780917",
+            "105.631589",
+            "Sumatera"
+          ],
+          [
+            "B",
+            "Pulosari",
+            "-6.339538",
+            "105.975027",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Karang",
+            "-6.268606",
+            "106.049719",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Patuha",
+            "-7.166377",
+            "107.402126",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Wayang Windu",
+            "-7.206973",
+            "107.637712",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Talaga Bodas",
+            "-7.210963",
+            "108.065201",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Ungaran",
+            "-7.202709",
+            "110.339357",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Merbabu",
+            "-7.447476",
+            "110.438681",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Lawu",
+            "-7.637607",
+            "111.190246",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Wilis",
+            "-7.790263",
+            "111.632596",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Iyang Argopuro",
+            "-7.964978",
+            "113.573033",
+            "Jawa"
+          ],
+          [
+            "B",
+            "Ilimuda",
+            "-8.476915",
+            "122.761436",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "B",
+            "Ili labalekan",
+            "-8.541949",
+            "123.381805",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "B",
+            "Yersey (BL)",
+            "-7.651986",
+            "123.669043",
+            "Maluku"
+          ],
+          [
+            "B",
+            "Emperor of China (BL)",
+            "-6.804395",
+            "124.540490",
+            "Maluku"
+          ],
+          [
+            "B",
+            "Manuk",
+            "-5.542947",
+            "130.303878",
+            "Maluku"
+          ],
+          [
+            "B",
+            "Todoko",
+            "1.262777",
+            "127.482255",
+            "Maluku"
+          ],
+          [
+            "B",
+            "Sempu",
+            "1.135420",
+            "124.751460",
+            "Sulawesi"
+          ],
+          [
+            "B",
+            "Klabat",
+            "1.453409",
+            "125.030104",
+            "Sulawesi"
+          ]
+        ]
+      },
+      {
+        "title": "Daftar Gunung Api Tipe C (21 Gunung)",
+        "columns": [
+          "Tipe",
+          "Gunung Api",
+          "Latitude (LU)",
+          "Longitude (BT)",
+          "Regional"
+        ],
+        "rows": [
+          [
+            "C",
+            "Jaboi",
+            "5.803435",
+            "95.324023",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Gayo Lesten/Kembar",
+            "3.857110",
+            "97.663690",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Helatoba",
+            "2.074526",
+            "98.945174",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Marga Bayur/Besar",
+            "-4.432690",
+            "103.685604",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Pematang Bata/Suwoh",
+            "-5.230592",
+            "104.261657",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Ulubelu",
+            "-5.335496",
+            "104.590588",
+            "Sumatera"
+          ],
+          [
+            "C",
+            "Kiaraberes Gagak",
+            "-6.730200",
+            "106.649539",
+            "Jawa"
+          ],
+          [
+            "C",
+            "Perbakti",
+            "-6.757177",
+            "106.686518",
+            "Jawa"
+          ],
+          [
+            "C",
+            "Kawah Kamojang",
+            "-7.137980",
+            "107.800727",
+            "Jawa"
+          ],
+          [
+            "C",
+            "Kawah Manuk",
+            "-7.227575",
+            "107.731531",
+            "Jawa"
+          ],
+          [
+            "C",
+            "Kawah Karaha",
+            "-7.124446",
+            "108.076667",
+            "Jawa"
+          ],
+          [
+            "C",
+            "Waesano",
+            "-8.710685",
+            "119.988717",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "C",
+            "Poco Leok",
+            "-8.723700",
+            "20.439562",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "C",
+            "Kaldera Sokoria",
+            "-8.783467",
+            "121.764812",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "C",
+            "Ndetu Napi",
+            "-8.711673",
+            "121.808037",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "C",
+            "Riang Kotang",
+            "-8.284212",
+            "122.911493",
+            "Bali - Nusa Tenggara"
+          ],
+          [
+            "C",
+            "Batu kolok",
+            "1.161703",
+            "124.764001",
+            "Sulawesi"
+          ],
+          [
+            "C",
+            "Tempang",
+            "1.171547",
+            "124.843595",
+            "Sulawesi"
+          ],
+          [
+            "C",
+            "Tampusu",
+            "1.265879",
+            "124.852164",
+            "Sulawesi"
+          ],
+          [
+            "C",
+            "Lahendong",
+            "1.275056",
+            "124.829248",
+            "Sulawesi"
+          ],
+          [
+            "C",
+            "Sarongsong",
+            "1.283968",
+            "124.821566",
+            "Sulawesi"
+          ]
+        ]
+      }
+    ],
+    "relatedRoute": "/edukasi/simulasi",
+    "relatedLabel": "Buka Simulasi Gunung Api 3D"
+  },
+  {
+    "id": "art-tingkat-aktivitas-gunung-api-permen-esdm",
+    "type": "article",
+    "title": "4 Tingkat Aktivitas Gunung Api (Normal, Waspada, Siaga, Awas) — Permen ESDM No. 15 Tahun 2011",
+    "category": "Gunung Api",
+    "durationOrReadTime": "4 mnt baca",
+    "source": "PVMBG / KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "/images/education/tipe-gunung-api.jpeg",
+    "youtubeId": null,
+    "summary": "Berdasarkan Permen ESDM No. 15 Tahun 2011, tingkat aktivitas gunung api terbagi menjadi 4 level (Normal, Waspada, Siaga, Awas) beserta panduan tindakan masyarakat di KRB I, II, dan III.",
+    "body": "Berdasarkan Permen ESDM No. 15 Tahun 2011, tingkat aktivitas gunung api di Indonesia terbagi menjadi 4 tingkatan: Level I (Normal), Level II (Waspada), Level III (Siaga), dan Level IV (Awas).\n\nSetiap tingkatan ditetapkan berdasarkan hasil pengamatan visual dan instrumental oleh PVMBG, disertai pemetaan ancaman bahaya dan rekomendasi tindakan keselamatan masyarakat pada masing-masing Kawasan Rawan Bencana (KRB I, KRB II, dan KRB III).",
+    "keyTakeaways": [
+      "Level I (Normal): Aktivitas fluktuatif tanpa peningkatan signifikan; masyarakat beraktivitas normal dengan mematuhi aturan Pemda.",
+      "Level II (Waspada): Mulai terlihat peningkatan aktivitas; masyarakat di KRB III direkomendasikan tidak beraktivitas di sekitar kawah.",
+      "Level III (Siaga): Peningkatan aktivitas makin nyata atau erupsi; warga KRB II & III mulai bersiap mengungsi dan jauhi lembah sungai.",
+      "Level IV (Awas): Ancaman bahaya dapat meluas dan mengancam pemukiman; masyarakat di zona terancam segera mengungsi sesuai arahan Pemda & KESDM."
+    ],
+    "tables": [
+      {
+        "title": "Matriks 4 Tingkat Aktivitas Gunung Api & Rekomendasi KRB I–III",
+        "columns": [
+          "Tingkat Aktivitas",
+          "Hasil Pengamatan",
+          "Ancaman Bahaya",
+          "KRB I",
+          "KRB II",
+          "KRB III"
+        ],
+        "rows": [
+          [
+            "Level I (Normal)",
+            "Hasil pengamatan visual dan instrumental fluktuatif, tetapi tidak memperlihatkan peningkatan aktivitas yang signifikan.",
+            "Ancaman bahaya berupa gas beracun di sekitar kawah (pada gunung api tertentu).",
+            "Masyarakat dapat melakukan kegiatan sehari-hari.",
+            "Masyarakat dapat melakukan kegiatan sehari-hari.",
+            "Masyarakat dapat melakukan kegiatan sehari-hari dengan tetap mematuhi ketentuan aturan dari pemerintah daerah setempat sesuai rekomendasi teknis dari KESDM."
+          ],
+          [
+            "Level II (Waspada)",
+            "Hasil pengamatan visual dan instrumental mulai memperlihatkan peningkatan aktivitas. Pada beberapa gunung api dapat terjadi erupsi.",
+            "Ancaman bahaya berada di sekitar kawah.",
+            "Masyarakat masih dapat melakukan kegiatannya dengan meningkatkan kewaspadaan.",
+            "Masyarakat masih dapat melakukan kegiatannya dengan meningkatkan kewaspadaan terhadap ancaman bahaya.",
+            "Masyarakat direkomendasikan untuk tidak melakukan aktivitas di sekitar kawah."
+          ],
+          [
+            "Level III (Siaga)",
+            "Hasil pengamatan visual dan instrumental memperlihatkan peningkatan aktivitas yang semakin nyata atau gunung api mengalami erupsi.",
+            "Ancaman bahaya erupsi bisa meluas tapi tidak mengancam pemukiman penduduk.",
+            "Masyarakat meningkatkan kewaspadaan dengan tidak melakukan aktivitas di sekitar lembah sungai yang berhulu di daerah puncak.",
+            "Masyarakat mulai menyiapkan diri untuk mengungsi sambil menunggu perintah dari pemerintah daerah sesuai rekomendasi teknis KESDM.",
+            "Masyarakat di wilayah yang terancam tidak diperbolehkan melakukan aktivitas dan mulai menyiapkan diri untuk mengungsi."
+          ],
+          [
+            "Level IV (Awas)",
+            "Hasil pengamatan visual dan instrumental teramati mengalami peningkatan aktivitas yang semakin nyata atau gunung api mengalami erupsi.",
+            "Ancaman bahaya erupsi bisa meluas dan mengancam pemukiman penduduk.",
+            "Masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah setempat sesuai rekomendasi teknis dari KESDM.",
+            "Masyarakat segera mengungsi berdasarkan perintah dari pemerintah daerah setempat sesuai rekomendasi teknis dari KESDM.",
+            "Masyarakat di wilayah yang terancam tidak diperbolehkan melakukan aktivitas dan segera mengungsi."
+          ]
+        ]
+      }
+    ],
+    "relatedRoute": "/edukasi/simulasi",
+    "relatedLabel": "Simulasikan Level I–IV di 3D"
+  },
+  {
+    "id": "vid-animasi-magma-indonesia",
+    "type": "video",
+    "title": "Video Animasi MAGMA Indonesia",
+    "category": "Kesiapsiagaan Warga",
+    "durationOrReadTime": "Video Edukasi",
+    "source": "PVMBG / Badan Geologi KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "",
+    "youtubeId": "WlvyBW3OSJs",
+    "summary": "Pengenalan MAGMA Indonesia sebagai layanan informasi kebencanaan geologi real-time (gunung api, gempa bumi, tsunami, gerakan tanah) agar masyarakat tidak buta bencana.",
+    "body": "Indonesia berada di pertemuan tiga lempeng tektonik utama dunia sehingga memiliki potensi bahaya gempa bumi, tsunami, letusan gunung api, dan gerakan tanah. Meskipun wilayah lereng gunung api menawarkan tanah yang subur, masyarakat kerap panik dan kesulitan mencari informasi resmi yang valid saat bencana terjadi.\n\nMAGMA Indonesia (PVMBG — Badan Geologi — Kementerian ESDM) hadir sebagai layanan informasi kebencanaan geologi real-time yang dapat diakses melalui web maupun perangkat seluler, mengolah data pemantauan menjadi peta KRB, informasi kebencanaan geologi, VONA untuk keselamatan penerbangan, serta rekomendasi resmi bagi masyarakat.",
+    "keyTakeaways": [
+      "Indonesia terletak di pertemuan tiga lempeng tektonik utama dunia sehingga rawan gempa bumi, tsunami, erupsi gunung api, dan gerakan tanah.",
+      "MAGMA Indonesia menyajikan informasi kebencanaan geologi real-time secara resmi dari PVMBG (Badan Geologi KESDM).",
+      "Layanan mencakup peta Kawasan Rawan Bencana (KRB), informasi aktivitas geologi, VONA penerbangan, dan rekomendasi keselamatan warga.",
+      "Akses informasi valid sejak dini membantu masyarakat tetap tenang dan tidak buta bencana."
+    ],
+    "relatedRoute": "/informasi",
+    "relatedLabel": "Buka Peta Informasi Geologi"
+  },
+  {
+    "id": "vid-magma-rujukan-nasional-internasional",
+    "type": "video",
+    "title": "MAGMA Indonesia — Aplikasi Bencana Geologi Rujukan Lembaga Nasional & Internasional",
+    "category": "Kesiapsiagaan Warga",
+    "durationOrReadTime": "Video Edukasi",
+    "source": "PVMBG / Badan Geologi KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "",
+    "youtubeId": "pt89MlQ5ePE",
+    "summary": "Linimasa pengembangan MAGMA Indonesia sejak 2015 hingga MAGMA v2—mencakup VONA penerbangan, laporan gerakan tanah, gempa-tsunami, peta KRB, dan integrasi API mitra internasional.",
+    "body": "Video ini menyajikan perjalanan pengembangan MAGMA Indonesia sejak inisiasi awal tahun 2015 hingga inovasi lanjutan pada MAGMA v2. Layanan peringatan dini erupsi gunung api untuk penerbangan (VONA — Volcano Observatory Notice for Aviation) dilengkapi sistem kode warna (Green, Yellow, Orange, Red) untuk keselamatan ruang udara.\n\nPada MAGMA v2, layanan diperluas meliputi informasi letusan, tanggapan kejadian gerakan tanah, kajian gempa bumi dan tsunami, rekap tingkat aktivitas gunung api (Level I–IV), galeri foto visual, peta KRB, pengecekan posisi pengguna terhadap zona bahaya, serta integrasi API bersama lembaga mitra nasional maupun internasional seperti VAAC Darwin dan VDAP-USGS.",
+    "keyTakeaways": [
+      "MAGMA Indonesia berkembang sejak 2015 menjadi platform terpadu pemantauan gunung api, gerakan tanah, gempa bumi, dan tsunami.",
+      "VONA menggunakan kode warna Green, Yellow, Orange, dan Red untuk peringatan abu vulkanik bagi keselamatan penerbangan.",
+      "Fitur MAGMA v2 memudahkan pengecekan posisi pengguna terhadap peta KRB serta integrasi API dengan lembaga mitra.",
+      "Menjadi rujukan lembaga nasional dan internasional termasuk VAAC Darwin dan VDAP-USGS."
+    ],
+    "relatedRoute": "/edukasi/simulasi",
+    "relatedLabel": "Coba Simulasi Multi-Bahaya 3D"
+  },
+  {
+    "id": "vid-penyelidikan-gerakan-tanah-purwakarta",
+    "type": "video",
+    "title": "Penyelidikan Gerakan Tanah di Kab. Purwakarta",
+    "category": "Gerakan Tanah",
+    "durationOrReadTime": "Video Lapangan",
+    "source": "PVMBG / Badan Geologi KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "",
+    "youtubeId": "HyKDiOvmWd0",
+    "summary": "Dokumentasi penyelidikan lapangan PVMBG pada gerakan tanah tipe rayapan di Kampung Cirangkong, Tegalwaru, Purwakarta—termasuk survei geolistrik dan kajian lahan relokasi.",
+    "body": "Tim PVMBG melaksanakan penyelidikan lapangan terhadap gerakan tanah/longsor di Kampung Cirangkong, Desa Pasanggrahan, Kecamatan Tegalwaru, Kabupaten Purwakarta, Jawa Barat, yang terjadi pada zona longsoran lama dan aktif kembali pada Februari 2021.\n\nInvestigasi meliputi pengukuran geolistrik bawah permukaan, pengamatan morfologi, tata air, serta lapisan batuan (endapan permukaan dan batuan lempung/formasi setempat). Gerakan tanah teridentifikasi sebagai tipe rayapan dengan retakan dan amblesan yang berdampak pada rumah warga, jalan, serta tiang listrik, diikuti koordinasi bersama pemerintah daerah dan warga untuk kajian lahan relokasi dan penanganan risiko lanjutan.",
+    "keyTakeaways": [
+      "Longsoran lama dapat aktif kembali akibat faktor curah hujan, keairan, dan kondisi batuan lempung bawah permukaan.",
+      "Tim PVMBG menggunakan metode geolistrik serta pengamatan morfologi dan keairan untuk memetakan bidang gelincir.",
+      "Gerakan tanah tipe rayapan ditandai retakan dan amblesan yang merusak rumah, jalan, dan tiang listrik secara bertahap.",
+      "Koordinasi kajian lahan relokasi bersama pemerintah daerah menjadi langkah kunci pengurangan risiko jangka panjang."
+    ],
+    "relatedRoute": "/edukasi/simulasi",
+    "relatedLabel": "Simulasikan Gerakan Tanah 3D"
+  },
+  {
+    "id": "vid-100-tahun-pemantauan-gunung-api",
+    "type": "video",
+    "title": "100 Tahun Pemantauan Gunung Api Indonesia",
+    "category": "Gunung Api",
+    "durationOrReadTime": "Video Dokumenter",
+    "source": "PVMBG / Badan Geologi KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "",
+    "youtubeId": "7R99m1xlIPg",
+    "summary": "Sejarah satu abad pemantauan gunung api Indonesia dari era terowongan pengaman Gunung Kelud hingga pos pengamatan modern dan penyebaran informasi melalui MAGMA Indonesia.",
+    "body": "Latar belakang tektonik Nusantara menghadirkan ratusan gunung api aktif yang memberi manfaat kesuburan tanah, energi panas bumi, dan wisata, sekaligus menyimpan risiko bencana erupsi.\n\nVideo ini mengulas sejarah 100 tahun pemantauan gunung api di Indonesia—berawal dari penanganan dampak erupsi besar seperti Gunung Kelud (Kediri/Blitar) beserta pembangunan terowongan pengaman, pembentukan lembaga penjagaan gunung api pada era Hindia Belanda, hingga transformasi kelembagaan pascakemerdekaan menjadi PVMBG. Kini alur pemantauan modern memadukan pengukuran deformasi, morfologi, suhu, dan gas di pos pengamatan, analisis laboratorium, hingga penyebaran rekomendasi cepat ke masyarakat lewat MAGMA Indonesia.",
+    "keyTakeaways": [
+      "Gunung api Indonesia membawa manfaat (tanah subur, panas bumi, wisata) sekaligus potensi bahaya erupsi yang perlu dimitigasi.",
+      "Sejarah pemantauan selama 100 tahun berawal dari mitigasi erupsi besar seperti Gunung Kelud hingga terbentuknya PVMBG.",
+      "Pemantauan modern menggabungkan pengukuran deformasi, morfologi, suhu, gas vulkanik, dan analisis laboratorium.",
+      "Kemajuan pemantauan dan penyebaran informasi via MAGMA Indonesia terbukti menekan risiko korban jiwa."
+    ],
+    "relatedRoute": "/edukasi/glosarium",
+    "relatedLabel": "Jelajahi Glosarium Geologi 3D"
+  },
+  {
+    "id": "vid-magma-aplikasi-kegeologian-indonesia",
+    "type": "video",
+    "title": "MAGMA Indonesia, Aplikasi Kegeologian Indonesia Punya!",
+    "category": "Kesiapsiagaan Warga",
+    "durationOrReadTime": "Wawancara • 13 mnt",
+    "source": "Badan Geologi — KESDM",
+    "publishedAt": "2026-12-12",
+    "thumbnail": "",
+    "youtubeId": "VJ3bQKCdK1o",
+    "summary": "Wawancara bersama Dr. Devy Kamil Syahbana tentang peran MAGMA Indonesia dalam 4 pilar peringatan dini UNDRR, fitur geolocation peta KRB, VONA penerbangan, prestasi 10 inovasi terbaik PBB 2026, hingga rencana AI & aksesibilitas inklusif.",
+    "body": "Wawancara bersama Dr. Devy Kamil Syahbana, S.Si. (Ketua Tim Kerja Instrumentasi, Data, dan Informasi Kebencanaan Geologi, Badan Geologi — Kementerian ESDM) mengulas perjalanan MAGMA Indonesia sejak 2015 dalam menyajikan informasi gunung api, gempa bumi, tsunami, dan gerakan tanah secara interaktif dan real-time.\n\nMAGMA Indonesia mendukung 4 komponen sistem peringatan dini menurut UNDRR: pengetahuan risiko melalui peta KRB, sistem pemantauan, diseminasi informasi kapan saja dan di mana saja, serta kesiapan respons mandiri masyarakat. Fitur peta interaktif dan geolocation membantu pengguna mengecek posisi diri terhadap zona bahaya sebelum beraktivitas atau mendaki.\n\nSelain menangani lonjakan hingga hampir 2 juta pengunjung per hari saat krisis (seperti Anak Krakatau), MAGMA Indonesia juga terintegrasi lewat API dan VONA untuk keselamatan penerbangan, terpilih sebagai salah satu dari 10 inovasi terbaik dunia di ajang PBB tahun 2026, serta menyiapkan pengembangan AI internal, aksesibilitas moda suara bagi penyandang tuna netra, dan pembaruan aplikasi mobile Android & iOS.",
+    "keyTakeaways": [
+      "Mendukung 4 komponen peringatan dini UNDRR: pengetahuan risiko (KRB), pemantauan, diseminasi informasi, dan kesiapan respons mandiri.",
+      "Fitur peta interaktif & geolocation memudahkan warga memeriksa posisi terhadap kawasan rawan bencana sebelum beraktivitas atau mendaki.",
+      "Terintegrasi dengan VONA untuk keselamatan penerbangan dari abu vulkanik serta terpilih masuk 10 inovasi terbaik dunia di ajang PBB (2026).",
+      "Pengembangan lanjutan mencakup AI internal untuk analisis ahli, aksesibilitas suara inklusif, dan pembaruan aplikasi Android/iOS."
+    ],
+    "relatedRoute": "/informasi",
+    "relatedLabel": "Cek Peta KRB & Lokasi Saya"
+  }
+]

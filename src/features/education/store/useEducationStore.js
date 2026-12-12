@@ -3,6 +3,24 @@ import { defineStore } from 'pinia'
 import glossaryData from '../data/glossaryTerms.json'
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
+const GLOSSARY_PREFS_KEY = 'geopulse_edu_glossary_v1'
+
+function loadGlossaryPrefs() {
+  try {
+    const raw = window?.localStorage?.getItem(GLOSSARY_PREFS_KEY)
+    return raw ? JSON.parse(raw) : null
+  } catch {
+    return null
+  }
+}
+
+function saveGlossaryPrefs(data) {
+  try {
+    window?.localStorage?.setItem(GLOSSARY_PREFS_KEY, JSON.stringify(data))
+  } catch {
+    // Abaikan error storage
+  }
+}
 
 const RELATED_STOPWORDS = new Set([
   'yang', 'dari', 'pada', 'dengan', 'atau', 'untuk', 'dalam', 'adalah', 'dapat',
@@ -20,11 +38,12 @@ function extractKeywords(term) {
 export const useEducationStore = defineStore('education', () => {
   const glossaryTerms = ref(Array.isArray(glossaryData?.terms) ? glossaryData.terms : [])
 
+  const saved = loadGlossaryPrefs()
   // State pencarian terpadu, filter tab ('ALL' | '3D'), akordeon A–Z, dan istilah aktif
   const searchQuery = ref('')
-  const filterMode = ref('ALL') // 'ALL' | '3D'
-  const expandedLetter = ref('A')
-  const activeTermId = ref(null)
+  const filterMode = ref(saved?.filterMode === '3D' ? '3D' : 'ALL') // 'ALL' | '3D'
+  const expandedLetter = ref(String(saved?.expandedLetter || 'A'))
+  const activeTermId = ref(saved?.activeTermId || null)
 
   // Sinyal fokus kamera 3D (hanya dipicu untuk istilah `is3DFeatured === true`)
   const focusRequest = ref(null)
@@ -100,6 +119,11 @@ export const useEducationStore = defineStore('education', () => {
   function selectTerm(term, { triggerCamera = true } = {}) {
     if (!term) return
     activeTermId.value = term.id
+    saveGlossaryPrefs({
+      activeTermId: activeTermId.value,
+      filterMode: filterMode.value,
+      expandedLetter: expandedLetter.value,
+    })
 
     if (triggerCamera && has3DVisual(term)) {
       focusNonce += 1

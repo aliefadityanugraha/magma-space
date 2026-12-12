@@ -10,6 +10,7 @@ import EduIcon from '../EduIcon.vue'
 import { buildUniversalBag3D } from '../../three/buildUniversalBag3D'
 import {
   BAG_MODE_CAMERAS,
+  animateSequentialPack,
   focusItemInMode,
   killAllBagTweens,
   resetModeCamera,
@@ -22,6 +23,30 @@ const VIEW_MODES = [
   { id: 'CLOSED', label: 'Tampilan Luar', icon: 'backpack' },
   { id: 'INTERIOR_POV', label: 'POV Isi Tas', icon: 'inventory_2' },
   { id: 'EXPLODED_VIEW', label: 'Breakdown Isi', icon: 'hub' },
+]
+
+const PRIORITY_FILTERS = [
+  {
+    id: 'ALL',
+    label: 'Semua (11)',
+    icon: 'backpack',
+    colorHex: 0x0284c7,
+    ids: [],
+  },
+  {
+    id: 'ERUPSI',
+    label: 'Prioritas Erupsi',
+    icon: 'volcano',
+    colorHex: 0xf97316,
+    ids: ['masker', 'air-mineral', 'alat-penerangan', 'dokumen-berharga'],
+  },
+  {
+    id: 'GEMPA',
+    label: 'Prioritas Gempa',
+    icon: 'earthquake',
+    colorHex: 0x0284c7,
+    ids: ['peluit', 'p3k-obat', 'ponsel-powerbank', 'makanan-tahan-lama'],
+  },
 ]
 
 const COMPARTMENT_FILTERS = [
@@ -38,11 +63,14 @@ const activeItemId = ref(null)
 const packedIds = ref([])
 const searchQuery = ref('')
 const compartmentFilter = ref('ALL')
+const priorityFilter = ref('ALL') // 'ALL' | 'ERUPSI' | 'GEMPA'
+const isPackingAnimating = ref(false)
 const webglError = ref(null)
 
 // Kontrol visibilitas overlay sidebar (auto-hide saat user drag/zoom 3D)
 const isLeftVisible = ref(true)
 const isRightVisible = ref(false)
+const isSheetCollapsed = ref(false)
 const hoveredItem = ref(null)
 const tooltipPos = ref({ x: 0, y: 0 })
 
@@ -76,11 +104,19 @@ const activeItem = computed(() => {
   return items.find((it) => it.id === activeItemId.value) || null
 })
 
+const activePriorityMeta = computed(
+  () => PRIORITY_FILTERS.find((p) => p.id === priorityFilter.value) || PRIORITY_FILTERS[0],
+)
+const activePrioritySet = computed(() => new Set(activePriorityMeta.value.ids || []))
+const packedIdSet = computed(() => new Set(packedIds.value))
+
 const filteredItems = computed(() => {
   const q = String(searchQuery.value || '').trim().toLowerCase()
   const comp = compartmentFilter.value || 'ALL'
+  const prioIds = activePriorityMeta.value.ids || []
 
   return items.filter((item) => {
+    if (prioIds.length && !prioIds.includes(item.id)) return false
     if (comp !== 'ALL' && item.compartmentGroup !== comp) return false
     if (!q) return true
     return (
@@ -100,7 +136,7 @@ const isActivePacked = computed(() =>
 )
 
 function isCompactViewport() {
-  return typeof window !== 'undefined' && window.innerWidth < 1024
+  return typeof window !== 'undefined' && window.innerWidth < 768
 }
 
 function computeResponsiveFov(width, height) {
@@ -151,6 +187,7 @@ function focusItem(item, { fromSidebar = false } = {}) {
 
   activeItemId.value = item.id
   isRightVisible.value = true
+  isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
   }
@@ -163,11 +200,39 @@ function focusItem(item, { fromSidebar = false } = {}) {
 function handleCloseDetail() {
   activeItemId.value = null
   isRightVisible.value = false
+  isSheetCollapsed.value = false
   resetModeCamera(viewMode.value, bagRig, camera, controls)
   syncLabels()
 }
 
+function setPriorityFilter(nextId) {
+  priorityFilter.value = nextId || 'ALL'
+  if (viewMode.value === 'CLOSED' && nextId !== 'ALL') {
+    setMode('EXPLODED_VIEW')
+  } else {
+    syncLabels()
+  }
+}
+
+function handleSimulatePack() {
+  if (!bagRig || !camera || !controls) return
+  isPackingAnimating.value = true
+  viewMode.value = 'INTERIOR_POV'
+  lastOpenMode.value = 'INTERIOR_POV'
+  activeItemId.value = null
+  isRightVisible.value = false
+  clearHoverState()
+  controls.autoRotate = false
+
+  animateSequentialPack(bagRig, camera, controls, () => {
+    isPackingAnimating.value = false
+    syncLabels()
+  })
+  syncLabels()
+}
+
 function handleResetCamera() {
+  isPackingAnimating.value = false
   activeItemId.value = null
   isRightVisible.value = false
   resetModeCamera(viewMode.value, bagRig, camera, controls)
@@ -215,6 +280,7 @@ function createPinLabel(entry) {
     'inline-flex h-3.5 w-3.5 shrink-0 items-center justify-center rounded-full text-[9px] font-bold'
 
   const text = document.createElement('span')
+  text.className = 'max-w-[115px] truncate sm:max-w-none'
   text.textContent = entry.item.title
 
   button.appendChild(dot)
@@ -276,12 +342,15 @@ function updateLabelOcclusion() {
 }
 
 function syncLabels() {
-  const packedSet = new Set(packedIds.value)
+  const packedSet = packedIdSet.value
+  const prioSet = activePrioritySet.value
+  const hasPrio = prioSet.size > 0
   const mode = viewMode.value
   const currentId = activeItemId.value
 
   labelMap.forEach(({ object, wrapper, button, dot }, itemId) => {
     const isSelected = currentId === itemId
+    const isPriority = hasPrio && prioSet.has(itemId)
     const show = mode !== 'CLOSED'
 
     object.visible = show
@@ -290,11 +359,23 @@ function syncLabels() {
 
     const isPacked = packedSet.has(itemId)
     dot.textContent = isPacked ? '✓' : '•'
-    dot.style.backgroundColor = isPacked ? '#059669' : '#e2e8f0'
-    dot.style.color = isPacked ? '#ffffff' : '#334155'
+    dot.style.backgroundColor = isPacked ? '#059669' : isPriority ? '#f97316' : '#e2e8f0'
+    dot.style.color = isPacked || isPriority ? '#ffffff' : '#334155'
 
-    button.style.borderColor = isSelected ? '#0284c7' : ''
-    button.style.backgroundColor = isSelected ? '#f0f9ff' : ''
+    button.style.borderColor = isSelected
+      ? '#0284c7'
+      : isPriority
+        ? '#f97316'
+        : isPacked
+          ? '#10b981'
+          : ''
+    button.style.backgroundColor = isSelected
+      ? '#f0f9ff'
+      : isPriority
+        ? '#fff7ed'
+        : isPacked
+          ? '#ecfdf5'
+          : ''
     // Paksa re-evaluasi oklusi
     delete button.dataset.occState
   })
@@ -490,18 +571,24 @@ onMounted(() => {
     controls.enableDamping = true
     controls.dampingFactor = 0.06
     controls.minDistance = 1.8
-    controls.maxDistance = 17
+    controls.maxDistance = 28
     controls.maxPolarAngle = Math.PI / 1.85
     controls.target.set(initCam.targetPos.x, initCam.targetPos.y, initCam.targetPos.z)
     controls.autoRotate = false
     controls.autoRotateSpeed = 0.65
     controls.update()
 
-    // Auto-hide kedua sidebar begitu user mulai drag / zoom / pan di kanvas 3D
+    // Auto-hide / collapse panel saat user mulai drag / zoom / pan di kanvas 3D
     const onInteractStart = () => {
       controls.autoRotate = false
       isLeftVisible.value = false
-      isRightVisible.value = false
+      if (isCompactViewport()) {
+        if (isRightVisible.value && activeItemId.value) {
+          isSheetCollapsed.value = true
+        }
+      } else {
+        isRightVisible.value = false
+      }
     }
     controls.addEventListener('start', onInteractStart)
     removeControlsStart = () => controls?.removeEventListener('start', onInteractStart)
@@ -537,6 +624,13 @@ onMounted(() => {
       labelMap.set(entry.id, createPinLabel(entry))
     })
     transitionToMode('EXPLODED_VIEW', bagRig, camera, controls)
+
+    // Default active item saat halaman dimuat: Dokumen & Surat Berharga
+    const defaultItem = items.find((it) => it.id === 'dokumen-berharga') || items[0]
+    if (defaultItem) {
+      activeItemId.value = defaultItem.id
+      isRightVisible.value = !isCompactViewport()
+    }
     syncLabels()
 
     renderer.domElement.addEventListener('pointermove', handlePointerMove)
@@ -566,7 +660,14 @@ onMounted(() => {
       }
       frameId = window.requestAnimationFrame(loop)
       frameCount += 1
-      bagRig?.update(clock.getElapsedTime(), viewMode.value, activeItemId.value)
+      bagRig?.update(
+        clock.getElapsedTime(),
+        viewMode.value,
+        activeItemId.value,
+        packedIdSet.value,
+        activePrioritySet.value,
+        activePriorityMeta.value.colorHex,
+      )
       controls?.update()
       if (frameCount % 3 === 0) updateLabelOcclusion()
       renderer?.render(scene, camera)
@@ -656,7 +757,7 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Buka Panel Tas Siaga Bencana"
-      class="absolute left-3 top-3 z-30 inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4"
+      class="absolute left-3 top-3 z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4 sm:gap-2 sm:px-3.5 sm:py-2"
       :class="
         isLeftVisible
           ? 'pointer-events-none scale-75 opacity-0'
@@ -664,33 +765,53 @@ onUnmounted(() => {
       "
       @click="handleOpenLeftSidebar"
     >
-      <EduIcon name="dock_to_right" class="text-[18px] text-emerald-700" />
-      <span>Buka Panel</span>
+      <EduIcon name="backpack" class="text-[17px] text-emerald-700 md:hidden" />
+      <EduIcon name="dock_to_right" class="hidden text-[18px] text-emerald-700 md:inline-flex" />
+      <span class="md:hidden">Checklist ({{ packedCount }}/{{ items.length }})</span>
+      <span class="hidden md:inline">Buka Panel</span>
     </button>
 
-    <!-- 2B. FLOATING CONTROL BAR ATAS TENGAH (z-30, di bawah navbar z-50) -->
+    <!-- 2B. FLOATING CONTROL BAR ATAS (Mobile: Kanan Atas | Desktop: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute left-1/2 top-3 z-30 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md sm:top-3.5 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-3 z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-3.5 md:-translate-x-1/2 sm:gap-1.5"
     >
       <button
         type="button"
-        class="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#1e3a5f] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        @click="handleSimulatePack"
+      >
+        <EduIcon name="play_circle" :filled="true" class="text-[16px]" />
+        <span class="sm:hidden">Kemas</span>
+        <span class="hidden sm:inline">Simulasikan Kemas Tas</span>
+      </button>
+
+      <button
+        type="button"
+        class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
         @click="handleResetCamera"
       >
         <EduIcon name="center_focus_strong" class="text-[16px]" />
-        <span>Reset Kamera</span>
+        <span class="hidden sm:inline">Reset Kamera</span>
       </button>
     </div>
 
-    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Animasi Minimize ke Kiri Atas) -->
+    <!-- Backdrop Mobile Drawer (< md) -->
+    <div
+      v-if="isLeftVisible"
+      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] transition-opacity md:hidden"
+      aria-hidden="true"
+      @click="handleMinimizeLeftSidebar"
+    />
+
+    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Mobile: Slide-Over Drawer | Desktop: Minimize ke Kiri Atas) -->
     <aside
       aria-label="Checklist Tas Siaga Bencana"
-      class="absolute inset-x-3 top-14 z-20 flex max-h-[56dvh] origin-top-left flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/92 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:inset-x-auto md:bottom-4 md:left-4 md:top-4 md:max-h-none md:w-72 xl:w-80"
+      class="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-hidden bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-4 md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-2xl md:border md:border-slate-200/90 md:bg-white/92 md:shadow-xl md:backdrop-blur-md xl:w-80"
       :class="
         isLeftVisible
-          ? 'pointer-events-auto scale-100 opacity-100'
-          : 'pointer-events-none scale-[0.2] opacity-0'
+          ? 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
+          : 'pointer-events-none -translate-x-full opacity-0 md:translate-x-0 md:scale-[0.2]'
       "
     >
       <!-- Header Sidebar Kiri -->
@@ -737,6 +858,29 @@ onUnmounted(() => {
               :style="{ width: `${progressPercent}%` }"
             />
           </div>
+        </div>
+
+        <!-- 3 Chip Prioritas Berdasarkan Jenis Bencana -->
+        <div class="flex flex-wrap gap-1" role="group" aria-label="Sorotan Prioritas Bencana">
+          <button
+            v-for="prio in PRIORITY_FILTERS"
+            :key="prio.id"
+            type="button"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full border px-2.5 py-1 text-[10px] font-bold transition"
+            :class="
+              priorityFilter === prio.id
+                ? prio.id === 'ERUPSI'
+                  ? 'border-orange-300 bg-orange-50 text-orange-800'
+                  : prio.id === 'GEMPA'
+                    ? 'border-sky-300 bg-sky-50 text-sky-800'
+                    : 'border-slate-300 bg-slate-900 text-white'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
+            "
+            @click="setPriorityFilter(prio.id)"
+          >
+            <EduIcon :name="prio.icon" class="text-[13px]" />
+            <span>{{ prio.label }}</span>
+          </button>
         </div>
 
         <!-- Pencarian Cepat -->
@@ -844,19 +988,64 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <!-- 4. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Tinggi Adaptif Konten) -->
+    <!-- 4A. MOBILE COLLAPSED MINI-BAR (< md saat Bottom Sheet dilipat, h-14) -->
+    <div
+      v-if="isRightVisible && activeItem && isSheetCollapsed"
+      class="fixed inset-x-3 bottom-3 z-40 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3.5 shadow-xl backdrop-blur-md md:hidden"
+    >
+      <button
+        type="button"
+        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
+        @click="isSheetCollapsed = false"
+      >
+        <EduIcon :name="activeItem.icon" class="text-[18px] text-[#1e3a5f]" />
+        <span class="truncate text-xs font-bold text-slate-900">{{ activeItem.title }}</span>
+      </button>
+      <div class="flex shrink-0 items-center gap-1">
+        <button
+          type="button"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700"
+          aria-label="Perluas detail barang"
+          @click="isSheetCollapsed = false"
+        >
+          <EduIcon name="expand_less" class="text-[18px]" />
+        </button>
+        <button
+          type="button"
+          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
+          aria-label="Tutup detail barang"
+          @click="handleCloseDetail"
+        >
+          <EduIcon name="close" class="text-[18px]" />
+        </button>
+      </div>
+    </div>
+
+    <!-- 4B. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Mobile: max-h-38dvh | Desktop: Kanan) -->
     <aside
       aria-label="Detail Perlengkapan Tas Siaga"
-      class="absolute bottom-16 left-3 right-3 z-20 flex max-h-[42dvh] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:bottom-auto md:left-auto md:right-4 md:top-4 md:max-h-[calc(100%-6rem)] md:w-80 xl:w-96"
+      class="fixed inset-x-0 bottom-0 z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-4 md:z-20 md:max-h-[calc(100%-6rem)] md:w-80 md:rounded-2xl md:border md:border-slate-200/90 md:shadow-xl xl:w-96"
       :class="
         isRightVisible && activeItem
-          ? 'translate-y-0 opacity-100 md:translate-x-0'
-          : 'pointer-events-none translate-y-[120%] opacity-0 md:translate-x-[120%] md:translate-y-0'
+          ? isSheetCollapsed
+            ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-x-0 md:translate-y-0 md:opacity-100'
+            : 'translate-y-0 opacity-100 md:translate-x-0'
+          : 'pointer-events-none translate-y-full opacity-0 md:translate-x-[120%] md:translate-y-0'
       "
     >
       <template v-if="activeItem">
+        <!-- Drag Handle Bar Mobile -->
+        <button
+          type="button"
+          class="flex w-full shrink-0 cursor-pointer justify-center pt-2 pb-1 md:hidden"
+          aria-label="Lipat detail barang"
+          @click="isSheetCollapsed = true"
+        >
+          <span class="h-1 w-10 rounded-full bg-slate-300" />
+        </button>
+
         <!-- Header Detail -->
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
+        <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pt-2 pb-3.5 sm:p-5">
           <div class="min-w-0">
             <span
               class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800"
@@ -870,14 +1059,24 @@ onUnmounted(() => {
             </h2>
           </div>
 
-          <button
-            type="button"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Tutup detail barang"
-            @click="handleCloseDetail"
-          >
-            <EduIcon name="close" class="text-[18px]" />
-          </button>
+          <div class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 md:hidden"
+              aria-label="Lipat detail barang"
+              @click="isSheetCollapsed = true"
+            >
+              <EduIcon name="expand_more" class="text-[20px]" />
+            </button>
+            <button
+              type="button"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Tutup detail barang"
+              @click="handleCloseDetail"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
         </div>
 
         <!-- Konten Fungsi & Tips (Scrollable jika panjang) -->
@@ -937,10 +1136,17 @@ onUnmounted(() => {
       </template>
     </aside>
 
-    <!-- 5. BAR 3 MODE TAMPILAN 3D DI BAWAH TENGAH (z-30) -->
+    <!-- 5. BAR 3 MODE TAMPILAN 3D DI BAWAH TENGAH (Terangkat otomatis di atas mini-bar/sheet mobile) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute bottom-3.5 left-1/2 z-30 flex -translate-x-1/2 justify-center px-2 sm:bottom-5 sm:px-3"
+      class="pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 justify-center px-2 transition-all duration-300 sm:px-3 md:bottom-5"
+      :class="
+        isRightVisible && activeItem
+          ? isSheetCollapsed
+            ? 'bottom-19'
+            : 'bottom-[40dvh] md:bottom-5'
+          : 'bottom-3.5'
+      "
     >
       <div
         class="pointer-events-auto inline-flex max-w-[calc(100vw-1rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md sm:p-1.5"
