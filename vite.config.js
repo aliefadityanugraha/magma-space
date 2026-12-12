@@ -19,7 +19,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
-      host: '[IP_ADDRESS]',
+      host: '127.0.0.1',
       port: 5173,
       strictPort: true,
       proxy: {
