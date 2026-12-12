@@ -1,4 +1,5 @@
 import * as THREE from 'three'
+import gsap from 'gsap'
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
@@ -8,7 +9,60 @@ import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPa
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
 import { DEFAULT_OVERVIEW_CAMERA } from './cameraDirector'
-import { createContactShadowTexture, createSkyGradientTexture } from './proceduralTextures'
+import { createContactShadowTexture } from './proceduralTextures'
+
+const STATUS_LED_HEX = {
+  1: 0x10b981, // Normal (Hijau)
+  2: 0xeab308, // Waspada (Kuning)
+  3: 0xf97316, // Siaga (Oranye)
+  4: 0xef4444, // Awas (Merah)
+}
+
+/**
+ * Kubah langit gradasi vertikal berbasis ShaderMaterial (`SphereGeometry(65, 32, 24)`)
+ * yang reaktif terhadap cuaca klimatologi & status gunung api tanpa kabut global.
+ */
+function createSkyDome() {
+  const uniforms = {
+    uTopColor: { value: new THREE.Color('#bae6fd') },
+    uMidColor: { value: new THREE.Color('#f0f9ff') },
+    uBottomColor: { value: new THREE.Color('#f8fafc') },
+  }
+
+  const geometry = new THREE.SphereGeometry(65, 32, 24)
+  const material = new THREE.ShaderMaterial({
+    uniforms,
+    side: THREE.BackSide,
+    depthWrite: false,
+    fog: false,
+    vertexShader: /* glsl */ `
+      varying vec3 vLocalPos;
+      void main() {
+        vLocalPos = normalize(position);
+        gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+      }
+    `,
+    fragmentShader: /* glsl */ `
+      uniform vec3 uTopColor;
+      uniform vec3 uMidColor;
+      uniform vec3 uBottomColor;
+      varying vec3 vLocalPos;
+      void main() {
+        float h = clamp(vLocalPos.y, -0.35, 1.0);
+        vec3 col = h < 0.15
+          ? mix(uBottomColor, uMidColor, smoothstep(-0.22, 0.15, h))
+          : mix(uMidColor, uTopColor, smoothstep(0.15, 0.78, h));
+        gl_FragColor = vec4(col, 1.0);
+      }
+    `,
+  })
+
+  const mesh = new THREE.Mesh(geometry, material)
+  mesh.renderOrder = -10
+  mesh.frustumCulled = false
+  mesh.userData.skipBloomPass = true
+  return { mesh, uniforms }
+}
 
 /**
  * Layer khusus objek yang boleh berpendar (lava, magma, episentrum, cincin sorot).
@@ -33,8 +87,10 @@ const _cameraToPin = new THREE.Vector3()
  * @param {Array<{ object: import('three/examples/jsm/renderers/CSS2DRenderer.js').CSS2DObject, button: HTMLButtonElement, normal: THREE.Vector3 }>} markers
  * @param {string | null} [activeTermId=null]
  */
-export function updateOcclusion(camera, terrainMesh, markers, activeTermId = null) {
+export function updateOcclusion(camera, terrainMesh, markers, activeTermId = null, { dimInactive = false } = {}) {
   if (!camera || !markers?.length) return
+
+  const hasActive = Boolean(activeTermId)
 
   for (let i = 0; i < markers.length; i++) {
     const { object, button, normal } = markers[i]
@@ -70,7 +126,13 @@ export function updateOcclusion(camera, terrainMesh, markers, activeTermId = nul
     }
 
     // Hanya tulis style DOM jika status oklusi/aktif benar-benar berubah (hemat reflow/repaint)
-    const nextState = isOccluded ? 'hidden' : isActive ? 'active' : 'visible'
+    const nextState = isOccluded
+      ? 'hidden'
+      : isActive
+        ? 'active'
+        : hasActive && dimInactive
+          ? 'dimmed'
+          : 'visible'
     if (button.dataset.occState === nextState) continue
     button.dataset.occState = nextState
 
@@ -78,10 +140,18 @@ export function updateOcclusion(camera, terrainMesh, markers, activeTermId = nul
       button.style.opacity = '0'
       button.style.pointerEvents = 'none'
       button.style.transform = 'scale(0.85)'
+    } else if (isActive) {
+      button.style.opacity = '1'
+      button.style.pointerEvents = 'auto'
+      button.style.transform = 'scale(1.1)'
+    } else if (nextState === 'dimmed') {
+      button.style.opacity = '0.35'
+      button.style.pointerEvents = 'auto'
+      button.style.transform = 'scale(0.96)'
     } else {
       button.style.opacity = '1'
       button.style.pointerEvents = 'auto'
-      button.style.transform = isActive ? 'scale(1.08)' : ''
+      button.style.transform = ''
     }
   }
 }
@@ -112,11 +182,13 @@ export function createSceneManager(container) {
   const isCompactViewport = width < 768
   const pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.5 : 2)
 
-  // ===== Scene & latar gradasi langit cerah (tanpa kabut agar warna 100% tajam) =====
+  // ===== Scene & kubah langit reaktif (tanpa kabut agar objek gunung 100% tajam) =====
   const scene = new THREE.Scene()
-  const skyTexture = createSkyGradientTexture()
-  scene.background = skyTexture
+  scene.background = new THREE.Color('#f0f9ff')
   scene.fog = null
+
+  const skyDome = createSkyDome()
+  scene.add(skyDome.mesh)
 
   function computeResponsiveFov(w, h) {
     const aspect = w / Math.max(h, 1)
@@ -217,16 +289,39 @@ export function createSceneManager(container) {
   magmaLight.position.set(0, -2.3, 9.6)
   scene.add(magmaLight)
 
-  // ===== Bingkai alas maket arsitektural (dark slate #1e293b + contact shadow lembut) =====
+  // ===== Bingkai pedestal status arsitektural (dark slate #1e293b + strip LED status + contact shadow) =====
   const plinth = new THREE.Group()
 
   const slate = new THREE.Mesh(
     new THREE.BoxGeometry(24.8, 0.25, 16.8),
     new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.52, metalness: 0.1 }),
   )
-  slate.position.y = -4.62
+  slate.position.y = -4.65
   slate.receiveShadow = true
   plinth.add(slate)
+
+  // Garis strip LED tipis di sekeliling tepi alas maket (berpendar lembut sesuai level aktivitas)
+  const ledMaterial = new THREE.MeshStandardMaterial({
+    color: STATUS_LED_HEX[1],
+    emissive: new THREE.Color(STATUS_LED_HEX[1]),
+    emissiveIntensity: 1.65,
+    roughness: 0.3,
+    metalness: 0.1,
+  })
+  const ledDepth = 0.06
+  const ledHeight = 0.055
+  const ledFront = new THREE.Mesh(new THREE.BoxGeometry(24.92, ledHeight, ledDepth), ledMaterial)
+  ledFront.position.set(0, -4.65, 8.43)
+  const ledBack = new THREE.Mesh(new THREE.BoxGeometry(24.92, ledHeight, ledDepth), ledMaterial)
+  ledBack.position.set(0, -4.65, -8.43)
+  const ledLeft = new THREE.Mesh(new THREE.BoxGeometry(ledDepth, ledHeight, 16.86), ledMaterial)
+  ledLeft.position.set(-12.43, -4.65, 0)
+  const ledRight = new THREE.Mesh(new THREE.BoxGeometry(ledDepth, ledHeight, 16.86), ledMaterial)
+  ledRight.position.set(12.43, -4.65, 0)
+  ;[ledFront, ledBack, ledLeft, ledRight].forEach((strip) => {
+    strip.layers.enable(BLOOM_LAYER)
+    plinth.add(strip)
+  })
 
   const contactShadow = new THREE.Mesh(
     new THREE.PlaneGeometry(36, 26),
@@ -238,10 +333,50 @@ export function createSceneManager(container) {
     }),
   )
   contactShadow.rotation.x = -Math.PI / 2
-  contactShadow.position.y = -4.77
+  contactShadow.position.y = -4.81
   contactShadow.renderOrder = -1
   plinth.add(contactShadow)
   scene.add(plinth)
+
+  /**
+   * Memperbarui warna kubah langit (berdasarkan cuaca & status) serta strip LED pedestal
+   * dengan transisi halus via GSAP.
+   *
+   * @param {{ weatherType?: 'clear' | 'rainy', statusLevel?: number, instant?: boolean }} [opts]
+   */
+  function setAtmosphere({ weatherType = 'clear', statusLevel = 1, instant = false } = {}) {
+    const isRainy = weatherType === 'rainy'
+    const targetTop = new THREE.Color(isRainy ? '#cbd5e1' : '#bae6fd')
+    const targetMid = new THREE.Color(isRainy ? '#e2e8f0' : '#f0f9ff')
+    const targetBottom = new THREE.Color(isRainy ? '#f1f5f9' : '#f8fafc')
+
+    // Sentuhan hangat lembut #fed7aa pada garis horizon bawah untuk Level III Siaga / IV Awas
+    if (statusLevel >= 3) {
+      targetBottom.lerp(new THREE.Color('#fed7aa'), statusLevel >= 4 ? 0.58 : 0.36)
+    }
+
+    const ledHex = STATUS_LED_HEX[statusLevel] || STATUS_LED_HEX[1]
+    const targetLed = new THREE.Color(ledHex)
+
+    const { uTopColor, uMidColor, uBottomColor } = skyDome.uniforms
+    gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
+
+    if (instant) {
+      uTopColor.value.copy(targetTop)
+      uMidColor.value.copy(targetMid)
+      uBottomColor.value.copy(targetBottom)
+      ledMaterial.color.copy(targetLed)
+      ledMaterial.emissive.copy(targetLed)
+      return
+    }
+
+    const dur = 0.9
+    gsap.to(uTopColor.value, { r: targetTop.r, g: targetTop.g, b: targetTop.b, duration: dur, ease: 'power2.out' })
+    gsap.to(uMidColor.value, { r: targetMid.r, g: targetMid.g, b: targetMid.b, duration: dur, ease: 'power2.out' })
+    gsap.to(uBottomColor.value, { r: targetBottom.r, g: targetBottom.g, b: targetBottom.b, duration: dur, ease: 'power2.out' })
+    gsap.to(ledMaterial.color, { r: targetLed.r, g: targetLed.g, b: targetLed.b, duration: dur, ease: 'power2.out' })
+    gsap.to(ledMaterial.emissive, { r: targetLed.r, g: targetLed.g, b: targetLed.b, duration: dur, ease: 'power2.out' })
+  }
 
   // ===== Post-processing: bloom selektif =====
   // 1) bloomComposer merender HANYA objek di BLOOM_LAYER (sisanya digelapkan) lalu memberi bloom.
@@ -298,7 +433,7 @@ export function createSceneManager(container) {
 
   function darkenNonBloomed(obj) {
     if (bloomLayer.test(obj.layers)) return
-    if (obj.isPoints || obj.isLine || obj.isSprite) {
+    if (obj.userData?.skipBloomPass || obj.isPoints || obj.isLine || obj.isSprite) {
       if (obj.visible) {
         obj.visible = false
         hiddenObjects.push(obj)
@@ -444,6 +579,9 @@ export function createSceneManager(container) {
       if (obj.isInstancedMesh) obj.dispose()
     })
 
+    const { uTopColor, uMidColor, uBottomColor } = skyDome.uniforms
+    gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
+
     darkMaterial.dispose()
     mixPass.dispose()
     bloomPass.dispose()
@@ -451,7 +589,6 @@ export function createSceneManager(container) {
     bloomComposer.dispose()
     finalComposer.dispose()
 
-    skyTexture.dispose()
     envRenderTarget.dispose()
     scene.background = null
     scene.environment = null
@@ -470,6 +607,7 @@ export function createSceneManager(container) {
     controls,
     renderer,
     lights: { craterLight, magmaLight },
+    setAtmosphere,
     setAutoRotate,
     start,
     stop,

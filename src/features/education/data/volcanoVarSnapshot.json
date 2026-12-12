@@ -5,7 +5,10 @@
       "nama": "Semeru",
       "deskripsi": "Terletak di Kab/Kota Malang, Lumajang, Probolinggo, Pasuruan, Jawa Timur dengan posisi geografis di Latitude -8.108°LU, Longitude 112.92°BT dan memiliki ketinggian 3676.0 mdpl",
       "status": 3,
-      "koordinat": { "latitude": -8.108, "longitude": 112.92 },
+      "koordinat": {
+        "latitude": -8.108,
+        "longitude": 112.92
+      },
       "elevation": 3676.0
     },
     "laporan_terakhir": {
@@ -15,7 +18,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih hingga kelabu dengan intensitas sedang hingga tebal tinggi sekitar 500-1000 meter dari puncak.",
         "lainnya": "Teramati letusan dan potensi awan panas guguran di sektor tenggara.",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/SMR/SMR202612050600.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga hujan, angin lemah hingga sedang ke arah selatan dan barat daya. Suhu udara sekitar 22.0-28.0°C."
@@ -37,7 +40,10 @@
       "nama": "Merapi",
       "deskripsi": "Terletak di Kab/Kota Boyolali, Daerah Istimewa Yogyakarta dan Jawa Tengah dengan posisi geografis di Latitude -7.542°LU, Longitude 110.442°BT dan memiliki ketinggian 2968.0 mdpl",
       "status": 3,
-      "koordinat": { "latitude": -7.542, "longitude": 110.442 },
+      "koordinat": {
+        "latitude": -7.542,
+        "longitude": 110.442
+      },
       "elevation": 2968.0
     },
     "laporan_terakhir": {
@@ -47,7 +53,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah berwarna putih dengan intensitas tipis tinggi sekitar 50-100 meter dari puncak.",
         "lainnya": "Teramati 3 kali guguran lava ke arah Barat Daya (Kali Sat/Putih dan Kali Bebeng) dengan jarak luncur maksimum 1500 meter.",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/MER/MER202612050600.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga berawan, angin tenang ke arah timur. Suhu udara sekitar 23.9-27.4°C."
@@ -70,7 +76,10 @@
       "nama": "Lewotobi Laki-laki",
       "deskripsi": "Terletak di Kab/Kota Larantuka, Nusa Tenggara Timur dengan posisi geografis di Latitude -8.5389°LU, Longitude 122.7682°BT dan memiliki ketinggian 1584.0 mdpl",
       "status": 3,
-      "koordinat": { "latitude": -8.5389, "longitude": 122.7682 },
+      "koordinat": {
+        "latitude": -8.5389,
+        "longitude": 122.7682
+      },
       "elevation": 1584.0
     },
     "laporan_terakhir": {
@@ -80,7 +89,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih dengan intensitas sedang hingga tebal tinggi sekitar 50-200 meter dari puncak.",
         "lainnya": "Nihil",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/LWK/LWK202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga hujan, angin lemah ke arah utara dan barat laut. Suhu udara sekitar 24.3-33.3°C."
@@ -103,7 +112,10 @@
       "nama": "Dukono",
       "deskripsi": "Terletak di Kab/Kota Galela, Maluku Utara dengan posisi geografis di Latitude 1.693°LU, Longitude 127.894°BT dan memiliki ketinggian 1087.0 mdpl",
       "status": 2,
-      "koordinat": { "latitude": 1.693, "longitude": 127.894 },
+      "koordinat": {
+        "latitude": 1.693,
+        "longitude": 127.894
+      },
       "elevation": 1087.0
     },
     "laporan_terakhir": {
@@ -113,7 +125,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas. Teramati asap kawah utama berwarna putih dan kelabu dengan intensitas tebal tinggi sekitar 500-1000 meter dari puncak.",
         "lainnya": "Nihil",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/DUK/DUK202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga berawan, angin lemah ke arah timur laut. Suhu udara sekitar 26.0-30.0°C."
@@ -135,7 +147,10 @@
       "nama": "Bromo",
       "deskripsi": "Terletak di Kab/Kota Probolinggo, Jawa Timur dengan posisi geografis di Latitude -7.942°LU, Longitude 112.95°BT dan memiliki ketinggian 2329.0 mdpl",
       "status": 2,
-      "koordinat": { "latitude": -7.942, "longitude": 112.95 },
+      "koordinat": {
+        "latitude": -7.942,
+        "longitude": 112.95
+      },
       "elevation": 2329.0
     },
     "laporan_terakhir": {
@@ -145,7 +160,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih dengan intensitas tipis hingga sedang tinggi sekitar 400 meter dari puncak.",
         "lainnya": "Nihil",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/BRO/BRO202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga mendung, angin lemah ke arah barat dan barat laut. Suhu udara sekitar 13.0-24.0°C."
@@ -166,7 +181,10 @@
       "nama": "Anak Krakatau",
       "deskripsi": "Terletak di Kab/Kota Lampung Selatan, Lampung dengan posisi geografis di Latitude -6.102°LU, Longitude 105.423°BT dan memiliki ketinggian 157.0 mdpl",
       "status": 2,
-      "koordinat": { "latitude": -6.102, "longitude": 105.423 },
+      "koordinat": {
+        "latitude": -6.102,
+        "longitude": 105.423
+      },
       "elevation": 157.0
     },
     "laporan_terakhir": {
@@ -176,7 +194,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tipis tinggi sekitar 20-50 meter dari puncak.",
         "lainnya": "Nihil",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/KRA/KRA202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga berawan, angin lemah hingga sedang ke arah utara dan timur laut. Suhu udara sekitar 26.7-32.5°C."
@@ -199,7 +217,10 @@
       "nama": "Karangetang",
       "deskripsi": "Terletak di Kab/Kota Kepulauan Sitaro, Sulawesi Utara dengan posisi geografis di Latitude 2.78°LU, Longitude 125.406°BT dan memiliki ketinggian 1784.0 mdpl",
       "status": 2,
-      "koordinat": { "latitude": 2.78, "longitude": 125.406 },
+      "koordinat": {
+        "latitude": 2.78,
+        "longitude": 125.406
+      },
       "elevation": 1784.0
     },
     "laporan_terakhir": {
@@ -209,7 +230,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tebal tinggi sekitar 50-800 meter dari puncak.",
         "lainnya": "Terdengar suara gemuruh hingga dentuman dari arah kawah; mewaspadai guguran lava dan awan panas guguran serta potensi lahar hujan.",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/KAR/KAR202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga hujan, angin lemah hingga sedang ke arah utara dan barat laut. Suhu udara sekitar 20.8-24.8°C."
@@ -232,7 +253,10 @@
       "nama": "Ijen",
       "deskripsi": "Terletak di Kab/Kota Banyuwangi, Jawa Timur dengan posisi geografis di Latitude -8.058°LU, Longitude 114.242°BT dan memiliki ketinggian 2386.0 mdpl",
       "status": 1,
-      "koordinat": { "latitude": -8.058, "longitude": 114.242 },
+      "koordinat": {
+        "latitude": -8.058,
+        "longitude": 114.242
+      },
       "elevation": 2386.0
     },
     "laporan_terakhir": {
@@ -242,7 +266,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tipis tinggi sekitar 50-100 meter dari puncak.",
         "lainnya": "Waspadai potensi longsor pada dinding kawah dan gas beracun.",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/IJE/IJE202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga mendung, angin lemah hingga sedang ke arah timur dan barat. Suhu udara sekitar 20.0-32.0°C."
@@ -264,7 +288,10 @@
       "nama": "Kelud",
       "deskripsi": "Terletak di Kab/Kota Kediri, Jawa Timur dengan posisi geografis di Latitude -7.93°LU, Longitude 112.308°BT dan memiliki ketinggian 1731.0 mdpl",
       "status": 1,
-      "koordinat": { "latitude": -7.93, "longitude": 112.308 },
+      "koordinat": {
+        "latitude": -7.93,
+        "longitude": 112.308
+      },
       "elevation": 1731.0
     },
     "laporan_terakhir": {
@@ -274,7 +301,7 @@
       "visual": {
         "deskripsi": "Gunung api terlihat jelas. Asap kawah nihil.",
         "lainnya": "Nihil",
-        "foto": null
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/KLD/KLD202612042400.png"
       },
       "klimatologi": {
         "deskripsi": "Cuaca cerah hingga mendung, angin lemah ke arah tenggara dan selatan. Suhu udara sekitar 20.0-31.0°C."
@@ -290,11 +317,49 @@
   },
   {
     "gunung_api": {
+      "code": "LEW",
+      "nama": "Ili Lewotolok",
+      "deskripsi": "Terletak di Kab/Kota Lembata, Nusa Tenggara Timur dengan posisi geografis di Latitude -8.272°LU, Longitude 123.505°BT dan memiliki ketinggian 1423.0 mdpl",
+      "status": 2,
+      "koordinat": {
+        "latitude": -8.272,
+        "longitude": 123.505
+      },
+      "elevation": 1423.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612050600",
+      "tanggal": "2026-12-05",
+      "dibuat_oleh": "Stanislaus Ara Kian, A.Md.",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-I. Teramati asap kawah utama berwarna putih dan kelabu dengan intensitas sedang tinggi sekitar 100-300 meter dari puncak.",
+        "lainnya": "Teramati guguran lava pijar ke arah timur dan tenggara sejauh 300 meter.",
+        "foto": "https://magma.vsi.esdm.go.id/img/ga/LEW/LEW202612042400.png"
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga berawan, angin lemah ke arah barat dan barat daya. Suhu udara sekitar 25.0-32.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "18 kali gempa Hembusan dengan amplitudo 2.0-11.0 mm dan lama gempa 25.0-55.0 detik.",
+          "4 kali gempa Letusan/Erupsi dengan amplitudo 12.0-24.0 mm dan lama gempa 35.0-60.0 detik.",
+          "6 kali gempa Tremor Non-Harmonik dengan amplitudo 2.0-5.0 mm."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat di sekitar G. Ili Lewotolok maupun pengunjung/pendaki/wisatawan agar tidak memasuki dan tidak melakukan aktivitas di dalam wilayah radius 2 km dari pusat aktivitas G. Ili Lewotolok.\n2. Mewaspadai potensi ancaman bahaya guguran lava, awan panas, dan lahar dari bagian selatan, tenggara, dan timur puncak kawah.\n3. Masyarakat disarankan menggunakan masker pelindung hidung dan mulut saat terjadi hujan abu."
+    }
+  },
+  {
+    "gunung_api": {
       "code": "SIM4",
       "nama": "Simulasi Erupsi Awas (Edukasi)",
       "deskripsi": "Skenario Edukasi Level IV (Awas) untuk memahami perilaku erupsi eksplosif, awan panas guguran, hujan abu tebal, dan lahar hujan pada gunung api tipe strato di Indonesia dengan ketinggian 3200.0 mdpl",
       "status": 4,
-      "koordinat": { "latitude": -7.542, "longitude": 110.442 },
+      "koordinat": {
+        "latitude": -7.542,
+        "longitude": 110.442
+      },
       "elevation": 3200.0
     },
     "laporan_terakhir": {

@@ -11,10 +11,23 @@ const store = useInformationStore()
 const searchQuery = ref('')
 const showDropdown = ref(false)
 const searchWrapRef = ref(null)
+const navWrapRef = ref(null)
+const openMenu = ref(null) // 'education' | 'evacuation' | null
 const nomResults = ref([])
 const nomLoading = ref(false)
 let nomTimer = null
 let nomSeq = 0
+
+const EDUCATION_MENUS = [
+  { name: 'education-glossary', label: 'Glosarium Interaktif' },
+  { name: 'education-simulation', label: 'Simulasi Bencana' },
+  { name: 'education-bag', label: 'Tas Siaga Bencana' },
+]
+
+const EVACUATION_MENUS = [
+  { name: 'evacuation', label: 'Rute Evakuasi' },
+  { name: 'evacuation-logistics', label: 'Distribusi Logistik' },
+]
 
 async function runHeaderNominatim(q) {
   const clean = q.trim()
@@ -94,20 +107,30 @@ async function pickNominatim(item) {
 }
 
 function goHome() {
+  openMenu.value = null
+  router.push({ name: 'home' })
+}
+
+function goInformation() {
+  openMenu.value = null
   router.push({ name: 'information' })
 }
 
-function goEducation() {
-  router.push({ name: 'education-home' })
+function toggleMenu(key) {
+  openMenu.value = openMenu.value === key ? null : key
 }
 
-function goEvacuation() {
-  router.push({ name: 'evacuation' })
+function navigateTo(routeName) {
+  openMenu.value = null
+  router.push({ name: routeName })
 }
 
 function onDocClick(e) {
   if (searchWrapRef.value && !searchWrapRef.value.contains(e.target)) {
     showDropdown.value = false
+  }
+  if (navWrapRef.value && !navWrapRef.value.contains(e.target)) {
+    openMenu.value = null
   }
 }
 
@@ -120,42 +143,28 @@ onBeforeUnmount(() => {
 
 <template>
   <header
-    class="h-14 shrink-0 z-40 bg-white/95 backdrop-blur-md border-b border-black/5 px-3.5 sm:px-5 flex items-center justify-between gap-3 font-sans text-ink"
+    class="h-14 shrink-0 z-50 bg-white/95 backdrop-blur-md border-b border-black/5 px-3.5 sm:px-5 flex items-center justify-between gap-3 font-sans text-ink"
   >
-    <!-- Brand Identity (No Agency Logos) -->
+    <!-- Brand Identity -->
     <button
       type="button"
-      class="flex items-center gap-2.5 shrink-0 text-left cursor-pointer group"
+      class="flex items-center shrink-0 text-left cursor-pointer group"
+      aria-label="Beranda MAGMA Spaces"
       @click="goHome"
     >
-      <div
-        class="w-9 h-9 rounded-xl bg-basalt group-hover:bg-basalt-dark flex items-center justify-center text-white shadow-xs transition-colors"
-      >
-        <svg
-          class="w-4 h-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2.2"
-          stroke-linecap="round"
-          stroke-linejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M12 21s-6-5.2-6-10a6 6 0 1 1 12 0c0 4.8-6 10-6 10Z" />
-          <circle cx="12" cy="11" r="2.2" />
-          <path d="M4 21h16" stroke-opacity="0.6" />
-        </svg>
-      </div>
-      <div class="leading-tight">
-        <span class="font-extrabold text-[15px] tracking-tight text-ink block">Peta Siaga</span>
-        <span class="font-mono text-[10px] tracking-wide text-slatex hidden sm:block">
-          INFO GEOLOGI INDONESIA
-        </span>
-      </div>
+      <img
+        src="/magma-space-logo.png"
+        alt="MAGMA Spaces"
+        class="h-8 sm:h-9 w-auto object-contain transition-opacity group-hover:opacity-85"
+      />
     </button>
 
-    <!-- Unified Quick Search (Gunung / Desa / Kabupaten) -->
-    <div ref="searchWrapRef" class="relative flex-1 max-w-md hidden md:block">
+    <!-- Unified Quick Search (hanya muncul di halaman Peta Informasi /informasi) -->
+    <div
+      v-if="route.name === 'information'"
+      ref="searchWrapRef"
+      class="relative flex-1 max-w-md hidden md:block"
+    >
       <svg
         class="w-4 h-4 text-slatex absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"
         viewBox="0 0 24 24"
@@ -241,37 +250,105 @@ onBeforeUnmount(() => {
 
     <!-- Right Controls: Companion Routes + Lokasi Saya + Info/Darurat -->
     <div class="flex items-center gap-1.5 shrink-0">
-      <nav class="hidden lg:flex items-center gap-1 mr-1 text-xs font-semibold text-slatex">
-        <button
-          v-if="route.name !== 'information'"
-          type="button"
-          class="px-2.5 py-1.5 rounded-lg hover:bg-paper hover:text-ink transition-colors cursor-pointer"
-          @click="goHome"
-        >
-          ← Peta Utama
-        </button>
+      <nav ref="navWrapRef" class="flex items-center gap-1 mr-1 text-xs font-semibold text-slatex">
         <button
           type="button"
+          class="inline-flex px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
           :class="
-            route.meta?.pillar === 'education'
-              ? 'px-2.5 py-1.5 rounded-lg bg-basalt-soft text-basalt transition-colors cursor-pointer'
-              : 'px-2.5 py-1.5 rounded-lg hover:bg-paper hover:text-ink transition-colors cursor-pointer'
+            route.name === 'information'
+              ? 'bg-basalt-soft text-basalt'
+              : 'hover:bg-paper hover:text-ink'
           "
-          @click="goEducation"
+          @click="goInformation"
         >
-          Edukasi ↗
+          Informasi
         </button>
-        <button
-          type="button"
-          :class="
-            route.meta?.pillar === 'evacuation'
-              ? 'px-2.5 py-1.5 rounded-lg bg-basalt-soft text-basalt transition-colors cursor-pointer'
-              : 'px-2.5 py-1.5 rounded-lg hover:bg-paper hover:text-ink transition-colors cursor-pointer'
-          "
-          @click="goEvacuation"
-        >
-          Evakuasi ↗
-        </button>
+
+        <!-- Dropdown Edukasi -->
+        <div class="relative">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            :class="
+              route.meta?.pillar === 'education'
+                ? 'bg-basalt-soft text-basalt'
+                : 'hover:bg-paper hover:text-ink'
+            "
+            @click="toggleMenu('education')"
+          >
+            <span>Edukasi</span>
+            <svg class="w-3 h-3 opacity-75" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+          <div
+            v-if="openMenu === 'education'"
+            class="absolute right-0 top-10 w-52 bg-white border border-black/8 rounded-xl shadow-float py-1.5 z-50"
+          >
+            <button
+              v-for="item in EDUCATION_MENUS"
+              :key="item.name"
+              type="button"
+              class="w-full text-left px-3.5 py-2 text-xs transition-colors cursor-pointer flex items-center justify-between"
+              :class="
+                route.name === item.name
+                  ? 'bg-basalt-soft/70 text-basalt font-bold'
+                  : 'text-ink hover:bg-paper font-medium'
+              "
+              @click="navigateTo(item.name)"
+            >
+              <span>{{ item.label }}</span>
+              <span v-if="route.name === item.name" class="w-1.5 h-1.5 rounded-full bg-basalt" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Dropdown Evakuasi -->
+        <div class="relative">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer"
+            :class="
+              route.meta?.pillar === 'evacuation'
+                ? 'bg-basalt-soft text-basalt'
+                : 'hover:bg-paper hover:text-ink'
+            "
+            @click="toggleMenu('evacuation')"
+          >
+            <span>Evakuasi</span>
+            <svg class="w-3 h-3 opacity-75" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+              <path
+                fill-rule="evenodd"
+                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.168l3.71-3.938a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                clip-rule="evenodd"
+              />
+            </svg>
+          </button>
+          <div
+            v-if="openMenu === 'evacuation'"
+            class="absolute right-0 top-10 w-48 bg-white border border-black/8 rounded-xl shadow-float py-1.5 z-50"
+          >
+            <button
+              v-for="item in EVACUATION_MENUS"
+              :key="item.name"
+              type="button"
+              class="w-full text-left px-3.5 py-2 text-xs transition-colors cursor-pointer flex items-center justify-between"
+              :class="
+                route.name === item.name
+                  ? 'bg-basalt-soft/70 text-basalt font-bold'
+                  : 'text-ink hover:bg-paper font-medium'
+              "
+              @click="navigateTo(item.name)"
+            >
+              <span>{{ item.label }}</span>
+              <span v-if="route.name === item.name" class="w-1.5 h-1.5 rounded-full bg-basalt" />
+            </button>
+          </div>
+        </div>
       </nav>
       <button
         type="button"

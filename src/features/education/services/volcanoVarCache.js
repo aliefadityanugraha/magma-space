@@ -1,3 +1,4 @@
+import { volcanoApi } from '@/shared/api/modules/volcanoApi'
 import snapshotData from '../data/volcanoVarSnapshot.json'
 
 const CACHE_KEY = 'geopulse_magma_var_cache_v1'
@@ -82,68 +83,17 @@ export function formatRelativeAge(timestamp) {
  * @returns {Promise<{ data: Array<object>, timestamp: number, source: string, fromCache: boolean, cooldownBlocked: boolean, cooldownRemainingMs: number }>}
  */
 export async function loadVolcanoVarData({ forceRefresh = false } = {}) {
-  const cached = readVarCache()
-  const now = Date.now()
+  const res = await volcanoApi.getVarList({ version: 'v2', forceRefresh })
+  const list = Array.isArray(res?.data) && res.data.length ? res.data : snapshotData
+  const timestamp = Number(res?.timestamp) || Date.now()
+  const elapsed = Math.max(0, Date.now() - timestamp)
 
-  // 1. Gunakan cache browser bila masih segar (< 6 jam) dan tidak dipaksa refresh
-  if (!forceRefresh && cached && now - cached.timestamp < CACHE_TTL_MS) {
-    return {
-      ...cached,
-      fromCache: true,
-      cooldownBlocked: false,
-      cooldownRemainingMs: Math.max(0, REFRESH_COOLDOWN_MS - (now - cached.timestamp)),
-    }
-  }
-
-  // 2. Patuhi batas cooldown 5 menit saat tombol manual refresh ditekan
-  if (forceRefresh && cached && now - cached.timestamp < REFRESH_COOLDOWN_MS) {
-    return {
-      ...cached,
-      fromCache: true,
-      cooldownBlocked: true,
-      cooldownRemainingMs: REFRESH_COOLDOWN_MS - (now - cached.timestamp),
-    }
-  }
-
-  // 3. Coba ambil dari proxy API jika `VITE_MAGMA_PROXY_URL` tersedia
-  const proxyBase = String(import.meta.env.VITE_MAGMA_PROXY_URL || '').trim().replace(/\/+$/, '')
-  if (proxyBase) {
-    const controller = new AbortController()
-    const timeoutId = window.setTimeout(() => controller.abort(), 8000)
-
-    try {
-      const response = await fetch(`${proxyBase}/api/v2/volcano/var`, {
-        headers: { Accept: 'application/json' },
-        signal: controller.signal,
-      })
-      window.clearTimeout(timeoutId)
-
-      if (response.ok) {
-        const json = await response.json()
-        const list = Array.isArray(json) ? json : Array.isArray(json?.data) ? json.data : []
-        if (list.length > 0) {
-          const saved = writeVarCache(list, 'MAGMA API (Live Proxy)')
-          return {
-            ...saved,
-            fromCache: false,
-            cooldownBlocked: false,
-            cooldownRemainingMs: REFRESH_COOLDOWN_MS,
-          }
-        }
-      }
-    } catch {
-      window.clearTimeout(timeoutId)
-      // Fallback mulus ke snapshot lokal tanpa mengganggu pengguna
-    }
-  }
-
-  // 4. Automatic Graceful Fallback ke snapshot lokal
-  const fallbackList = Array.isArray(snapshotData) ? snapshotData : []
-  const saved = writeVarCache(fallbackList, 'Mode Simulasi / Cache Lokal')
   return {
-    ...saved,
-    fromCache: false,
-    cooldownBlocked: false,
-    cooldownRemainingMs: REFRESH_COOLDOWN_MS,
+    data: list,
+    timestamp,
+    source: res?.source || 'Mode Simulasi / Cache Lokal',
+    fromCache: Boolean(res?.fromCache),
+    cooldownBlocked: Boolean(res?.cooldownBlocked),
+    cooldownRemainingMs: Math.max(0, REFRESH_COOLDOWN_MS - elapsed),
   }
 }

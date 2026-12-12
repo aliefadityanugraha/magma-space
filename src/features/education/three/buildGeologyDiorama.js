@@ -1379,16 +1379,20 @@ function buildSubductionZone(textures) {
     return ring
   })
 
-  function update(elapsed) {
-    const pulse = 1 + Math.sin(elapsed * 6) * 0.18
+  function update(elapsed, eqState = null) {
+    const freq = eqState ? eqState.waveFrequency || 1.8 : 1.0
+    const inten = eqState ? eqState.seismicIntensity || 1.0 : 1.0
+    const pulse = 1 + Math.sin(elapsed * 5.2 * freq) * (0.18 * inten)
     hypocenter.scale.setScalar(pulse)
-    hypocenterMaterial.emissiveIntensity = 1.8 + Math.sin(elapsed * 6) * 0.6
-    faultMaterial.emissiveIntensity = 2.0 + Math.sin(elapsed * 2.2) * 0.4
+    hypocenterMaterial.emissiveIntensity = (1.6 + inten * 0.9) + Math.sin(elapsed * 5.2 * freq) * 0.65
+    faultMaterial.emissiveIntensity = (1.8 + inten * 0.6) + Math.sin(elapsed * 2.2 * freq) * 0.45
 
     rings.forEach((ring) => {
-      const cycle = (elapsed * 0.65 + ring.userData.phase) % 1
-      ring.scale.setScalar(0.8 + cycle * 2.8)
-      ring.material.opacity = Math.max(0, (1 - cycle) * 0.9)
+      const speed = eqState ? 0.48 + freq * 0.22 : 0.65
+      const cycle = (elapsed * speed + ring.userData.phase) % 1
+      const maxReach = eqState ? 2.6 + inten * 1.4 : 2.8
+      ring.scale.setScalar(0.8 + cycle * maxReach)
+      ring.material.opacity = Math.max(0, (1 - cycle) * (eqState ? 0.95 : 0.85))
     })
   }
 
@@ -1497,19 +1501,32 @@ function buildOceanAndTsunami(textures, rand) {
   const secondaryWave = createWave(60)
   group.add(mainWave, secondaryWave)
 
-  function update(elapsed, dt) {
+  function update(elapsed, dt, eqState = null, forceCalm = false) {
     textures.oceanRipple.offset.x += dt * 0.02
     textures.oceanRipple.offset.y += dt * 0.04
 
+    const isCalm = forceCalm || (eqState && !eqState.isTsunami)
+    if (isCalm) {
+      mainWave.visible = false
+      secondaryWave.visible = false
+      return
+    }
+
+    mainWave.visible = true
+    secondaryWave.visible = true
+
+    const waveAmp = eqState?.isTsunami ? eqState.tsunamiWaveHeight || 1.35 : 1.0
+    const waveSpeed = eqState?.isTsunami ? 0.16 : 0.11
+
     // Gelombang utama: muncul kecil di laut lepas, menjulang, lalu pecah di dekat pantai
-    const c1 = (elapsed * 0.11) % 1
-    const h1 = 0.03 + 0.97 * Math.pow(Math.sin(c1 * Math.PI), 0.7)
+    const c1 = (elapsed * waveSpeed) % 1
+    const h1 = (0.03 + 0.97 * Math.pow(Math.sin(c1 * Math.PI), 0.7)) * waveAmp
     mainWave.position.set(10.35 - c1 * 2.2, -0.06, 0.5)
     mainWave.scale.set(1, h1, 1)
 
     // Gelombang susulan di belakangnya
     const c2 = (c1 + 0.48) % 1
-    const h2 = 0.62 * (0.03 + 0.97 * Math.pow(Math.sin(c2 * Math.PI), 0.7))
+    const h2 = 0.62 * (0.03 + 0.97 * Math.pow(Math.sin(c2 * Math.PI), 0.7)) * waveAmp
     secondaryWave.position.set(10.9 - c2 * 2.0, -0.06, 0.5)
     secondaryWave.scale.set(0.7, h2, 0.92)
   }
@@ -1521,9 +1538,22 @@ function buildOceanAndTsunami(textures, rand) {
 // 12. Cincin & cahaya sorot fenomena aktif
 // =====================================================================
 
-function buildTopographicFloor(topoTexture) {
+const RADAR_STATUS_HEX = {
+  1: 0x10b981, // Normal
+  2: 0xeab308, // Waspada
+  3: 0xf97316, // Siaga
+  4: 0xef4444, // Awas
+}
+
+/**
+ * Meja pemantauan topografi (`PlaneGeometry(70, 70)` di `y = -4.85`) dengan kompas geospasial
+ * serta cincin radar tipis yang berdenyut pelan mengikuti warna status gunung aktif.
+ */
+function createTopographicRadarFloor(topoTexture) {
+  const group = new THREE.Group()
+
   const floor = new THREE.Mesh(
-    new THREE.PlaneGeometry(80, 80),
+    new THREE.PlaneGeometry(70, 70),
     new THREE.MeshBasicMaterial({
       map: topoTexture,
       transparent: true,
@@ -1531,22 +1561,103 @@ function buildTopographicFloor(topoTexture) {
     }),
   )
   floor.rotation.x = -Math.PI / 2
-  floor.position.y = -4.8
-  return floor
+  floor.position.y = -4.85
+  floor.renderOrder = -2
+  group.add(floor)
+
+  const pulseMat = new THREE.MeshBasicMaterial({
+    color: RADAR_STATUS_HEX[1],
+    transparent: true,
+    opacity: 0.45,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+  const pulseRing = new THREE.Mesh(new THREE.RingGeometry(15.2, 15.5, 96), pulseMat)
+  pulseRing.rotation.x = -Math.PI / 2
+  pulseRing.position.y = -4.83
+  pulseRing.renderOrder = -1
+  group.add(pulseRing)
+
+  function setStatusColor(level = 1) {
+    pulseMat.color.setHex(RADAR_STATUS_HEX[level] || RADAR_STATUS_HEX[1])
+  }
+
+  function update(elapsedTime) {
+    const cycle = (elapsedTime * 0.24) % 1
+    const scale = 0.96 + cycle * 0.34
+    pulseRing.scale.setScalar(scale)
+    pulseMat.opacity = (1 - cycle) * 0.42
+  }
+
+  return { group, setStatusColor, update }
+}
+
+/**
+ * 4 garis aliran angin halus (`TubeGeometry`) di sekitar ketinggian puncak
+ * yang mengalir searah dengan `windAngleRad` laporan klimatologi gunung aktif.
+ */
+function buildWindStreamlines() {
+  const pivot = new THREE.Group()
+  pivot.position.set(0, 0, -1)
+
+  const configs = [
+    { y: 8.1, zOff: -1.6, phase: 0.0, color: 0x38bdf8, baseOpacity: 0.36 },
+    { y: 9.0, zOff: 0.9, phase: 0.28, color: 0x94a3b8, baseOpacity: 0.32 },
+    { y: 9.8, zOff: -0.5, phase: 0.54, color: 0x38bdf8, baseOpacity: 0.35 },
+    { y: 8.6, zOff: 2.0, phase: 0.78, color: 0x94a3b8, baseOpacity: 0.3 },
+  ]
+
+  const streams = configs.map((cfg) => {
+    const curve = new THREE.CatmullRomCurve3([
+      new THREE.Vector3(-4.2, cfg.y - 0.15, cfg.zOff),
+      new THREE.Vector3(-1.4, cfg.y + 0.35, cfg.zOff + 0.35),
+      new THREE.Vector3(1.5, cfg.y - 0.12, cfg.zOff - 0.25),
+      new THREE.Vector3(4.2, cfg.y + 0.22, cfg.zOff + 0.15),
+    ])
+    const geo = new THREE.TubeGeometry(curve, 28, 0.028, 6, false)
+    const mat = new THREE.MeshBasicMaterial({
+      color: cfg.color,
+      transparent: true,
+      opacity: cfg.baseOpacity,
+      depthWrite: false,
+    })
+    const mesh = new THREE.Mesh(geo, mat)
+    mesh.userData.skipBloomPass = true
+    pivot.add(mesh)
+    return { mesh, mat, ...cfg }
+  })
+
+  function update(elapsedTime, simState = null) {
+    const targetAngle = simState ? simState.windDirectionAngle ?? 0 : 0
+    // Rotasi grup mengelilingi sumbu Y agar sumbu +X streamline mengarah tepat ke (cos(a), sin(a))
+    pivot.rotation.y = -targetAngle
+
+    for (let i = 0; i < streams.length; i++) {
+      const s = streams[i]
+      const cycle = (elapsedTime * 0.26 + s.phase) % 1
+      s.mesh.position.x = -3.2 + cycle * 7.6
+      s.mesh.position.y = Math.sin(elapsedTime * 1.4 + s.phase * 6.28) * 0.18
+      // Fade in & fade out mulus di awal dan akhir lintasan
+      const envelope = Math.sin(cycle * Math.PI)
+      s.mat.opacity = s.baseOpacity * envelope
+    }
+  }
+
+  return { group: pivot, update }
 }
 
 function buildAmbientDustMotes(rand) {
-  const count = 50
+  const count = 45
   const basePositions = new Float32Array(count * 3)
   const positions = new Float32Array(count * 3)
   const phases = new Float32Array(count)
 
   for (let i = 0; i < count; i++) {
     const angle = rand() * Math.PI * 2
-    const radius = 5 + rand() * 14
+    const radius = 5.5 + rand() * 14.5
     const x = Math.cos(angle) * radius
-    const y = 0.5 + rand() * 9.5
-    const z = Math.sin(angle) * radius * 0.78
+    const y = 0.6 + rand() * 9.8
+    const z = Math.sin(angle) * radius * 0.8
     basePositions[i * 3] = x
     basePositions[i * 3 + 1] = y
     basePositions[i * 3 + 2] = z
@@ -1561,10 +1672,10 @@ function buildAmbientDustMotes(rand) {
   const points = new THREE.Points(
     geometry,
     new THREE.PointsMaterial({
-      color: 0xfef3c7,
-      size: 0.08,
+      color: 0xe0f2fe,
+      size: 0.07,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.45,
       depthWrite: false,
     }),
   )
@@ -1573,8 +1684,8 @@ function buildAmbientDustMotes(rand) {
     const attr = geometry.attributes.position
     for (let i = 0; i < count; i++) {
       const p = phases[i]
-      attr.setY(i, basePositions[i * 3 + 1] + Math.sin(elapsedTime * 0.8 + p) * 0.35)
-      attr.setX(i, basePositions[i * 3] + Math.cos(elapsedTime * 0.45 + p) * 0.18)
+      attr.setY(i, basePositions[i * 3 + 1] + Math.sin(elapsedTime * 0.75 + p) * 0.35)
+      attr.setX(i, basePositions[i * 3] + Math.cos(elapsedTime * 0.42 + p) * 0.2)
     }
     attr.needsUpdate = true
   }
@@ -1622,6 +1733,122 @@ function buildFumarole() {
       const s = 0.6 + t * 1.65
       mesh.scale.setScalar(s)
     })
+  }
+
+  return { group, update }
+}
+
+/**
+ * Efek khusus mode simulasi Gerakan Tanah pada tebing kanan diorama:
+ * partikel hujan pemicu, blok massa tanah meluncur di bidang longsor, dan zona kerentanan di kaki lereng.
+ */
+function buildLandslideSimEffects(rand) {
+  const group = new THREE.Group()
+  group.visible = false
+
+  // 1. Partikel hujan di atas tebing kanan (x: 2.5..8.0, z: -2.0..4.8)
+  const rainCount = 240
+  const rainPos = new Float32Array(rainCount * 3)
+  for (let i = 0; i < rainCount; i++) {
+    rainPos[i * 3] = 2.6 + rand() * 5.6
+    rainPos[i * 3 + 1] = 1.5 + rand() * 8.5
+    rainPos[i * 3 + 2] = -2.2 + rand() * 7.0
+  }
+  const rainGeo = new THREE.BufferGeometry()
+  rainGeo.setAttribute('position', new THREE.BufferAttribute(rainPos, 3))
+  const rainMat = new THREE.PointsMaterial({
+    color: 0x38bdf8,
+    size: 0.09,
+    transparent: true,
+    opacity: 0.65,
+    depthWrite: false,
+  })
+  const rainPoints = new THREE.Points(rainGeo, rainMat)
+  rainPoints.frustumCulled = false
+  group.add(rainPoints)
+
+  // 2. Partikel/blok tanah & batuan longsoran meluncur menuruni tebing kanan
+  const landslideDebrisParticles = new THREE.Group()
+  const slideGeo = new THREE.DodecahedronGeometry(0.26, 0)
+  const slideMat = stylizedMat(0x78350f, { roughness: 0.92, transparent: true, opacity: 1 })
+  const blocks = Array.from({ length: 7 }, (_, i) => {
+    const mesh = new THREE.Mesh(slideGeo, slideMat)
+    landslideDebrisParticles.add(withShadows(mesh))
+    return {
+      mesh,
+      phase: i / 7,
+      xOff: (rand() - 0.5) * 0.85,
+      zOff: (rand() - 0.5) * 0.7,
+      baseScale: 0.7 + rand() * 0.65,
+    }
+  })
+  group.add(landslideDebrisParticles)
+
+  // 3. Zona kerentanan berwarna di kaki lereng longsor
+  const zoneMat = new THREE.MeshBasicMaterial({
+    color: 0xef4444,
+    transparent: true,
+    opacity: 0.48,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+  const zoneRing = new THREE.Mesh(new THREE.RingGeometry(1.05, 1.55, 48), zoneMat)
+  zoneRing.rotation.x = -Math.PI / 2
+  zoneRing.position.set(5.75, getTerrainHeight(5.75, 2.2) + 0.16, 2.2)
+  zoneRing.renderOrder = 14
+  group.add(zoneRing)
+
+  function update(elapsed, dt, state) {
+    if (!group.visible || !state) return
+
+    const isActiveSlide = state.isActiveSlide !== false && state.vulnerabilityLevel !== 'LOW'
+    const rain = isActiveSlide ? state.rainIntensity ?? 0.5 : 0
+    rainPoints.visible = rain > 0.15
+    rainMat.opacity = Math.min(0.85, 0.22 + rain * 0.6)
+
+    if (rainPoints.visible) {
+      const pos = rainGeo.attributes.position
+      const fallSpeed = 4.5 + rain * 5.2
+      for (let i = 0; i < rainCount; i++) {
+        let y = pos.getY(i) - fallSpeed * dt
+        if (y < 0.8) y = 9.5 + (i % 5) * 0.35
+        pos.setY(i, y)
+      }
+      pos.needsUpdate = true
+    }
+
+    // Jika kerentanan LOW / Kajian Relokasi: hentikan & sembunyikan seluruh partikel batuan jatuh
+    if (!isActiveSlide) {
+      landslideDebrisParticles.visible = false
+    } else {
+      landslideDebrisParticles.visible = true
+      const isMedium = state.vulnerabilityLevel === 'MEDIUM'
+      const speed = state.slideSpeed ?? 0.8
+      const vol = state.slideVolume ?? 0.8
+      slideMat.opacity = state.debrisOpacity ?? (isMedium ? 0.5 : 1.0)
+
+      blocks.forEach((b, idx) => {
+        // Pada kerentanan Menengah, tampilkan jumlah partikel lebih sedikit & bergerak pelan
+        if (isMedium && idx >= 3) {
+          b.mesh.visible = false
+          return
+        }
+        b.mesh.visible = true
+        const t = (elapsed * 0.22 * Math.max(0.15, speed) + b.phase) % 1
+        const x = lerp(4.75, 6.2, t) + b.xOff * 0.45
+        const z = lerp(0.1, 2.75, t) + b.zOff * 0.45
+        const y = getTerrainHeight(x, z) + 0.14
+        const fade = smoothstep(0, 0.12, t) * (1 - smoothstep(0.85, 1, t))
+        b.mesh.position.set(x, y, z)
+        b.mesh.scale.setScalar(Math.max(0.001, b.baseScale * vol * fade))
+        b.mesh.rotation.set(elapsed * speed * 1.4 + b.phase * 6, b.phase * 4, elapsed * speed)
+      })
+    }
+
+    zoneMat.color.setHex(state.zoneColorHex ?? (isActiveSlide ? 0xef4444 : 0x10b981))
+    const sat = state.groundSaturation ?? 0.5
+    zoneMat.opacity = (isActiveSlide ? 0.3 + sat * 0.32 : 0.35) + Math.sin(elapsed * 2.8) * 0.1
+    zoneRing.scale.setScalar(0.95 + Math.sin(elapsed * 2.2) * 0.06)
   }
 
   return { group, update }
@@ -1698,12 +1925,12 @@ function buildDangerRadiusRing() {
   return { mesh: ring, setState, update }
 }
 
-function buildHighlight(anchors) {
+function buildHighlight(anchors, zoneTargets = {}) {
   const group = new THREE.Group()
   const ring = new THREE.Mesh(
-    new THREE.RingGeometry(0.9, 1.0, 64),
+    new THREE.RingGeometry(0.82, 1.0, 64),
     new THREE.MeshBasicMaterial({
-      color: new THREE.Color(2.4, 1.7, 0.45),
+      color: new THREE.Color(0.35, 1.85, 2.8),
       transparent: true,
       opacity: 0,
       side: THREE.DoubleSide,
@@ -1716,32 +1943,113 @@ function buildHighlight(anchors) {
   ring.visible = false
   group.add(markBloom(ring))
 
-  const light = new THREE.PointLight(0xfff1c2, 0, 7, 1.6)
+  // Cincin target kedua yang berdenyut membesar di titik pin aktif
+  const pulseRing = new THREE.Mesh(
+    new THREE.RingGeometry(0.92, 1.02, 64),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(0.55, 2.0, 3.0),
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+    }),
+  )
+  pulseRing.renderOrder = 20
+  pulseRing.visible = false
+  group.add(markBloom(pulseRing))
+
+  const light = new THREE.PointLight(0xbae6fd, 0, 8, 1.5)
   group.add(light)
 
+  const pulseTint = new THREE.Color(0x0284c7)
   let activeAnchor = null
+  let activeMaterials = [] // Array<{ mat, baseEmissive: THREE.Color, baseIntensity: number }>
 
-  function setHighlight(termId) {
+  function restoreActiveMaterials() {
+    for (let i = 0; i < activeMaterials.length; i++) {
+      const entry = activeMaterials[i]
+      entry.mat.emissive.copy(entry.baseEmissive)
+      entry.mat.emissiveIntensity = entry.baseIntensity
+    }
+    activeMaterials = []
+  }
+
+  function collectZoneMaterials(targetObj) {
+    const seen = new Set()
+    const list = []
+    if (!targetObj) return list
+    const inspect = (obj) => {
+      if (!obj.isMesh || !obj.material) return
+      const mats = Array.isArray(obj.material) ? obj.material : [obj.material]
+      for (const mat of mats) {
+        if (mat && mat.isMeshStandardMaterial && !seen.has(mat)) {
+          seen.add(mat)
+          list.push({
+            mat,
+            baseEmissive: mat.emissive.clone(),
+            baseIntensity: mat.emissiveIntensity ?? 0,
+          })
+        }
+      }
+    }
+    if (typeof targetObj.traverse === 'function') targetObj.traverse(inspect)
+    else inspect(targetObj)
+    return list
+  }
+
+  function setHighlight(termId, customPinPos = null) {
+    restoreActiveMaterials()
     activeAnchor = termId ? anchors[termId] || null : null
     if (!activeAnchor) return
 
-    const { position, vertical } = activeAnchor
-    ring.position.copy(position)
+    const pos = customPinPos
+      ? new THREE.Vector3(customPinPos.x, customPinPos.y, customPinPos.z)
+      : activeAnchor.position
+    const { vertical } = activeAnchor
+
+    ring.position.copy(pos)
     ring.rotation.set(vertical ? 0 : -Math.PI / 2, 0, 0)
     ring.visible = true
-    light.position.copy(position).add(vertical ? new THREE.Vector3(0, 0.6, 1.6) : new THREE.Vector3(0, 1.8, 0.6))
+
+    pulseRing.position.copy(pos)
+    pulseRing.rotation.set(vertical ? 0 : -Math.PI / 2, 0, 0)
+    pulseRing.visible = true
+
+    light.position.copy(pos).add(vertical ? new THREE.Vector3(0, 0.6, 1.6) : new THREE.Vector3(0, 1.8, 0.6))
+    activeMaterials = collectZoneMaterials(zoneTargets[termId])
   }
 
   function update(elapsed, dt) {
     const k = Math.min(1, dt * 5)
-    const targetOpacity = activeAnchor ? 0.85 : 0
+    const targetOpacity = activeAnchor ? 0.88 : 0
     ring.material.opacity = lerp(ring.material.opacity, targetOpacity, k)
-    light.intensity = lerp(light.intensity, activeAnchor ? 16 : 0, k)
+    light.intensity = lerp(light.intensity, activeAnchor ? 14 : 0, k)
 
     if (activeAnchor) {
-      ring.scale.setScalar(activeAnchor.radius * (1 + Math.sin(elapsed * 3) * 0.06))
+      const baseR = activeAnchor.radius * 0.72
+      ring.scale.setScalar(baseR * (1 + Math.sin(elapsed * 3.4) * 0.07))
+
+      const wave = (elapsed * 0.75) % 1
+      pulseRing.scale.setScalar(baseR * (0.95 + wave * 0.85))
+      pulseRing.material.opacity = (1 - wave) * 0.65
+
+      // Denyut cahaya emissive lembut pada grup mesh zona aktif
+      const pulse = 0.5 + 0.5 * Math.sin(elapsed * 3.6)
+      for (let i = 0; i < activeMaterials.length; i++) {
+        const entry = activeMaterials[i]
+        if (entry.baseIntensity < 0.4) {
+          entry.mat.emissive.copy(entry.baseEmissive).lerp(pulseTint, 0.45 * pulse)
+          entry.mat.emissiveIntensity = entry.baseIntensity + 0.35 * pulse
+        } else {
+          entry.mat.emissiveIntensity = entry.baseIntensity * (1 + 0.22 * pulse)
+        }
+      }
     } else if (ring.material.opacity < 0.01) {
       ring.visible = false
+      pulseRing.visible = false
+      pulseRing.material.opacity = 0
     }
   }
 
@@ -1798,12 +2106,15 @@ export function buildGeologyDiorama() {
   const subduction = buildSubductionZone(textures)
   const ocean = buildOceanAndTsunami(textures, rand)
   const fumarole = buildFumarole()
-  const topoFloor = buildTopographicFloor(textures.topoGrid)
+  const radarFloor = createTopographicRadarFloor(textures.topoGrid)
+  const windStreamlines = buildWindStreamlines()
   const dustMotes = buildAmbientDustMotes(rand)
+  const landslideSim = buildLandslideSimEffects(rand)
   const dangerRing = buildDangerRadiusRing()
 
   group.add(
-    topoFloor,
+    radarFloor.group,
+    windStreamlines.group,
     dustMotes.points,
     terrain,
     strata,
@@ -1818,6 +2129,7 @@ export function buildGeologyDiorama() {
     village.group,
     liquefaction.group,
     landslide.group,
+    landslideSim.group,
     forest.group,
     subduction.group,
     ocean.group,
@@ -1844,56 +2156,143 @@ export function buildGeologyDiorama() {
     tsunami: new THREE.Vector3(9.4, 2.1, 1.8),
   }
 
-  // Titik pusat sorotan (cincin + cahaya hangat) 1:1 untuk setiap objek fisik 3D
-  const highlight = buildHighlight({
-    'kubah-lava': { position: new THREE.Vector3(0, 7.15, -1), radius: 1.45, vertical: false },
-    conduit: { position: new THREE.Vector3(0, 2.0, 5.8), radius: 1.15, vertical: true },
-    dike: { position: new THREE.Vector3(-1.7, -0.9, 8.1), radius: 1.1, vertical: true },
-    fumarola: { position: new THREE.Vector3(1.9, groundY(1.9, -0.2) + 0.15, -0.2), radius: 0.75, vertical: false },
-    'hujan-abu': { position: new THREE.Vector3(2.8, 8.8, -1.0), radius: 1.7, vertical: false },
-    'awan-panas': {
-      position: new THREE.Vector3(pyroFocus.x, groundY(pyroFocus.x, pyroFocus.z) + 0.18, pyroFocus.z),
-      radius: 1.75,
-      vertical: false,
+  // Titik pusat sorotan (cincin target berdenyut + emissive pulse mesh) 1:1 untuk setiap objek fisik 3D
+  const highlight = buildHighlight(
+    {
+      'kubah-lava': { position: new THREE.Vector3(0, 7.15, -1), radius: 1.45, vertical: false },
+      conduit: { position: new THREE.Vector3(0, 2.0, 5.8), radius: 1.15, vertical: true },
+      dike: { position: new THREE.Vector3(-1.7, -0.9, 8.1), radius: 1.1, vertical: true },
+      fumarola: { position: new THREE.Vector3(1.9, groundY(1.9, -0.2) + 0.15, -0.2), radius: 0.75, vertical: false },
+      'hujan-abu': { position: new THREE.Vector3(2.8, 8.8, -1.0), radius: 1.7, vertical: false },
+      'awan-panas': {
+        position: new THREE.Vector3(pyroFocus.x, groundY(pyroFocus.x, pyroFocus.z) + 0.18, pyroFocus.z),
+        radius: 1.75,
+        vertical: false,
+      },
+      lahar: {
+        position: new THREE.Vector3(laharFocus.x, groundY(laharFocus.x, laharFocus.z) + 0.14, laharFocus.z),
+        radius: 1.35,
+        vertical: false,
+      },
+      'area-sumber': { position: new THREE.Vector3(5.1, groundY(5.1, 0.4) + 0.15, 0.4), radius: 1.15, vertical: false },
+      'bidang-longsor': { position: new THREE.Vector3(5.3, groundY(5.3, 1.2) + 0.15, 1.2), radius: 1.25, vertical: false },
+      'ujung-kaki-longsor': { position: new THREE.Vector3(5.7, groundY(5.7, 2.3) + 0.15, 2.3), radius: 1.2, vertical: false },
+      likuefaksi: { position: new THREE.Vector3(-8.5, groundY(-8.5, 3.5) + 0.1, 3.5), radius: 2.75, vertical: false },
+      tsunami: { position: new THREE.Vector3(9.4, 0.12, 1.8), radius: 2.3, vertical: false },
     },
-    lahar: {
-      position: new THREE.Vector3(laharFocus.x, groundY(laharFocus.x, laharFocus.z) + 0.14, laharFocus.z),
-      radius: 1.35,
-      vertical: false,
+    {
+      'kubah-lava': volcano.group,
+      conduit: magma.group,
+      dike: magma.group,
+      fumarola: fumarole.group,
+      'hujan-abu': ashColumn.mesh,
+      'awan-panas': pyro.mesh,
+      lahar: lahar.group,
+      'area-sumber': landslide.group,
+      'bidang-longsor': landslide.group,
+      'ujung-kaki-longsor': landslide.group,
+      likuefaksi: liquefaction.group,
+      tsunami: ocean.group,
     },
-    'area-sumber': { position: new THREE.Vector3(5.1, groundY(5.1, 0.4) + 0.15, 0.4), radius: 1.15, vertical: false },
-    'bidang-longsor': { position: new THREE.Vector3(5.3, groundY(5.3, 1.2) + 0.15, 1.2), radius: 1.25, vertical: false },
-    'ujung-kaki-longsor': { position: new THREE.Vector3(5.7, groundY(5.7, 2.3) + 0.15, 2.3), radius: 1.2, vertical: false },
-    likuefaksi: { position: new THREE.Vector3(-8.5, groundY(-8.5, 3.5) + 0.1, 3.5), radius: 2.75, vertical: false },
-    tsunami: { position: new THREE.Vector3(9.4, 0.12, 1.8), radius: 2.3, vertical: false },
-  })
+  )
   group.add(highlight.group)
 
   let lastElapsed = 0
+  let currentHazardMode = 'glossary' // 'glossary' | 'volcano' | 'landslide' | 'earthquake'
   let currentSimState = null
 
   /**
-   * Menerapkan parameter simulasi aktivitas gunung api secara reaktif ke diorama 3D.
-   * Jika dipanggil dengan `null`, diorama kembali ke mode default (Glosarium).
+   * Mengatur mode bahaya aktif pada maket 3D (`volcano` | `landslide` | `earthquake` | `glossary`)
+   * dan meredupkan efek bencana lain yang tidak sedang dipilih.
    *
-   * @param {object | null} simState
+   * @param {'glossary' | 'volcano' | 'landslide' | 'earthquake'} mode
    */
-  function applySimulationState(simState) {
-    currentSimState = simState || null
-    if (!currentSimState) {
+  function setHazardMode(mode = 'glossary') {
+    currentHazardMode = mode || 'glossary'
+    if (currentHazardMode === 'glossary') {
+      currentSimState = null
       pyro.mesh.visible = true
       lahar.group.visible = true
       embers.points.visible = true
       ashParticles.points.visible = true
+      ashColumn.mesh.visible = true
+      windStreamlines.group.visible = true
+      landslide.group.visible = true
+      landslideSim.group.visible = false
       dangerRing.setState(null)
+      radarFloor.setStatusColor(1)
+      group.position.set(0, 0, 0)
+    }
+  }
+
+  /**
+   * Menerapkan parameter simulasi untuk salah satu dari 3 domain bahaya geologi secara reaktif.
+   *
+   * @param {'volcano' | 'landslide' | 'earthquake'} mode
+   * @param {object | null} state
+   */
+  function applyHazardState(mode, state) {
+    currentHazardMode = mode || 'volcano'
+    currentSimState = state || null
+
+    if (!currentSimState) {
+      setHazardMode('glossary')
+      return
+    }
+
+    radarFloor.setStatusColor(currentSimState.statusLevel || 1)
+
+    if (currentHazardMode === 'volcano') {
+      pyro.mesh.visible = Boolean(currentSimState.activeHazards?.hasPyroclasticFlow)
+      lahar.group.visible = Boolean(currentSimState.activeHazards?.hasLaharRisk)
+      embers.points.visible = (currentSimState.statusLevel || 1) >= 2
+      ashColumn.mesh.visible = true
+      windStreamlines.group.visible = true
+      landslide.group.visible = true
+      landslideSim.group.visible = false
+      dangerRing.setState(currentSimState)
+      return
+    }
+
+    if (currentHazardMode === 'landslide') {
+      pyro.mesh.visible = false
+      lahar.group.visible = false
+      embers.points.visible = false
+      ashParticles.points.visible = false
+      ashColumn.mesh.visible = false
+      windStreamlines.group.visible = false
+      dangerRing.setState(null)
+      // Sembunyikan tebing runtuhan cokelat saat kondisi LOW / Kajian Relokasi agar lereng tampil hijau stabil
+      landslide.group.visible = currentSimState.isActiveSlide !== false && currentSimState.vulnerabilityLevel !== 'LOW'
+      landslideSim.group.visible = true
       group.position.set(0, 0, 0)
       return
     }
 
-    pyro.mesh.visible = Boolean(currentSimState.activeHazards?.hasPyroclasticFlow)
-    lahar.group.visible = Boolean(currentSimState.activeHazards?.hasLaharRisk)
-    embers.points.visible = (currentSimState.statusLevel || 1) >= 2
-    dangerRing.setState(currentSimState)
+    if (currentHazardMode === 'earthquake') {
+      pyro.mesh.visible = false
+      lahar.group.visible = false
+      embers.points.visible = false
+      ashParticles.points.visible = false
+      ashColumn.mesh.visible = false
+      windStreamlines.group.visible = false
+      dangerRing.setState(null)
+      landslide.group.visible = true
+      landslideSim.group.visible = false
+    }
+  }
+
+  /**
+   * Alias kompatibel untuk pemanggil mode Gunung Api.
+   *
+   * @param {object | null} simState
+   */
+  function applySimulationState(simState) {
+    if (!simState) {
+      setHazardMode('glossary')
+      return
+    }
+    applyHazardState('volcano', simState)
   }
 
   /**
@@ -1907,36 +2306,56 @@ export function buildGeologyDiorama() {
     lastElapsed = elapsedTime
 
     const glow = Math.sin(elapsedTime * 2.6)
-    const magmaScale = currentSimState ? currentSimState.magmaGlowIntensity : 1.8
+    const isVolcano = currentHazardMode === 'volcano'
+    const isLandslide = currentHazardMode === 'landslide'
+    const isEarthquake = currentHazardMode === 'earthquake'
+
+    const magmaScale = isVolcano && currentSimState
+      ? currentSimState.magmaGlowIntensity
+      : isLandslide || isEarthquake
+        ? 0.45
+        : 1.8
     volcano.lavaMaterial.emissiveIntensity = magmaScale + glow * (0.22 * magmaScale)
     volcano.veinMaterial.emissiveIntensity = magmaScale * 1.3 + glow * (0.28 * magmaScale)
     magma.conduitMaterial.emissiveIntensity = magmaScale * 1.1 + glow * (0.24 * magmaScale)
     village.beaconMaterial.emissiveIntensity = Math.sin(elapsedTime * 4) > 0 ? 2.6 : 0.4
 
-    // Getaran seismik mikro saat gempa vulkanik/tremor aktif pada simulasi
-    if (currentSimState?.activeHazards?.hasSeismicTremor) {
+    // Getaran seismik mikro (saat gempa vulkanik/tremor atau mode Gempa Bumi)
+    if (isVolcano && currentSimState?.activeHazards?.hasSeismicTremor) {
       const amp = currentSimState.statusLevel >= 4 ? 0.055 : 0.025
       group.position.x = Math.sin(elapsedTime * 36) * amp
       group.position.z = Math.cos(elapsedTime * 29) * amp * 0.75
+    } else if (isEarthquake && currentSimState) {
+      const amp = currentSimState.shakeAmplitude || 0.03
+      const freq = 28 + (currentSimState.waveFrequency || 1.5) * 6
+      group.position.x = Math.sin(elapsedTime * freq) * amp
+      group.position.z = Math.cos(elapsedTime * (freq * 0.82)) * amp * 0.8
     } else if (group.position.x !== 0 || group.position.z !== 0) {
       group.position.x = 0
       group.position.z = 0
     }
 
-    const level = currentSimState ? currentSimState.statusLevel || 1 : 3
-    const pyroSpeed = currentSimState ? (level >= 4 ? 1.55 : 1.15) : 1
-    const emberIntensity = currentSimState ? Math.max(0.5, (level - 1) * 0.75) : 1
+    const level = isVolcano && currentSimState ? currentSimState.statusLevel || 1 : 3
+    const pyroSpeed = isVolcano && currentSimState ? (level >= 4 ? 1.55 : 1.15) : 1
+    const emberIntensity = isVolcano && currentSimState ? Math.max(0.5, (level - 1) * 0.75) : 1
 
     fumarole.update(elapsedTime)
+    radarFloor.update(elapsedTime)
+    if (windStreamlines.group.visible) windStreamlines.update(elapsedTime, isVolcano ? currentSimState : null)
     dustMotes.update(elapsedTime)
     if (pyro.mesh.visible) pyro.update(elapsedTime, pyroSpeed)
-    ashColumn.update(elapsedTime, currentSimState)
-    if (ashParticles.points.visible) ashParticles.update(dt, currentSimState)
+    if (ashColumn.mesh.visible) ashColumn.update(elapsedTime, isVolcano ? currentSimState : null)
+    if (ashParticles.points.visible) ashParticles.update(dt, isVolcano ? currentSimState : null)
     if (embers.points.visible) embers.update(dt, emberIntensity)
     if (lahar.group.visible) lahar.update(elapsedTime, dt)
-    liquefaction.update(elapsedTime, activeZoneId === 'likuefaksi')
-    subduction.update(elapsedTime)
-    ocean.update(elapsedTime, dt)
+    if (landslideSim.group.visible) landslideSim.update(elapsedTime, dt, isLandslide ? currentSimState : null)
+
+    const liquefactionActive =
+      activeZoneId === 'likuefaksi' || (isEarthquake && Boolean(currentSimState?.hasLiquefaction))
+    liquefaction.update(elapsedTime, liquefactionActive)
+
+    subduction.update(elapsedTime, isEarthquake ? currentSimState : null)
+    ocean.update(elapsedTime, dt, isEarthquake ? currentSimState : null, isVolcano || isLandslide)
     dangerRing.update(elapsedTime)
     highlight.update(elapsedTime, dt)
   }
@@ -1957,6 +2376,8 @@ export function buildGeologyDiorama() {
     terrainMesh: terrain,
     markers,
     treeCount: forest.treeCount,
+    setHazardMode,
+    applyHazardState,
     applySimulationState,
     update,
     setHighlight: highlight.setHighlight,

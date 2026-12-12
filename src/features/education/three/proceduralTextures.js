@@ -286,8 +286,8 @@ export function createContactShadowTexture() {
 }
 
 /**
- * Tekstur bidang kontur topografi kartografis & grid koordinat halus
- * untuk lantai latar di bawah maket geologi (`y = -4.75`).
+ * Tekstur meja pemantauan topografi kartografis + Cincin Kompas Geospasial (`U/T/S/B` & derajat)
+ * dengan radial alpha fade (pusat opacity 0.55 -> tepi luar transparan 0) untuk lantai di `y = -4.85`.
  *
  * @returns {THREE.CanvasTexture}
  */
@@ -300,9 +300,9 @@ export function createTopographicGridTexture() {
 
   ctx.clearRect(0, 0, size, size)
 
-  // Grid koordinat kartografis halus di atas latar transparan
-  ctx.strokeStyle = 'rgba(100, 116, 139, 0.55)'
-  ctx.lineWidth = 1.2
+  // 1. Kisi koordinat kartografis tipis (#94a3b8)
+  ctx.strokeStyle = 'rgba(148, 163, 184, 0.5)'
+  ctx.lineWidth = 1.1
   for (let i = 0; i <= size; i += 64) {
     ctx.beginPath()
     ctx.moveTo(i, 0)
@@ -315,18 +315,18 @@ export function createTopographicGridTexture() {
     ctx.stroke()
   }
 
-  // Garis kontur topografi melengkung menyebar di sekitar maket
+  // 2. Garis kontur ketinggian topografi melengkung menyebar di sekitar maket
   const centers = [
-    { x: cx, y: cy, baseR: 110, rings: 9, phase: 0.3 },
-    { x: cx - 220, y: cy - 160, baseR: 48, rings: 5, phase: 1.4 },
-    { x: cx + 230, y: cy + 170, baseR: 52, rings: 5, phase: 2.2 },
+    { x: cx, y: cy, baseR: 130, rings: 8, phase: 0.3 },
+    { x: cx - 240, y: cy - 170, baseR: 48, rings: 5, phase: 1.4 },
+    { x: cx + 245, y: cy + 175, baseR: 52, rings: 5, phase: 2.2 },
   ]
 
   centers.forEach(({ x, y, baseR, rings, phase }) => {
     for (let rIdx = 0; rIdx < rings; rIdx++) {
-      const r = baseR + rIdx * 36
-      ctx.strokeStyle = rIdx % 2 === 0 ? 'rgba(71, 85, 105, 0.85)' : 'rgba(100, 116, 139, 0.55)'
-      ctx.lineWidth = rIdx % 2 === 0 ? 2 : 1.2
+      const r = baseR + rIdx * 38
+      ctx.strokeStyle = rIdx % 2 === 0 ? 'rgba(100, 116, 139, 0.85)' : 'rgba(148, 163, 184, 0.55)'
+      ctx.lineWidth = rIdx % 2 === 0 ? 1.8 : 1.1
       ctx.beginPath()
       const steps = 80
       for (let s = 0; s <= steps; s++) {
@@ -335,7 +335,7 @@ export function createTopographicGridTexture() {
           Math.sin(a * 3 + phase + rIdx * 0.35) * 14 +
           Math.cos(a * 5 - phase) * 7
         const px = x + Math.cos(a) * (r + wobble)
-        const py = y + Math.sin(a) * (r * 0.82 + wobble)
+        const py = y + Math.sin(a) * (r * 0.84 + wobble)
         if (s === 0) ctx.moveTo(px, py)
         else ctx.lineTo(px, py)
       }
@@ -344,11 +344,71 @@ export function createTopographicGridTexture() {
     }
   })
 
-  // Masker Radial Alpha Fade: pusat opacity 0.45 -> tepi luar memudar mulus ke opacity 0
+  // 3. Cincin Kompas Geospasial mengelilingi alas maket (radius 270..315 px)
+  const compassOuterR = 316
+  const compassInnerR = 286
+
+  ctx.strokeStyle = 'rgba(71, 85, 105, 0.85)'
+  ctx.lineWidth = 2.2
+  ctx.beginPath()
+  ctx.arc(cx, cy, compassOuterR, 0, Math.PI * 2)
+  ctx.stroke()
+
+  ctx.strokeStyle = 'rgba(100, 116, 139, 0.6)'
+  ctx.lineWidth = 1.2
+  ctx.beginPath()
+  ctx.arc(cx, cy, compassInnerR, 0, Math.PI * 2)
+  ctx.stroke()
+
+  // Garis tick derajat tiap 15° dan tick utama tiap 45°
+  for (let deg = 0; deg < 360; deg += 15) {
+    const rad = ((deg - 90) * Math.PI) / 180
+    const isMajor = deg % 90 === 0
+    const isMid = deg % 45 === 0
+    const r0 = isMajor ? compassInnerR - 10 : isMid ? compassInnerR - 4 : compassInnerR + 6
+    const r1 = compassOuterR
+    ctx.strokeStyle = isMajor ? 'rgba(30, 41, 59, 0.95)' : 'rgba(100, 116, 139, 0.7)'
+    ctx.lineWidth = isMajor ? 2.6 : isMid ? 1.8 : 1.1
+    ctx.beginPath()
+    ctx.moveTo(cx + Math.cos(rad) * r0, cy + Math.sin(rad) * r0)
+    ctx.lineTo(cx + Math.cos(rad) * r1, cy + Math.sin(rad) * r1)
+    ctx.stroke()
+  }
+
+  // Label huruf mata angin (U, T, S, B) dan skala derajat (0°, 90°, 180°, 270°)
+  const cardinals = [
+    { label: 'U', degText: '0°', deg: 0, highlight: true },
+    { label: 'T', degText: '90°', deg: 90, highlight: false },
+    { label: 'S', degText: '180°', deg: 180, highlight: false },
+    { label: 'B', degText: '270°', deg: 270, highlight: false },
+  ]
+
+  ctx.textAlign = 'center'
+  ctx.textBaseline = 'middle'
+  cardinals.forEach(({ label, degText, deg, highlight }) => {
+    const rad = ((deg - 90) * Math.PI) / 180
+    const lx = cx + Math.cos(rad) * (compassOuterR + 30)
+    const ly = cy + Math.sin(rad) * (compassOuterR + 30)
+    const dx = cx + Math.cos(rad) * (compassInnerR - 26)
+    const dy = cy + Math.sin(rad) * (compassInnerR - 26)
+
+    // Badge huruf mata angin
+    ctx.font = '700 28px ui-sans-serif, system-ui, -apple-system, sans-serif'
+    ctx.fillStyle = highlight ? 'rgba(2, 132, 199, 0.98)' : 'rgba(30, 41, 59, 0.92)'
+    ctx.fillText(label, lx, ly)
+
+    // Skala derajat tipis
+    ctx.font = '600 15px ui-monospace, SFMono-Regular, monospace'
+    ctx.fillStyle = 'rgba(71, 85, 105, 0.85)'
+    ctx.fillText(degText, dx, dy)
+  })
+
+  // 4. Masker Radial Alpha Fade: pusat opacity 0.55 -> tepi luar memudar mulus ke opacity 0
   ctx.globalCompositeOperation = 'destination-in'
-  const mask = ctx.createRadialGradient(cx, cy, size * 0.12, cx, cy, size * 0.49)
-  mask.addColorStop(0, 'rgba(0, 0, 0, 0.45)')
-  mask.addColorStop(0.55, 'rgba(0, 0, 0, 0.28)')
+  const mask = ctx.createRadialGradient(cx, cy, size * 0.14, cx, cy, size * 0.49)
+  mask.addColorStop(0, 'rgba(0, 0, 0, 0.55)')
+  mask.addColorStop(0.62, 'rgba(0, 0, 0, 0.46)')
+  mask.addColorStop(0.84, 'rgba(0, 0, 0, 0.18)')
   mask.addColorStop(1, 'rgba(0, 0, 0, 0)')
   ctx.fillStyle = mask
   ctx.fillRect(0, 0, size, size)

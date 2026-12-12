@@ -4,13 +4,23 @@ import educationRoutes from '@/features/education/routes'
 import evacuationRoutes from '@/features/evacuation/routes'
 
 const routes = [
+  {
+    path: '/',
+    name: 'home',
+    component: () => import('@/views/LandingView.vue'),
+    meta: {
+      title: 'Beranda — Sistem Informasi & Edukasi Kebencanaan Geologi',
+      pillar: 'home',
+      fullWidth: false,
+    },
+  },
   ...informationRoutes,
   ...educationRoutes,
   ...evacuationRoutes,
   {
     // Fallback aman agar URL tak dikenal tidak menyebabkan blank screen
     path: '/:pathMatch(.*)*',
-    redirect: { name: 'information' },
+    redirect: { name: 'home' },
   },
 ]
 

@@ -8,7 +8,7 @@
       "id": "dokumen-berharga",
       "title": "Dokumen & Surat Berharga",
       "compartment": "Kompartemen Belakang (Kedap Air)",
-      "icon": "📄",
+      "icon": "folder_zip",
       "description": "Salinan dan dokumen penting keluarga (KTP, KK, akta, ijazah, surat berharga) dalam map kedap air untuk kemudahan identifikasi dan pemulihan administrasi pascabencana.",
       "tip": "Letakkan di slot paling belakang dekat punggung agar rata, tidak terlipat, dan aman dari rembesan air.",
       "insidePos": {
@@ -47,7 +47,7 @@
       "id": "alat-penerangan",
       "title": "Alat Penerangan (Senter LED)",
       "compartment": "Saku Dalam Kiri",
-      "icon": "🔦",
+      "icon": "flashlight_on",
       "description": "Senter LED tahan air berdaya terang tinggi beserta baterai cadangan untuk menerangi jalur evakuasi malam hari atau saat listrik padam total.",
       "tip": "Hindari lilin/korek api karena berisiko memicu kebakaran bila terjadi kebocoran gas.",
       "insidePos": {
@@ -86,7 +86,7 @@
       "id": "pakaian-ganti",
       "title": "Pakaian Ganti (3 Hari)",
       "compartment": "Kompartemen Belakang",
-      "icon": "👕",
+      "icon": "checkroom",
       "description": "Setelan pakaian ganti ringan untuk 3 hari, pakaian dalam, jaket tahan angin/hujan, dan selimut darurat untuk melindungi tubuh dari hipotermia.",
       "tip": "Gulung pakaian rapat di dalam kantong plastik kedap air agar hemat ruang dan tetap kering.",
       "insidePos": {
@@ -125,7 +125,7 @@
       "id": "masker",
       "title": "Masker (Medis / N95)",
       "compartment": "Saku Dalam Kanan",
-      "icon": "😷",
+      "icon": "masks",
       "description": "Cadangan masker medis atau N95/KN95 dalam kemasan bersih untuk melindungi saluran pernapasan dari hujan abu vulkanik dan debu reruntuhan.",
       "tip": "Siapkan minimal 3–5 lembar per anggota keluarga dan simpan di saku yang mudah dijangkau.",
       "insidePos": {
@@ -164,7 +164,7 @@
       "id": "peluit",
       "title": "Peluit Darurat",
       "compartment": "Saku Jaring Depan Kanan",
-      "icon": "📣",
+      "icon": "campaign",
       "description": "Peluit darurat nyaring tanpa bola (pealess) untuk memberi sinyal SOS agar tim penyelamat mudah menemukan lokasi Anda tanpa menguras tenaga.",
       "tip": "Gunakan 3 kali tiupan pendek berulang sebagai sinyal minta tolong internasional.",
       "insidePos": {
@@ -203,7 +203,7 @@
       "id": "ponsel-powerbank",
       "title": "Ponsel & Powerbank",
       "compartment": "Saku Jaring Depan Tengah",
-      "icon": "🔋",
+      "icon": "battery_charging_full",
       "description": "Ponsel terisi penuh, powerbank minimal 10.000 mAh, dan kabel pengisi daya untuk memantau peringatan dini resmi serta menghubungi keluarga.",
       "tip": "Jaga daya powerbank selalu 80–100% dan bungkus dengan kantong plastik saat hujan.",
       "insidePos": {
@@ -242,7 +242,7 @@
       "id": "makanan-tahan-lama",
       "title": "Makanan Ringan Tahan Lama",
       "compartment": "Kompartemen Utama Tengah",
-      "icon": "🥫",
+      "icon": "bakery_dining",
       "description": "Biskuit energi, abon, kurma, dan makanan kaleng siap santap berkalori tinggi untuk menjaga stamina selama 72 jam pertama sebelum dapur umum beroperasi.",
       "tip": "Pilih kemasan kaleng bertutup tarik (easy-open) dan rotasi stok setiap 6 bulan.",
       "insidePos": {
@@ -281,7 +281,7 @@
       "id": "p3k-obat",
       "title": "P3K & Obat-obatan",
       "compartment": "Kompartemen Utama Atas",
-      "icon": "🩹",
+      "icon": "medical_services",
       "description": "Kotak pertolongan pertama berisi plester, perban steril, antiseptik, obat penurun panas, oralit, serta persediaan obat rutin pribadi.",
       "tip": "Posisikan di bagian atas kompartemen utama agar bisa segera diambil dalam kondisi darurat.",
       "insidePos": {
@@ -320,7 +320,7 @@
       "id": "air-mineral",
       "title": "Air Mineral (Min. 3–4 Liter)",
       "compartment": "Kompartemen Utama Kiri",
-      "icon": "💧",
+      "icon": "water_bottle",
       "description": "Persediaan air minum kemasan bersih dan tersegel untuk kebutuhan hidrasi darurat 72 jam ketika sumber air warga tercemar atau terputus.",
       "tip": "Taruh botol di dasar dekat punggung agar distribusi beban tas tetap nyaman saat dibawa berjalan.",
       "insidePos": {
@@ -359,7 +359,7 @@
       "id": "perlengkapan-mandi",
       "title": "Perlengkapan Mandi",
       "compartment": "Kompartemen Utama Kanan",
-      "icon": "🪥",
+      "icon": "soap",
       "description": "Paket sanitasi ringkas (sikat gigi, pasta gigi mini, sabun antiseptik, tisu basah, handuk kecil) untuk mencegah penyakit menular di lokasi pengungsian.",
       "tip": "Pisahkan dalam kantong kecil tahan air agar tidak membasahi pakaian dan dokumen.",
       "insidePos": {
@@ -398,7 +398,7 @@
       "id": "uang-tunai",
       "title": "Uang Tunai",
       "compartment": "Saku Jaring Depan Kiri",
-      "icon": "💵",
+      "icon": "payments",
       "description": "Uang fisik pecahan kecil hingga sedang dalam dompet tertutup untuk kebutuhan mendesak saat jaringan listrik, internet, ATM, dan QRIS lumpuh.",
       "tip": "Siapkan pecahan kecil (Rp10.000–Rp50.000) agar mudah bertransaksi di lokasi evakuasi.",
       "insidePos": {

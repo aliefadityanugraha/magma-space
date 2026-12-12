@@ -4,6 +4,19 @@ import glossaryData from '../data/glossaryTerms.json'
 
 const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
+const RELATED_STOPWORDS = new Set([
+  'yang', 'dari', 'pada', 'dengan', 'atau', 'untuk', 'dalam', 'adalah', 'dapat',
+  'akan', 'secara', 'merupakan', 'berupa', 'terjadi', 'bagian', 'suatu', 'oleh',
+  'tidak', 'lebih', 'seperti', 'antara', 'sehingga', 'karena', 'hingga', 'telah',
+  'saat', 'juga', 'lain', 'lainnya', 'yaitu', 'serta', 'bisa', 'memiliki',
+])
+
+function extractKeywords(term) {
+  const raw = [term?.title || '', ...(term?.synonyms || []), term?.definition || ''].join(' ').toLowerCase()
+  const words = raw.match(/[a-z]{4,}/g) || []
+  return new Set(words.filter((w) => !RELATED_STOPWORDS.has(w)))
+}
+
 export const useEducationStore = defineStore('education', () => {
   const glossaryTerms = ref(Array.isArray(glossaryData?.terms) ? glossaryData.terms : [])
 
@@ -84,20 +97,47 @@ export const useEducationStore = defineStore('education', () => {
    * - Jika `has3DVisual(term)`, memicu kamera GSAP fly-in ke objek 3D-nya.
    * - Jika istilah teks biasa, kamera 3D tetap di posisinya (tidak mengarah ke objek keliru).
    */
-  function selectTerm(term) {
+  function selectTerm(term, { triggerCamera = true } = {}) {
     if (!term) return
     activeTermId.value = term.id
 
-    if (has3DVisual(term)) {
+    if (triggerCamera && has3DVisual(term)) {
       focusNonce += 1
       focusRequest.value = {
         termId: term.id,
         zoneId: term.zoneId,
+        pinPos: term.pinPos || null,
         camPos: term.camPos,
         targetPos: term.targetPos,
         nonce: focusNonce,
       }
     }
+  }
+
+  /**
+   * Mengembalikan hingga `limit` istilah terkait berdasarkan kemiripan kata kunci
+   * (judul, sinonim, definisi) serta kesamaan kategori.
+   */
+  function getRelatedTerms(term, limit = 3) {
+    if (!term) return []
+    const sourceKeywords = extractKeywords(term)
+    if (!sourceKeywords.size) return []
+
+    const scored = []
+    for (const candidate of glossaryTerms.value) {
+      if (!candidate || candidate.id === term.id) continue
+      const candWords = extractKeywords(candidate)
+      let score = 0
+      for (const w of sourceKeywords) {
+        if (candWords.has(w)) score += 2
+      }
+      if (candidate.category && candidate.category === term.category) score += 1
+      if (has3DVisual(candidate)) score += 0.35
+      if (score > 1) scored.push({ term: candidate, score })
+    }
+
+    scored.sort((a, b) => b.score - a.score)
+    return scored.slice(0, limit).map((item) => item.term)
   }
 
   /** Berpindah ke istilah sebelumnya/berikutnya dalam daftar terurut saat ini. */
@@ -147,6 +187,7 @@ export const useEducationStore = defineStore('education', () => {
     groupedTerms,
     activeTerm,
     has3DVisual,
+    getRelatedTerms,
     selectTerm,
     stepActiveTerm,
     clearActiveTerm,

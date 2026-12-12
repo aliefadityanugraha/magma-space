@@ -2,7 +2,56 @@ import axios from 'axios'
 import { buildUrl, joinPaths } from './urlBuilder'
 
 const SESSION_KEY = 'magma_auth_session'
+const RATE_LIMIT_KEY = 'magma_api_locked_until'
 let cachedSession = null
+
+// Single-flight map untuk mencegah GET identik dikirim ganda bersamaan
+const inflightGetRequests = new Map()
+
+/**
+ * Membaca timestamp `lockedUntil` (ms) jika server sebelumnya mengembalikan HTTP 429.
+ *
+ * @returns {number} Timestamp ms (`0` jika tidak sedang terkunci).
+ */
+export function getApiLockUntil() {
+  try {
+    const raw = window?.localStorage?.getItem(RATE_LIMIT_KEY)
+    const ts = Number(raw) || 0
+    if (ts > Date.now()) return ts
+    if (raw) window?.localStorage?.removeItem(RATE_LIMIT_KEY)
+    return 0
+  } catch {
+    return 0
+  }
+}
+
+/**
+ * Menyimpan batas waktu tunggu (`lockedUntil`) akibat HTTP 429 / 401 / 403 ke `localStorage`.
+ *
+ * @param {number} seconds - Durasi tunggu dalam detik.
+ * @returns {number} Timestamp ms akhir masa kunci.
+ */
+export function setApiLockSeconds(seconds = 300) {
+  const safeSec = Math.max(10, Number(seconds) || 300)
+  const lockedUntil = Date.now() + safeSec * 1000
+  try {
+    window?.localStorage?.setItem(RATE_LIMIT_KEY, String(lockedUntil))
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
+  return lockedUntil
+}
+
+/**
+ * Menghapus status kunci rate-limit dari `localStorage`.
+ */
+export function clearApiLock() {
+  try {
+    window?.localStorage?.removeItem(RATE_LIMIT_KEY)
+  } catch {
+    // Abaikan jika localStorage tidak tersedia
+  }
+}
 
 /**
  * Mengecek apakah token sudah melewati batas kedaluwarsa PVMBG.
@@ -169,11 +218,14 @@ export function normalizeApiError(error) {
     if (status === 429) {
       const retryHeader = headers?.['retry-after'] ?? headers?.['Retry-After']
       const retryAfter = retryHeader ? Number(retryHeader) : null
+      const safeRetry = Number.isFinite(retryAfter) && retryAfter > 0 ? retryAfter : 300
+      const lockedUntil = setApiLockSeconds(safeRetry)
       return {
         ok: false,
         status: 429,
-        message: String(serverMessage || 'Batas percobaan login tercapai. Coba lagi nanti.'),
-        retryAfter: Number.isFinite(retryAfter) ? retryAfter : null,
+        message: String(serverMessage || 'Batas percobaan API tercapai. Coba lagi nanti.'),
+        retryAfter: safeRetry,
+        lockedUntil,
         data: null,
       }
     }
@@ -216,23 +268,43 @@ export function createServiceClient(prefix = '') {
    * @returns {Promise<{ ok: boolean, status: number, message: string, data: any }>}
    */
   async function request(method, path, { body = null, config = {}, adapter = null } = {}) {
-    try {
-      const { pathParams, ...axiosConfig } = config || {}
-      const fullPath = joinPaths(prefix, path)
-      const url = pathParams ? buildUrl(fullPath, pathParams) : fullPath
+    const upperMethod = String(method || 'GET').toUpperCase()
+    const { pathParams, ...axiosConfig } = config || {}
+    const fullPath = joinPaths(prefix, path)
+    const url = pathParams ? buildUrl(fullPath, pathParams) : fullPath
 
-      const response = await httpClient.request({
-        method,
-        url,
-        ...(body !== null && body !== undefined ? { data: body } : {}),
-        ...axiosConfig,
-      })
+    // Single-Flight Deduplication untuk GET tanpa AbortSignal khusus
+    const canDedupe = upperMethod === 'GET' && !axiosConfig.signal
+    const flightKey = canDedupe
+      ? `${upperMethod}:${url}:${JSON.stringify(axiosConfig.params || {})}`
+      : null
 
-      const data = typeof adapter === 'function' ? adapter(response.data) : (response.data ?? null)
-      return { ok: true, status: response.status, message: 'OK', data }
-    } catch (error) {
-      return normalizeApiError(error)
+    if (flightKey && inflightGetRequests.has(flightKey)) {
+      return inflightGetRequests.get(flightKey)
     }
+
+    const execute = (async () => {
+      try {
+        const response = await httpClient.request({
+          method: upperMethod,
+          url,
+          ...(body !== null && body !== undefined ? { data: body } : {}),
+          ...axiosConfig,
+        })
+
+        const data = typeof adapter === 'function' ? adapter(response.data) : (response.data ?? null)
+        return { ok: true, status: response.status, message: 'OK', data }
+      } catch (error) {
+        return normalizeApiError(error)
+      }
+    })()
+
+    if (flightKey) {
+      inflightGetRequests.set(flightKey, execute)
+      execute.finally(() => inflightGetRequests.delete(flightKey))
+    }
+
+    return execute
   }
 
   return {

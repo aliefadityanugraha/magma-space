@@ -6,6 +6,7 @@ export default [
     meta: {
       title: 'Edukasi Kesiapsiagaan',
       pillar: 'education',
+      fullWidth: true,
     },
     children: [
       {
@@ -20,9 +21,9 @@ export default [
       {
         path: 'simulasi',
         name: 'education-simulation',
-        component: () => import('./views/VolcanoSimulationView.vue'),
+        component: () => import('./views/DisasterSimulationView.vue'),
         meta: {
-          title: 'Simulasi Aktivitas Gunung Api',
+          title: 'Simulasi Multi-Bahaya Geologi',
           pillar: 'education',
         },
       },

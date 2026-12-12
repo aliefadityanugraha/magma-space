@@ -6,6 +6,7 @@ import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js'
 import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import bagData from '../../data/emergencyBagItems.json'
+import EduIcon from '../EduIcon.vue'
 import { buildUniversalBag3D } from '../../three/buildUniversalBag3D'
 import {
   BAG_MODE_CAMERAS,
@@ -18,9 +19,9 @@ import {
 const STORAGE_KEY = 'magma_tsb_packed_items'
 
 const VIEW_MODES = [
-  { id: 'CLOSED', label: 'Tampilan Luar' },
-  { id: 'INTERIOR_POV', label: 'POV Isi Tas' },
-  { id: 'EXPLODED_VIEW', label: 'Breakdown Isi' },
+  { id: 'CLOSED', label: 'Tampilan Luar', icon: 'backpack' },
+  { id: 'INTERIOR_POV', label: 'POV Isi Tas', icon: 'inventory_2' },
+  { id: 'EXPLODED_VIEW', label: 'Breakdown Isi', icon: 'hub' },
 ]
 
 const COMPARTMENT_FILTERS = [
@@ -109,18 +110,15 @@ function computeResponsiveFov(width, height) {
   return 42 + t * 22
 }
 
-function handleToggleSidebars() {
-  if (isLeftVisible.value) {
-    isLeftVisible.value = false
+function handleOpenLeftSidebar() {
+  isLeftVisible.value = true
+  if (isCompactViewport()) {
     isRightVisible.value = false
-  } else {
-    isLeftVisible.value = true
-    if (activeItem.value && !isCompactViewport()) {
-      isRightVisible.value = true
-    } else if (isCompactViewport()) {
-      isRightVisible.value = false
-    }
   }
+}
+
+function handleMinimizeLeftSidebar() {
+  isLeftVisible.value = false
 }
 
 function setMode(nextMode) {
@@ -626,7 +624,7 @@ onUnmounted(() => {
 
 <template>
   <section
-    class="relative m-0 h-[calc(100dvh-52px)] w-full overflow-hidden bg-slate-100 p-0"
+    class="relative m-0 h-full w-full overflow-hidden bg-slate-100 p-0"
     aria-label="Simulasi 3D Tas Siaga Bencana Full Viewport"
   >
     <!-- 1. LAPISAN DASAR: Kanvas 3D Penuh -->
@@ -647,61 +645,81 @@ onUnmounted(() => {
     <!-- Tooltip Singkat Saat Hover Item 3D -->
     <div
       v-if="hoveredItem"
-      class="pointer-events-none absolute z-30 rounded-lg border border-slate-200 bg-slate-900/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md backdrop-blur-xs"
+      class="pointer-events-none absolute z-30 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-900/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md backdrop-blur-xs"
       :style="{ left: `${tooltipPos.x}px`, top: `${tooltipPos.y}px` }"
     >
-      {{ hoveredItem.icon }} {{ hoveredItem.title }}
+      <EduIcon :name="hoveredItem.icon" class="text-[15px] text-sky-300" />
+      <span>{{ hoveredItem.title }}</span>
     </div>
 
-    <!-- 2. FLOATING CONTROL BAR ATAS TENGAH (z-30, di bawah navbar z-50) -->
+    <!-- 2A. TOMBOL MINIMIZED / BUKA PANEL DI KIRI ATAS -->
+    <button
+      type="button"
+      aria-label="Buka Panel Tas Siaga Bencana"
+      class="absolute left-3 top-3 z-30 inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4"
+      :class="
+        isLeftVisible
+          ? 'pointer-events-none scale-75 opacity-0'
+          : 'pointer-events-auto scale-100 opacity-100'
+      "
+      @click="handleOpenLeftSidebar"
+    >
+      <EduIcon name="dock_to_right" class="text-[18px] text-emerald-700" />
+      <span>Buka Panel</span>
+    </button>
+
+    <!-- 2B. FLOATING CONTROL BAR ATAS TENGAH (z-30, di bawah navbar z-50) -->
     <div
+      v-if="!webglError"
       class="pointer-events-none absolute left-1/2 top-3 z-30 flex max-w-[calc(100vw-1rem)] -translate-x-1/2 items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md sm:top-3.5 sm:gap-1.5"
     >
       <button
         type="button"
-        class="pointer-events-auto cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition sm:px-3.5 sm:py-1.5 sm:text-xs"
-        :class="
-          isLeftVisible
-            ? 'bg-slate-900 text-white hover:bg-slate-800'
-            : 'bg-[#1e3a5f] text-white hover:bg-slate-800'
-        "
-        @click="handleToggleSidebars"
-      >
-        {{ isLeftVisible ? 'Sembunyikan Sidebar' : 'Buka Checklist' }}
-      </button>
-
-      <button
-        v-if="!webglError"
-        type="button"
-        class="pointer-events-auto cursor-pointer whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        class="pointer-events-auto inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3.5 sm:py-1.5 sm:text-xs"
         @click="handleResetCamera"
       >
-        Reset Kamera
+        <EduIcon name="center_focus_strong" class="text-[16px]" />
+        <span>Reset Kamera</span>
       </button>
     </div>
 
-    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Desktop: Kiri | Mobile: Bottom Sheet) -->
+    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Animasi Minimize ke Kiri Atas) -->
     <aside
       aria-label="Checklist Tas Siaga Bencana"
-      class="absolute bottom-16 left-3 right-3 z-20 flex max-h-[42dvh] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/92 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:bottom-4 md:left-4 md:right-auto md:top-4 md:max-h-none md:w-72 xl:w-80"
+      class="absolute inset-x-3 top-14 z-20 flex max-h-[56dvh] origin-top-left flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/92 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:inset-x-auto md:bottom-4 md:left-4 md:top-4 md:max-h-none md:w-72 xl:w-80"
       :class="
         isLeftVisible
-          ? 'translate-y-0 opacity-100 md:translate-x-0'
-          : 'pointer-events-none translate-y-[120%] opacity-0 md:-translate-x-[120%] md:translate-y-0'
+          ? 'pointer-events-auto scale-100 opacity-100'
+          : 'pointer-events-none scale-[0.2] opacity-0'
       "
     >
       <!-- Header Sidebar Kiri -->
       <div class="shrink-0 space-y-2.5 border-b border-slate-200/80 p-4">
         <div class="flex items-center justify-between gap-2">
-          <h1 class="text-sm font-bold tracking-tight text-slate-900">Tas Siaga Bencana</h1>
-          <button
-            v-if="packedCount > 0"
-            type="button"
-            class="cursor-pointer text-[11px] font-semibold text-slate-400 hover:text-slate-700"
-            @click="handleResetPacked"
-          >
-            Reset
-          </button>
+          <div class="flex items-center gap-2">
+            <EduIcon name="backpack" class="text-[19px] text-[#1e3a5f]" />
+            <h1 class="text-sm font-bold tracking-tight text-slate-900">Tas Siaga Bencana</h1>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button
+              v-if="packedCount > 0"
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-1 text-[11px] font-semibold text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              @click="handleResetPacked"
+            >
+              <EduIcon name="restart_alt" class="text-[14px]" />
+              <span>Reset</span>
+            </button>
+            <button
+              type="button"
+              title="Sembunyikan panel"
+              aria-label="Minimize panel kiri"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              @click="handleMinimizeLeftSidebar"
+            >
+              <EduIcon name="visibility_off" class="text-[15px]" />
+            </button>
+          </div>
         </div>
 
         <!-- Progres Ringkas -->
@@ -722,13 +740,28 @@ onUnmounted(() => {
         </div>
 
         <!-- Pencarian Cepat -->
-        <input
-          type="search"
-          v-model="searchQuery"
-          placeholder="Cari perlengkapan darurat..."
-          aria-label="Cari perlengkapan darurat"
-          class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:text-sm"
-        />
+        <div class="relative">
+          <EduIcon
+            name="search"
+            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-slate-400"
+          />
+          <input
+            type="text"
+            v-model="searchQuery"
+            placeholder="Cari perlengkapan darurat..."
+            aria-label="Cari perlengkapan darurat"
+            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:text-sm"
+          />
+          <button
+            v-if="searchQuery"
+            type="button"
+            aria-label="Hapus pencarian"
+            class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+            @click="searchQuery = ''"
+          >
+            <EduIcon name="close" class="text-[15px]" />
+          </button>
+        </div>
 
         <!-- Filter Kompartemen Mini (4 Pill) -->
         <div class="flex flex-wrap gap-1" role="tablist">
@@ -769,29 +802,41 @@ onUnmounted(() => {
             >
               <button
                 type="button"
-                class="flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border text-[10px] font-bold transition"
+                class="flex shrink-0 cursor-pointer items-center justify-center transition"
                 :class="
                   packedIds.includes(item.id)
-                    ? 'border-emerald-600 bg-emerald-600 text-white'
-                    : 'border-slate-300 bg-white text-transparent hover:border-sky-500'
+                    ? 'text-emerald-600 hover:text-emerald-700'
+                    : 'text-slate-300 hover:text-sky-600'
                 "
                 :aria-label="`Tandai ${item.title} siap`"
                 @click.stop="handleTogglePack(item.id)"
               >
-                ✓
+                <EduIcon
+                  :name="packedIds.includes(item.id) ? 'check_circle' : 'radio_button_unchecked'"
+                  :filled="packedIds.includes(item.id)"
+                  class="text-[20px]"
+                />
               </button>
 
               <button
                 type="button"
-                class="min-w-0 flex-1 cursor-pointer text-left"
+                class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
                 @click="focusItem(item, { fromSidebar: true })"
               >
-                <p class="truncate text-xs font-semibold text-slate-800">
-                  {{ item.title }}
-                </p>
-                <p class="truncate text-[10px] text-slate-400">
-                  {{ item.compartment }}
-                </p>
+                <span
+                  class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"
+                  :class="{ 'bg-sky-100 text-sky-700': activeItemId === item.id }"
+                >
+                  <EduIcon :name="item.icon" class="text-[16px]" />
+                </span>
+                <div class="min-w-0 flex-1">
+                  <p class="truncate text-xs font-semibold text-slate-800">
+                    {{ item.title }}
+                  </p>
+                  <p class="truncate text-[10px] text-slate-400">
+                    {{ item.compartment }}
+                  </p>
+                </div>
               </button>
             </div>
           </li>
@@ -814,22 +859,24 @@ onUnmounted(() => {
         <div class="flex items-start justify-between gap-3 border-b border-slate-100 p-4 sm:p-5">
           <div class="min-w-0">
             <span
-              class="inline-flex items-center rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800"
+              class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800"
             >
-              {{ activeItem.compartment }}
+              <EduIcon name="category" class="text-[13px]" />
+              <span>{{ activeItem.compartment }}</span>
             </span>
-            <h2 class="mt-2 text-base font-bold leading-snug text-slate-900 sm:text-lg">
-              {{ activeItem.title }}
+            <h2 class="mt-2 flex items-center gap-2 text-base font-bold leading-snug text-slate-900 sm:text-lg">
+              <EduIcon :name="activeItem.icon" class="text-[21px] text-[#1e3a5f]" />
+              <span>{{ activeItem.title }}</span>
             </h2>
           </div>
 
           <button
             type="button"
-            class="cursor-pointer rounded-lg px-2 py-1 text-base leading-none text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
             aria-label="Tutup detail barang"
             @click="handleCloseDetail"
           >
-            ×
+            <EduIcon name="close" class="text-[18px]" />
           </button>
         </div>
 
@@ -844,14 +891,17 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div class="rounded-xl border border-sky-100 bg-sky-50/80 p-3 text-xs leading-relaxed text-slate-700">
-            <span class="font-bold text-sky-900">Tips Penataan:</span>
-            {{ activeItem.tip }}
+          <div class="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/80 p-3 text-xs leading-relaxed text-slate-700">
+            <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-sky-700" />
+            <div>
+              <span class="font-bold text-sky-900">Tips Penataan:</span>
+              {{ activeItem.tip }}
+            </div>
           </div>
 
           <button
             type="button"
-            class="w-full cursor-pointer rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm"
+            class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm"
             :class="
               isActivePacked
                 ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
@@ -859,7 +909,8 @@ onUnmounted(() => {
             "
             @click="handleTogglePack(activeItem.id)"
           >
-            {{ isActivePacked ? '✓ Sudah Siap di Tas' : 'Tandai Sudah Siap' }}
+            <EduIcon name="task_alt" :filled="isActivePacked" class="text-[18px]" />
+            <span>{{ isActivePacked ? 'Sudah Siap di Tas' : 'Tandai Sudah Siap' }}</span>
           </button>
         </div>
 
@@ -867,18 +918,20 @@ onUnmounted(() => {
         <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 p-3.5 sm:px-5">
           <button
             type="button"
-            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
             @click="handleStepItem(-1)"
           >
-            ← Barang Sebelumnya
+            <EduIcon name="arrow_back" class="text-[14px]" />
+            <span>Sebelumnya</span>
           </button>
 
           <button
             type="button"
-            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
             @click="handleStepItem(1)"
           >
-            Berikutnya →
+            <span>Berikutnya</span>
+            <EduIcon name="arrow_forward" class="text-[14px]" />
           </button>
         </div>
       </template>
@@ -900,7 +953,7 @@ onUnmounted(() => {
           type="button"
           role="tab"
           :aria-selected="viewMode === mode.id"
-          class="shrink-0 cursor-pointer rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition sm:px-4 sm:py-2 sm:text-sm"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition sm:px-4 sm:py-2 sm:text-sm"
           :class="
             viewMode === mode.id
               ? 'bg-[#1e3a5f] text-white shadow-xs'
@@ -908,7 +961,8 @@ onUnmounted(() => {
           "
           @click="setMode(mode.id)"
         >
-          {{ mode.label }}
+          <EduIcon :name="mode.icon" class="text-[17px]" />
+          <span>{{ mode.label }}</span>
         </button>
       </div>
     </div>
