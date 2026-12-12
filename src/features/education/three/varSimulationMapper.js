@@ -7,40 +7,40 @@ const STATUS_META = {
   1: {
     statusLevel: 1,
     statusLabel: 'Normal',
-    themeColor: '#16a34a',
-    themeHex: 0x16a34a,
-    badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
-    dotClass: 'bg-emerald-500',
-    magmaGlow: 0.45,
+    themeColor: '#067647',
+    themeHex: 0x067647,
+    badgeClass: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+    dotClass: 'bg-emerald-600',
+    magmaGlow: 0.4,
     defaultRadiusKm: 0.5,
   },
   2: {
     statusLevel: 2,
     statusLabel: 'Waspada',
-    themeColor: '#eab308',
-    themeHex: 0xeab308,
+    themeColor: '#A16207',
+    themeHex: 0xa16207,
     badgeClass: 'bg-amber-50 text-amber-800 border-amber-300',
     dotClass: 'bg-amber-500',
-    magmaGlow: 1.1,
+    magmaGlow: 1.05,
     defaultRadiusKm: 2,
   },
   3: {
     statusLevel: 3,
     statusLabel: 'Siaga',
-    themeColor: '#f97316',
-    themeHex: 0xf97316,
-    badgeClass: 'bg-orange-50 text-orange-800 border-orange-300',
-    dotClass: 'bg-orange-500',
+    themeColor: '#B54708',
+    themeHex: 0xb54708,
+    badgeClass: 'bg-orange-50 text-[#B54708] border-orange-300',
+    dotClass: 'bg-[#B54708]',
     magmaGlow: 1.9,
     defaultRadiusKm: 5,
   },
   4: {
     statusLevel: 4,
     statusLabel: 'Awas',
-    themeColor: '#dc2626',
-    themeHex: 0xdc2626,
-    badgeClass: 'bg-red-50 text-red-700 border-red-300',
-    dotClass: 'bg-red-600',
+    themeColor: '#B42318',
+    themeHex: 0xb42318,
+    badgeClass: 'bg-red-50 text-[#B42318] border-red-300',
+    dotClass: 'bg-[#B42318]',
     magmaGlow: 2.6,
     defaultRadiusKm: 8,
   },
@@ -167,20 +167,49 @@ function parseWeatherType(klimatologiText = '') {
   return 'clear'
 }
 
-function parseWindDirection(klimatologiText = '') {
+function compassDegToThreeRad(deg) {
+  return (((Number(deg) - 90) * Math.PI) / 180)
+}
+
+function threeRadToCompassDeg(rad) {
+  return Math.round((((Number(rad) * 180) / Math.PI + 90) % 360 + 360) % 360)
+}
+
+function parseWindDirection(klimatologiText = '', officialWindDeg = null, officialWindLabel = '') {
+  const cleanLabel = String(officialWindLabel || '').trim()
+  if (Number.isFinite(Number(officialWindDeg)) && cleanLabel && cleanLabel.toLowerCase() !== 'variatif') {
+    const deg = ((Number(officialWindDeg) % 360) + 360) % 360
+    return {
+      windAngleRad: compassDegToThreeRad(deg),
+      windDeg: Math.round(deg),
+      windDirectionLabel: cleanLabel,
+    }
+  }
   const text = String(klimatologiText || '')
   for (const rule of COMPASS_RULES) {
     if (rule.regex.test(text)) {
-      return { windAngleRad: rule.angle, windDirectionLabel: rule.label }
+      return {
+        windAngleRad: rule.angle,
+        windDeg: threeRadToCompassDeg(rule.angle),
+        windDirectionLabel: rule.label,
+      }
     }
   }
-  return { windAngleRad: 0, windDirectionLabel: 'Timur (Tenang)' }
+  if (Number.isFinite(Number(officialWindDeg))) {
+    const deg = ((Number(officialWindDeg) % 360) + 360) % 360
+    return {
+      windAngleRad: compassDegToThreeRad(deg),
+      windDeg: Math.round(deg),
+      windDirectionLabel: cleanLabel || 'Variatif',
+    }
+  }
+  return { windAngleRad: 0, windDeg: 90, windDirectionLabel: cleanLabel || 'Variatif' }
 }
 
-function parseDangerRadiusKm(rekomendasiText = '', defaultKm = 2) {
+function parseDangerRadiusKm(rekomendasiText = '') {
   const text = String(rekomendasiText || '')
-  // Prioritaskan pola eksplisit "radius X km/m"
-  const radiusRegex = /radius\s+(\d+(?:[.,]\d+)?)\s*(km|kilometer|meter|m)\b/gi
+  // Prioritaskan pola eksplisit "radius X km/m" atau "jarak X km"
+  const radiusRegex = /\b(?:radius|jarak)\s+(?:bahaya\s+)?(?:minimal\s+)?(?:sekitar\s+)?(\d+(?:[.,]\d+)?)\s*(km|kilometer|meter|m)\b/gi
   let bestKm = 0
   let match = radiusRegex.exec(text)
 
@@ -189,12 +218,12 @@ function parseDangerRadiusKm(rekomendasiText = '', defaultKm = 2) {
     const unit = match[2].toLowerCase()
     if (Number.isFinite(val) && val > 0) {
       const km = unit.startsWith('km') || unit === 'kilometer' ? val : val / 1000
-      if (km <= 20 && km > bestKm) bestKm = km
+      if (km <= 50 && km > bestKm) bestKm = km
     }
     match = radiusRegex.exec(text)
   }
 
-  return bestKm > 0 ? Number(bestKm.toFixed(2)) : defaultKm
+  return bestKm > 0 ? Number(bestKm.toFixed(2)) : null
 }
 
 function detectGlossaryIds(combinedText = '') {
@@ -211,6 +240,43 @@ function splitRecommendations(rawText = '') {
     .split(/\n+|\s*(?=\d+\.\s)/)
     .map((line) => line.replace(/^\d+\.\s*/, '').trim())
     .filter(Boolean)
+}
+
+/**
+ * Meringkas baris `gempa.deskripsi` PVMBG menjadi pasangan jumlah & jenis gempa
+ * (mis. "22× Letusan/Erupsi, 2× Hembusan") tanpa mengubah data mentahnya.
+ */
+function parseSeismicSummary(gempaLines = []) {
+  const entries = []
+  let totalCount = 0
+
+  for (const rawLine of gempaLines) {
+    const line = String(rawLine || '').trim()
+    if (!line) continue
+    // Pola resmi MAGMA VAR: "22 kali gempa Letusan/Erupsi dengan amplitudo ..." atau "1 kali Tremor Menerus..."
+    const m = line.match(/^(\d+)\s*kali\s+(?:gempa\s+)?([^,.;]+?)(?:\s+dengan\b|\s+amplitudo\b|\s+terekam\b|$)/i)
+    if (m) {
+      const count = Number(m[1]) || 0
+      const type = String(m[2] || '').trim()
+      if (count > 0 && type) {
+        totalCount += count
+        entries.push({ count, type })
+        continue
+      }
+    }
+    if (/tremor\s+menerus/i.test(line)) {
+      entries.push({ count: null, type: 'Tremor Menerus' })
+    }
+  }
+
+  const summaryText = entries.length
+    ? entries
+        .slice(0, 4)
+        .map((e) => (e.count ? `${e.count}× ${e.type}` : e.type))
+        .join(', ') + (entries.length > 4 ? ` (+${entries.length - 4} jenis lainnya)` : '')
+    : ''
+
+  return { entries, totalCount, summaryText }
 }
 
 /**
@@ -240,9 +306,25 @@ export function mapVarReportTo3DState(varReport) {
   const statusLevel = detectStatusLevel(gunung.status)
   const meta = STATUS_META[statusLevel] || STATUS_META[1]
   const plume = parsePlumeMetrics(visualText, statusLevel)
-  const wind = parseWindDirection(klimatoText)
+  const wind = parseWindDirection(
+    klimatoText,
+    varReport?.officialWindDeg,
+    varReport?.officialWindLabel,
+  )
   const weatherType = parseWeatherType(klimatoText)
-  const dangerRadiusKm = parseDangerRadiusKm(rekomendasiText, meta.defaultRadiusKm)
+  const explicitRadiusFromInfo =
+    Number.isFinite(Number(varReport?.officialRadiusKm)) && Number(varReport?.officialRadiusKm) > 0
+      ? Number(varReport.officialRadiusKm)
+      : null
+  const officialRadiusKm = explicitRadiusFromInfo ?? parseDangerRadiusKm(rekomendasiText)
+  const hasExplicitRadius = officialRadiusKm !== null && officialRadiusKm > 0
+  const dangerRadiusKm = hasExplicitRadius ? officialRadiusKm : meta.defaultRadiusKm
+  const dangerRadiusLabel = hasExplicitRadius
+    ? `Radius resmi ${officialRadiusKm} km`
+    : 'Sesuai rekomendasi PVMBG'
+  const dangerRadiusShortLabel = hasExplicitRadius
+    ? `${officialRadiusKm} km`
+    : 'Sesuai PVMBG'
 
   const pyroSource = `${visualText} ${visualExtra} ${rekomendasiText}`.toLowerCase()
   const pyroclasticFlow =
@@ -253,22 +335,32 @@ export function mapVarReportTo3DState(varReport) {
 
   const seismicPulse =
     /letusan|erupsi|vulkanik dalam|vulkanik dangkal|tremor/i.test(gempaText)
+  const seismicSummary = parseSeismicSummary(gempaLines)
+  const hasVona = Boolean(varReport?.hasVona)
+  const vonaCode = String(varReport?.vonaCode || '').trim().toUpperCase()
+  const vonaStatusLabel = hasVona
+    ? vonaCode
+      ? `VONA ${vonaCode}`
+      : 'VONA Aktif'
+    : '—'
 
   const combinedText = `${visualText} ${visualExtra} ${klimatoText} ${gempaText} ${rekomendasiText}`
   const romanLevel = ['', 'I', 'II', 'III', 'IV'][statusLevel] || 'I'
 
   return {
-    code: String(gunung.code || gunung.kode || 'SIM'),
+    code: String(gunung.code || gunung.kode || 'SIM').toUpperCase(),
     name: String(gunung.nama || 'Gunung Api'),
     elevationMeters: Math.round(Number(gunung.elevation ?? gunung.ketinggian ?? 0)),
     location: extractLocationLabel(gunung),
-    noticeNumber: String(laporan.noticenumber || laporan.nomor_notice || '-'),
+    regency: String(gunung.kabupaten || '').trim(),
+    noticeNumber: String(laporan.noticenumber || laporan.nomor_notice || '').trim(),
     reportDate: String(laporan.tanggal || laporan.tanggal_laporan || '-'),
     reportPeriod: formatReportPeriod(laporan.noticenumber || laporan.nomor_notice),
     author: String(laporan.dibuat_oleh || 'PVMBG'),
     statusRaw: `Level ${romanLevel} (${meta.statusLabel})`,
     statusLevel: meta.statusLevel,
     statusLabel: meta.statusLabel,
+    romanLevel,
     themeColor: meta.themeColor,
     themeHex: meta.themeHex,
     badgeClass: meta.badgeClass,
@@ -280,9 +372,22 @@ export function mapVarReportTo3DState(varReport) {
     plumeOpacity: plume.plumeOpacity,
     ashHeightLabel: plume.ashHeightLabel,
     windAngleRad: wind.windAngleRad,
+    windDeg: wind.windDeg,
     windDirectionLabel: wind.windDirectionLabel,
     weatherType,
+    weatherShort: String(varReport?.weatherShort || '').trim(),
+    tempShort: String(varReport?.tempShort || '').trim(),
+    hasVona,
+    vonaCode,
+    vonaStatusLabel,
+    seismicSummaryEntries: seismicSummary.entries,
+    seismicSummaryText: seismicSummary.summaryText,
+    totalSeismicCount: seismicSummary.totalCount,
+    officialRadiusKm,
+    hasExplicitRadius,
     dangerRadiusKm,
+    dangerRadiusLabel,
+    dangerRadiusShortLabel,
     activePhenomena: {
       pyroclasticFlow,
       laharFlow,
@@ -300,15 +405,118 @@ export function mapVarReportTo3DState(varReport) {
       hasSeismicTremor: seismicPulse,
     },
 
-    // Teks laporan & daftar istilah glosarium terdeteksi
+    // Teks laporan resmi PVMBG utuh & daftar istilah glosarium terdeteksi
     visualText,
     visualExtra: visualExtra && visualExtra.toLowerCase() !== 'nihil' ? visualExtra : '',
     photoUrl: String(laporan?.visual?.foto || varReport?.share?.photo || '').trim(),
     klimatoText,
     gempaLines,
     gempaText,
+    rekomendasiRaw: rekomendasiText,
     recommendationsList: splitRecommendations(rekomendasiText),
     highlightedGlossaryIds: detectGlossaryIds(combinedText),
+  }
+}
+
+/**
+ * Mengonversi objek gunung dari `useInformationStore.volcanoes` ke format `varReport`
+ * yang langsung dipahami oleh `mapVarReportTo3DState` (0 request API ulang).
+ *
+ * @param {object | null | undefined} volcano
+ * @returns {object | null}
+ */
+export function informationVolcanoToVarReport(volcano) {
+  if (!volcano || !volcano.ga_code) return null
+  const laporan = volcano.laporan_terakhir || {}
+  const rawRec = Array.isArray(laporan.rekomendasi)
+    ? laporan.rekomendasi.join('\n')
+    : String(laporan.rekomendasi || '')
+
+  return {
+    gunung_api: {
+      code: String(volcano.ga_code).toUpperCase(),
+      nama: String(volcano.ga_nama_gapi || volcano.ga_code),
+      provinsi: String(volcano.ga_prov_gapi || ''),
+      kabupaten: String(volcano.ga_kab_gapi || ''),
+      elevation: Number(volcano.ga_elev_gapi) || 0,
+      status: Number(volcano.ga_status) || 1,
+    },
+    laporan_terakhir: {
+      noticenumber: String(laporan.noticenumber || ''),
+      tanggal: String(laporan.tanggal || volcano.since || ''),
+      dibuat_oleh: String(laporan.dibuat_oleh || 'PVMBG'),
+      visual: {
+        deskripsi: String(laporan.visual?.deskripsi || ''),
+        lainnya: String(laporan.visual?.lainnya || ''),
+        foto: String(laporan.visual?.foto || ''),
+      },
+      klimatologi: {
+        deskripsi: String(laporan.klimatologi?.deskripsi || ''),
+      },
+      gempa: {
+        deskripsi: Array.isArray(laporan.gempa?.deskripsi)
+          ? laporan.gempa.deskripsi
+          : laporan.gempa?.deskripsi
+            ? [String(laporan.gempa.deskripsi)]
+            : [],
+      },
+      rekomendasi: rawRec,
+    },
+    officialRadiusKm:
+      Number.isFinite(Number(volcano.radiusKm)) && Number(volcano.radiusKm) > 0
+        ? Number(volcano.radiusKm)
+        : null,
+    officialWindDeg: Number.isFinite(Number(volcano.windDeg)) ? Number(volcano.windDeg) : null,
+    officialWindLabel: String(volcano.windDirLabel || ''),
+    weatherShort: String(volcano.weatherShort || ''),
+    tempShort: String(volcano.tempShort || ''),
+    hasVona: Boolean(volcano.has_vona),
+    vonaCode: String(volcano.vonaCode || ''),
+  }
+}
+
+/**
+ * Menerapkan preset visual 3D eksplorasi manual (Level I–IV) pada diorama
+ * TANPA mengubah metadata atau teks resmi PVMBG gunung aktif.
+ *
+ * @param {object} baseState
+ * @param {1 | 2 | 3 | 4 | null} manualLevel
+ * @returns {object}
+ */
+export function applyManualLevelPreset(baseState, manualLevel) {
+  if (!baseState || !manualLevel || manualLevel === baseState.statusLevel) {
+    return baseState
+  }
+  const lvl = Math.min(4, Math.max(1, Number(manualLevel) || 1))
+  const meta = STATUS_META[lvl] || STATUS_META[1]
+  const presetVisual = {
+    1: { plumeHeight: 0.24, plumeOpacity: 0.28, pyro: false, seismic: false },
+    2: { plumeHeight: 0.58, plumeOpacity: 0.58, pyro: false, seismic: true },
+    3: { plumeHeight: 1.05, plumeOpacity: 0.85, pyro: true, seismic: true },
+    4: { plumeHeight: 1.55, plumeOpacity: 1.0, pyro: true, seismic: true },
+  }[lvl]
+
+  return {
+    ...baseState,
+    statusLevel: lvl,
+    themeColor: meta.themeColor,
+    themeHex: meta.themeHex,
+    magmaGlow: meta.magmaGlow,
+    magmaGlowIntensity: meta.magmaGlow,
+    plumeHeight: presetVisual.plumeHeight,
+    ashColumnHeight: presetVisual.plumeHeight,
+    plumeOpacity: presetVisual.plumeOpacity,
+    ashDensity: presetVisual.plumeOpacity,
+    activePhenomena: {
+      ...baseState.activePhenomena,
+      pyroclasticFlow: presetVisual.pyro,
+      seismicPulse: presetVisual.seismic,
+    },
+    activeHazards: {
+      ...baseState.activeHazards,
+      hasPyroclasticFlow: presetVisual.pyro,
+      hasSeismicTremor: presetVisual.seismic,
+    },
   }
 }
 

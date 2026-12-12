@@ -1,29 +1,80 @@
 <script setup>
-import { ref, computed, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { ref, computed, watch, onBeforeUnmount } from 'vue'
 import { useInformationStore } from '../store/useInformationStore'
 import { levelMeta, radarWindSvg } from '../utils/geoHelpers'
 
 const store = useInformationStore()
-const router = useRouter()
 
-const copyFeedback = ref('')
+const EMERGENCY_CONTACTS = [
+  {
+    id: '112',
+    number: '112',
+    telHref: 'tel:112',
+    name: 'Layanan Darurat Nasional',
+    desc: 'Bebas pulsa 24 jam (polisi, medis, evakuasi)',
+    icon: 'emergency',
+    badgeClass: 'bg-[#FEF3F2] text-[#B42318]',
+    hoverBorderClass: 'hover:border-[#FECDCA]',
+    callBtnClass: 'bg-[#FEF3F2] text-[#B42318] hover:bg-[#FEE4E2]',
+  },
+  {
+    id: '117',
+    number: '117',
+    telHref: 'tel:117',
+    name: 'BNPB / BPBD',
+    desc: 'Penanggulangan bencana & posko daerah',
+    icon: 'shield',
+    badgeClass: 'bg-[#FFF4E6] text-[#B54708]',
+    hoverBorderClass: 'hover:border-[#FEDF89]',
+    callBtnClass: 'bg-[#FFF4E6] text-[#B54708] hover:bg-[#FDE9CE]',
+  },
+  {
+    id: 'pmi',
+    number: '021-7992325',
+    telHref: 'tel:0217992325',
+    name: 'Palang Merah Indonesia (PMI)',
+    desc: 'Bantuan medis & kemanusiaan',
+    icon: 'medical_services',
+    badgeClass: 'bg-[#EAF4F1] text-[#0F6E56]',
+    hoverBorderClass: 'hover:border-[#0F6E56]/35',
+    callBtnClass: 'bg-[#EAF4F1] text-[#0F6E56] hover:bg-[#DCEEE8]',
+  },
+]
+
+const copiedJustNow = ref(false)
+const copyError = ref('')
 const pressCopyFeedback = ref('')
+const copiedEmergencyId = ref('')
+let copiedTimer = null
+let emergencyCopyTimer = null
 
 watch(
   () => store.activeModal,
   (val) => {
-    if (val === 'share') copyFeedback.value = ''
+    if (val === 'share') {
+      copiedJustNow.value = false
+      copyError.value = ''
+    }
     if (val === 'press') pressCopyFeedback.value = ''
+    if (val === 'about') copiedEmergencyId.value = ''
   },
 )
+
+onBeforeUnmount(() => {
+  if (copiedTimer) clearTimeout(copiedTimer)
+  if (emergencyCopyTimer) clearTimeout(emergencyCopyTimer)
+})
 
 const shareVolcano = computed(
   () =>
     store.volcanoes.find((v) => v.ga_code === store.modalVolcanoCode) || store.volcanoes[0],
 )
-const shareMeta = computed(() => levelMeta(shareVolcano.value.ga_status))
-const shareRadarSvg = computed(() => radarWindSvg(shareVolcano.value))
+const shareMeta = computed(() => levelMeta(shareVolcano.value?.ga_status || 1))
+const shareRadarSvg = computed(() =>
+  shareVolcano.value
+    ? radarWindSvg(shareVolcano.value).replace('width="82" height="82"', 'width="64" height="64"')
+    : '',
+)
 
 const pressVolcano = computed(
   () =>
@@ -36,24 +87,80 @@ const pressAlert = computed(() => {
   return alerts[store.modalPressAlertIdx] || alerts[0] || null
 })
 
+function formatMagmaDateTime(ts) {
+  if (!ts) return null
+  const d = new Date(ts)
+  if (Number.isNaN(d.getTime())) return null
+  return (
+    d.toLocaleString('id-ID', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    }) + ' WIB'
+  )
+}
+
+function formatCompactTime(ts) {
+  if (!ts) return null
+  const d = new Date(ts)
+  if (Number.isNaN(d.getTime())) return null
+  return (
+    d.toLocaleTimeString('id-ID', {
+      hour: '2-digit',
+      minute: '2-digit',
+    }) + ' WIB'
+  )
+}
+
+const lastSyncDisplay = computed(() => formatMagmaDateTime(store.lastFetchedAt))
+const compactTimeDisplay = computed(() => formatCompactTime(store.lastFetchedAt))
+
+const shareRegionText = computed(() => {
+  const v = shareVolcano.value
+  if (!v) return '-'
+  return [v.ga_kab_gapi, v.ga_prov_gapi].filter(Boolean).join(', ') || '-'
+})
+
+const shareRadiusText = computed(() => {
+  const v = shareVolcano.value
+  if (!v) return '-'
+  if (!v.radiusKm) return 'Sesuai rekomendasi PVMBG'
+  return `${v.radiusKm} km${v.sectorNote ? ` · ${v.sectorNote}` : ''}`
+})
+
 const waText = computed(() => {
   const v = shareVolcano.value
+  if (!v) return ''
+  const dateLabel = lastSyncDisplay.value || v.laporan_terakhir?.tanggal || 'Data fallback lokal'
+  const noticeLine = v.laporan_terakhir?.noticenumber
+    ? `Nomor VAR: #${v.laporan_terakhir.noticenumber}\n`
+    : ''
   return (
-    `Info Gunung ${v.ga_nama_gapi} - ${v.levelName}\n` +
-    `Wilayah: ${v.ga_kab_gapi}, ${v.ga_prov_gapi}\n` +
-    `Radius resmi: ${v.radiusKm} km (${v.sectorNote}) | Arah angin: ${v.windDirLabel}\n\n` +
-    `Rekomendasi resmi PVMBG:\n${v.laporan_terakhir.rekomendasi}\n\n` +
-    `Sumber: MAGMA Indonesia, PVMBG. Berlaku per 11 Des 2026 09.05 WIB.\n` +
+    `Info Gunung ${v.ga_nama_gapi} (${v.ga_code}) — ${v.levelName}\n` +
+    `Wilayah: ${shareRegionText.value}\n` +
+    `Radius resmi: ${shareRadiusText.value} | Arah angin: ${v.windDirLabel || 'Variatif'}\n` +
+    noticeLine +
+    `\nRekomendasi resmi PVMBG:\n${v.laporan_terakhir?.rekomendasi || '-'}\n\n` +
+    `Sumber: MAGMA Indonesia, PVMBG. Diperbarui ${dateLabel}.\n` +
     `Aplikasi ini bukan kanal peringatan resmi PVMBG.`
   )
 })
 
+const waShareUrl = computed(() => `https://wa.me/?text=${encodeURIComponent(waText.value)}`)
+
 async function copyWaText() {
+  copyError.value = ''
   try {
     await navigator.clipboard.writeText(waText.value)
-    copyFeedback.value = '✓ Teks berhasil disalin ke clipboard.'
+    copiedJustNow.value = true
+    if (copiedTimer) clearTimeout(copiedTimer)
+    copiedTimer = setTimeout(() => {
+      copiedJustNow.value = false
+    }, 2000)
   } catch {
-    copyFeedback.value = 'Silakan salin manual dari kotak teks.'
+    copyError.value = 'Salin manual dari kotak teks di atas.'
   }
 }
 
@@ -71,351 +178,190 @@ async function copyHoaxWaText() {
     `Aplikasi ini bukan kanal peringatan resmi PVMBG.`
   try {
     await navigator.clipboard.writeText(msg)
-    pressCopyFeedback.value = '✓ Tersalin ke clipboard.'
+    pressCopyFeedback.value = 'Tersalin ke clipboard.'
   } catch {
     pressCopyFeedback.value = 'Gagal menyalin.'
   }
 }
 
-function drawRoundRect(ctx, x, y, w, h, r) {
-  ctx.beginPath()
-  ctx.moveTo(x + r, y)
-  ctx.arcTo(x + w, y, x + w, y + h, r)
-  ctx.arcTo(x + w, y + h, x, y + h, r)
-  ctx.arcTo(x, y + h, x, y, r)
-  ctx.arcTo(x, y, x + w, y, r)
-  ctx.closePath()
-}
-
-function downloadWaCardPng() {
+async function copyEmergencyNumber(contact) {
   try {
-    const v = shareVolcano.value
-    const c = shareMeta.value
-    const canvas = document.createElement('canvas')
-    canvas.width = 900
-    canvas.height = 600
-    const ctx = canvas.getContext('2d')
-
-    ctx.fillStyle = '#F7F6F2'
-    ctx.fillRect(0, 0, 900, 600)
-    ctx.fillStyle = '#FFFFFF'
-    drawRoundRect(ctx, 30, 30, 840, 540, 20)
-    ctx.fill()
-    ctx.strokeStyle = '#E2E0D8'
-    ctx.lineWidth = 2
-    ctx.stroke()
-
-    ctx.fillStyle = '#0F6E56'
-    ctx.font = 'bold 18px sans-serif'
-    ctx.fillText('PETA SIAGA · INFORMASI KEBENCANAAN', 60, 76)
-
-    ctx.fillStyle = '#181A19'
-    ctx.font = 'bold 34px sans-serif'
-    ctx.fillText(`Gunung ${v.ga_nama_gapi} (${v.ga_code})`, 60, 122)
-
-    ctx.fillStyle = c.bg
-    drawRoundRect(ctx, 640, 88, 200, 40, 10)
-    ctx.fill()
-    ctx.fillStyle = c.hex
-    ctx.font = 'bold 18px monospace'
-    ctx.fillText(v.levelName, 658, 114)
-
-    ctx.fillStyle = '#575B58'
-    ctx.font = '18px sans-serif'
-    ctx.fillText(
-      `${v.ga_prov_gapi} · ${v.ga_elev_gapi} mdpl · Radius resmi ${v.radiusKm} km · Angin ${v.windDirLabel}`,
-      60,
-      158,
-    )
-
-    ctx.fillStyle = '#F7F6F2'
-    drawRoundRect(ctx, 60, 185, 780, 290, 14)
-    ctx.fill()
-    ctx.fillStyle = '#181A19'
-    ctx.font = 'bold 17px sans-serif'
-    ctx.fillText('Rekomendasi Resmi PVMBG (Utuh):', 82, 220)
-
-    ctx.font = '15px sans-serif'
-    const words = v.laporan_terakhir.rekomendasi.replace(/\n+/g, ' ').split(' ')
-    let line = ''
-    let y = 250
-    for (const w of words) {
-      const test = line + w + ' '
-      if (ctx.measureText(test).width > 730 && line) {
-        ctx.fillText(line, 82, y)
-        line = w + ' '
-        y += 24
-        if (y > 450) break
-      } else {
-        line = test
-      }
-    }
-    if (y <= 450) ctx.fillText(line, 82, y)
-
-    ctx.fillStyle = '#575B58'
-    ctx.font = '13px monospace'
-    ctx.fillText('Sumber: MAGMA Indonesia, PVMBG · Berlaku per 11 Des 2026 09.05 WIB', 60, 515)
-    ctx.fillText('Aplikasi ini bukan kanal peringatan resmi PVMBG.', 60, 538)
-
-    const a = document.createElement('a')
-    a.download = `peta-siaga-${v.ga_code.toLowerCase()}.png`
-    a.href = canvas.toDataURL('image/png')
-    a.click()
-    copyFeedback.value = '✓ Gambar kartu PNG berhasil diunduh.'
+    await navigator.clipboard.writeText(contact.number)
+    copiedEmergencyId.value = contact.id
+    if (emergencyCopyTimer) clearTimeout(emergencyCopyTimer)
+    emergencyCopyTimer = setTimeout(() => {
+      copiedEmergencyId.value = ''
+    }, 2000)
   } catch {
-    copyFeedback.value = 'Gagal membuat PNG di browser ini.'
+    copiedEmergencyId.value = ''
   }
-}
-
-function triggerPrint() {
-  window.print()
-}
-
-function goRoute(name) {
-  store.closeModal()
-  router.push({ name })
 }
 </script>
 
 <template>
-  <!-- Modal 2: Bagikan WhatsApp + Unduh PNG -->
+  <!-- Modal 1: Bagikan Info Gunung (WhatsApp) -->
   <div
-    v-if="store.activeModal === 'share'"
+    v-if="store.activeModal === 'share' && shareVolcano"
     role="dialog"
     aria-modal="true"
-    aria-label="Kartu dan Teks WhatsApp"
+    aria-label="Bagikan Info Gunung"
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
     <div
-      class="bg-white border border-black/5 rounded-2xl shadow-float max-w-md w-full max-h-[90vh] flex flex-col overflow-hidden"
+      class="max-w-[460px] w-full rounded-2xl bg-white shadow-float border border-hairline overflow-hidden flex flex-col max-h-[90vh]"
     >
-      <div class="p-4 border-b border-hairline flex items-center justify-between shrink-0">
-        <h3 class="text-base font-extrabold text-ink">Kartu &amp; Teks WhatsApp</h3>
+      <!-- Header Bersih -->
+      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span
+            class="w-9 h-9 rounded-full bg-[#EAF4F1] text-[#0F6E56] flex items-center justify-center shrink-0"
+          >
+            <span class="ms-icon !text-[19px]" aria-hidden="true">share</span>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-[15px] font-extrabold text-ink leading-tight">Bagikan Info Gunung</h3>
+            <p class="text-[11.5px] text-slatex mt-0.5 truncate">
+              Format ringkas &amp; akurat untuk grup WhatsApp
+            </p>
+          </div>
+        </div>
         <button
           type="button"
-          class="w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Tutup"
+          class="w-8 h-8 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          aria-label="Tutup modal bagikan"
+          title="Tutup"
           @click="store.closeModal()"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <span class="ms-icon !text-[19px]" aria-hidden="true">close</span>
         </button>
       </div>
-      <div class="p-4 overflow-y-auto thin-scroll space-y-3">
-        <div class="p-4 rounded-xl bg-paper border border-hairline text-xs space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <strong class="text-sm text-ink">Gunung {{ shareVolcano.ga_nama_gapi }}</strong>
-              <div class="text-[11px] text-slatex">
-                {{ shareVolcano.ga_prov_gapi }} ·
-                {{ shareVolcano.ga_elev_gapi.toLocaleString('id-ID') }} mdpl
-              </div>
+
+      <!-- Body -->
+      <div class="p-5 space-y-4 max-h-[70vh] overflow-y-auto thin-scroll">
+        <!-- 1. Kartu Pratinjau Visual (Shareable Card Preview) -->
+        <div class="rounded-xl bg-[#F7F6F2] border border-hairline p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <strong class="text-[15px] font-extrabold text-ink leading-snug block">
+                G. {{ shareVolcano.ga_nama_gapi }}
+                <span class="font-mono text-[12px] font-semibold text-slatex">
+                  · {{ shareVolcano.ga_code }}
+                </span>
+              </strong>
             </div>
             <span
-              class="font-mono text-[10px] font-bold px-2 py-0.5 rounded"
-              :style="{ background: shareMeta.bg, color: shareMeta.hex }"
+              class="text-[11px] font-bold px-2.5 py-0.5 rounded-md border shrink-0 whitespace-nowrap"
+              :style="{
+                background: shareMeta.bg,
+                color: shareMeta.hex,
+                borderColor: shareMeta.border,
+              }"
             >
               {{ shareVolcano.levelName }}
             </span>
           </div>
-          <div class="flex items-center gap-3 p-2.5 rounded-lg bg-white border border-hairline">
-            <div v-html="shareRadarSvg"></div>
-            <div class="space-y-1 text-[11px]">
-              <div>
-                <strong>Radius resmi:</strong> {{ shareVolcano.radiusKm }} km ({{
-                  shareVolcano.sectorNote
-                }})
+
+          <div class="flex items-center gap-3.5">
+            <div class="w-16 h-16 shrink-0 flex items-center justify-center" v-html="shareRadarSvg"></div>
+            <div class="flex-1 min-w-0 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
+              <div class="col-span-2">
+                <span class="text-[10.5px] text-slatex block">Wilayah</span>
+                <strong class="text-ink font-semibold leading-snug block">{{ shareRegionText }}</strong>
               </div>
-              <div><strong>Arah angin:</strong> {{ shareVolcano.windDirLabel }}</div>
-              <div><strong>VAR:</strong> #{{ shareVolcano.laporan_terakhir.noticenumber }}</div>
+              <div>
+                <span class="text-[10.5px] text-slatex block">Radius Resmi</span>
+                <strong class="text-ink font-semibold leading-snug block tabular-nums">
+                  {{ shareRadiusText }}
+                </strong>
+              </div>
+              <div>
+                <span class="text-[10.5px] text-slatex block">Arah Angin</span>
+                <strong class="text-ink font-semibold leading-snug block">
+                  {{ shareVolcano.windDirLabel || 'Variatif' }}
+                </strong>
+              </div>
+              <div v-if="shareVolcano.laporan_terakhir?.noticenumber" class="col-span-2">
+                <span class="text-[10.5px] text-slatex">Nomor VAR: </span>
+                <strong class="font-mono text-[11px] text-ink">
+                  #{{ shareVolcano.laporan_terakhir.noticenumber }}
+                </strong>
+              </div>
             </div>
           </div>
+
+          <!-- Kotak Rekomendasi Resmi PVMBG (Utuh) -->
           <div
-            class="p-2.5 rounded-lg bg-white border border-hairline text-ink leading-relaxed max-h-28 overflow-y-auto thin-scroll whitespace-pre-line"
+            class="bg-white rounded-lg border border-hairline p-3 text-xs leading-relaxed text-ink max-h-32 overflow-y-auto thin-scroll whitespace-pre-line"
           >
-            {{ shareVolcano.laporan_terakhir.rekomendasi }}
+            {{ shareVolcano.laporan_terakhir?.rekomendasi || '-' }}
           </div>
-          <div class="font-mono text-[10px] text-slatex pt-1 border-t border-hairline">
-            Sumber: MAGMA Indonesia, PVMBG · Berlaku per
-            {{
-              store.lastFetchedAt
-                ? new Date(store.lastFetchedAt).toLocaleString('id-ID')
-                : shareVolcano.laporan_terakhir?.tanggal || '-'
-            }}
-            · Aplikasi ini bukan kanal peringatan resmi PVMBG.
+
+          <div
+            class="text-[10px] font-mono text-slatex flex items-center justify-between gap-2 pt-2 border-t border-hairline"
+          >
+            <span class="truncate">
+              MAGMA Indonesia, PVMBG · {{ compactTimeDisplay || shareVolcano.laporan_terakhir?.tanggal || '-' }}
+            </span>
+            <span class="shrink-0">Bukan kanal resmi PVMBG</span>
           </div>
         </div>
-        <div>
-          <label class="block text-[11px] font-semibold text-slatex mb-1">
-            Teks siap tempel ke WhatsApp:
-          </label>
+
+        <!-- 2. Pratinjau Teks WhatsApp -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="waShareTextArea" class="text-xs font-semibold text-ink">
+              Teks siap kirim
+            </label>
+            <button
+              type="button"
+              class="text-[11.5px] font-semibold text-[#0F6E56] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              @click="copyWaText"
+            >
+              <span class="ms-icon !text-[15px]" aria-hidden="true">
+                {{ copiedJustNow ? 'check' : 'content_copy' }}
+              </span>
+              <span>{{ copiedJustNow ? 'Tersalin' : 'Salin cepat' }}</span>
+            </button>
+          </div>
           <textarea
+            id="waShareTextArea"
             :value="waText"
-            rows="5"
+            rows="4"
             readonly
-            class="w-full p-2.5 text-[11px] font-mono bg-paper border border-hairline rounded-lg focus:outline-none"
+            class="w-full text-[11.5px] leading-relaxed bg-[#F7F6F2] text-ink rounded-xl p-3 border border-hairline focus:outline-none thin-scroll"
           ></textarea>
+          <p v-if="copyError" class="text-[11px] text-lvl3">{{ copyError }}</p>
         </div>
-        <div class="text-xs font-semibold text-basalt min-h-[16px]">{{ copyFeedback }}</div>
       </div>
-      <div class="p-3.5 border-t border-hairline flex items-center justify-end gap-2 bg-white shrink-0">
+
+      <!-- Footer Aksi (2 Tombol Proporsional: Salin Teks & Kirim ke WhatsApp) -->
+      <div class="px-5 py-3.5 border-t border-hairline bg-white flex items-center gap-2.5 shrink-0">
         <button
           type="button"
-          class="h-9 px-3.5 rounded-lg border border-hairline hover:bg-paper text-xs font-semibold text-ink cursor-pointer"
-          @click="downloadWaCardPng"
-        >
-          Unduh PNG
-        </button>
-        <button
-          type="button"
-          class="h-9 px-4 rounded-lg bg-basalt hover:bg-basalt-dark text-white text-xs font-semibold cursor-pointer"
+          class="border border-[#0F6E56]/30 bg-[#EAF4F1] hover:bg-[#DCEEE8] text-[#0F6E56] rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
           @click="copyWaText"
         >
-          Salin Teks WA
+          <span class="ms-icon !text-[17px]" aria-hidden="true">
+            {{ copiedJustNow ? 'check' : 'content_copy' }}
+          </span>
+          <span>{{ copiedJustNow ? 'Tersalin' : 'Salin Teks' }}</span>
         </button>
+
+        <a
+          :href="waShareUrl"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="flex-1 bg-[#0F6E56] hover:bg-[#0B5542] text-white rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+        >
+          <span class="ms-icon !text-[17px]" aria-hidden="true">send</span>
+          <span>Kirim ke WhatsApp</span>
+        </a>
       </div>
     </div>
   </div>
 
-  <!-- Modal 3: Cetak A4 Papan Informasi Desa -->
-  <div
-    v-if="store.activeModal === 'print'"
-    role="dialog"
-    aria-modal="true"
-    aria-label="Pratinjau Cetak A4 Papan Informasi Desa"
-    class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
-    @click.self="store.closeModal()"
-  >
-    <div
-      class="bg-white border border-black/5 rounded-2xl shadow-float max-w-2xl w-full max-h-[90vh] flex flex-col overflow-hidden"
-    >
-      <div class="p-4 border-b border-hairline flex items-center justify-between shrink-0">
-        <h3 class="text-base font-extrabold text-ink">
-          Pratinjau Cetak A4 — Papan Informasi Desa
-        </h3>
-        <button
-          type="button"
-          class="w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-          aria-label="Tutup"
-          @click="store.closeModal()"
-        >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-      <div class="p-5 overflow-y-auto thin-scroll bg-paper">
-        <div id="printArea" class="bg-white border border-hairline shadow-sm p-6 rounded-xl space-y-4 text-xs text-ink">
-          <div class="flex items-start justify-between border-b-2 border-ink pb-3 gap-4">
-            <div>
-              <div class="font-mono text-[10px] uppercase tracking-wider font-bold">
-                Papan Informasi Desa · Peta Siaga
-              </div>
-              <h4 class="text-xl font-extrabold mt-0.5">
-                Gunung {{ shareVolcano.ga_nama_gapi }} — {{ shareVolcano.levelName }}
-              </h4>
-              <div class="text-slatex">
-                {{ shareVolcano.ga_kab_gapi }}, {{ shareVolcano.ga_prov_gapi }} ·
-                {{ shareVolcano.ga_elev_gapi.toLocaleString('id-ID') }} mdpl
-              </div>
-            </div>
-            <div class="text-center shrink-0">
-              <svg width="64" height="64" viewBox="0 0 64 64" class="border border-ink p-1 bg-white">
-                <rect x="4" y="4" width="18" height="18" fill="#181A19" />
-                <rect x="8" y="8" width="10" height="10" fill="#fff" />
-                <rect x="11" y="11" width="4" height="4" fill="#181A19" />
-                <rect x="42" y="4" width="18" height="18" fill="#181A19" />
-                <rect x="46" y="8" width="10" height="10" fill="#fff" />
-                <rect x="49" y="11" width="4" height="4" fill="#181A19" />
-                <rect x="4" y="42" width="18" height="18" fill="#181A19" />
-                <rect x="8" y="46" width="10" height="10" fill="#fff" />
-                <rect x="11" y="49" width="4" height="4" fill="#181A19" />
-                <rect x="28" y="28" width="8" height="8" fill="#181A19" />
-                <rect x="44" y="30" width="8" height="8" fill="#181A19" />
-                <rect x="30" y="46" width="12" height="10" fill="#181A19" />
-              </svg>
-              <div class="font-mono text-[8.5px] mt-0.5">Pindai Info Wilayah</div>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-4 p-3 rounded-lg bg-paper border border-hairline">
-            <div v-html="shareRadarSvg"></div>
-            <div class="grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs flex-1">
-              <div>
-                <span class="text-slatex block text-[10px]">Radius Resmi</span>
-                <strong>{{ shareVolcano.radiusKm }} km ({{ shareVolcano.sectorNote }})</strong>
-              </div>
-              <div>
-                <span class="text-slatex block text-[10px]">Arah Angin</span>
-                <strong>{{ shareVolcano.windDirLabel }}</strong>
-              </div>
-              <div>
-                <span class="text-slatex block text-[10px]">Nomor VAR</span>
-                <strong class="font-mono">#{{ shareVolcano.laporan_terakhir.noticenumber }}</strong>
-              </div>
-              <div>
-                <span class="text-slatex block text-[10px]">Pelapor Pos</span>
-                <strong>{{ shareVolcano.laporan_terakhir.dibuat_oleh }}</strong>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div class="font-bold uppercase text-[10.5px] mb-1">
-              Rekomendasi Resmi PVMBG (Utuh):
-            </div>
-            <p class="leading-relaxed whitespace-pre-line">
-              {{ shareVolcano.laporan_terakhir.rekomendasi }}
-            </p>
-          </div>
-
-          <div>
-            <div class="font-bold uppercase text-[10.5px] mb-1">Riwayat Letusan Terakhir:</div>
-            <ul class="list-disc pl-4 space-y-0.5">
-              <li v-for="h in shareVolcano.eruptionHistory" :key="h.date + h.desc">
-                <strong>{{ h.date }}:</strong> {{ h.desc }}
-              </li>
-            </ul>
-          </div>
-
-          <div class="pt-3 border-t border-ink font-mono text-[10px] space-y-0.5">
-            <div>
-              <strong>Berlaku per:</strong>
-              {{
-                store.lastFetchedAt
-                  ? new Date(store.lastFetchedAt).toLocaleString('id-ID')
-                  : shareVolcano.laporan_terakhir?.tanggal || '-'
-              }}
-              · <strong>Sumber:</strong> MAGMA Indonesia, PVMBG
-            </div>
-            <div>
-              <strong>Catatan:</strong> Aplikasi ini bukan kanal peringatan resmi PVMBG.
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="p-3.5 border-t border-hairline flex justify-end gap-2 bg-white shrink-0">
-        <button
-          type="button"
-          class="h-9 px-3.5 rounded-lg border border-hairline text-xs font-semibold text-ink hover:bg-paper cursor-pointer"
-          @click="store.closeModal()"
-        >
-          Tutup
-        </button>
-        <button
-          type="button"
-          class="h-9 px-4 rounded-lg bg-basalt hover:bg-basalt-dark text-white text-xs font-semibold cursor-pointer"
-          @click="triggerPrint"
-        >
-          Cetak A4
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal 4: Arti Tingkat Aktivitas (Level I-IV) -->
+  <!-- Modal 2: Arti Tingkat Aktivitas (Level I-IV) -->
   <div
     v-if="store.activeModal === 'level'"
     role="dialog"
@@ -424,18 +370,16 @@ function goRoute(name) {
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
-    <div class="bg-white border border-black/5 rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
+    <div class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
       <div class="p-4 border-b border-hairline flex items-center justify-between">
         <h3 class="text-base font-extrabold text-ink">Arti Tingkat Aktivitas Gunung Api</h3>
         <button
           type="button"
-          class="w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+          class="w-8 h-8 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
           aria-label="Tutup"
           @click="store.closeModal()"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <span class="ms-icon !text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs">
@@ -488,7 +432,7 @@ function goRoute(name) {
     </div>
   </div>
 
-  <!-- Modal 5: Klarifikasi Resmi PVMBG -->
+  <!-- Modal 3: Klarifikasi Resmi PVMBG -->
   <div
     v-if="store.activeModal === 'press' && pressAlert"
     role="dialog"
@@ -497,41 +441,35 @@ function goRoute(name) {
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
-    <div class="bg-white border border-black/5 rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
+    <div class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
       <div class="p-4 border-b border-hairline flex items-center justify-between gap-2">
         <div>
-          <span class="font-mono text-[10px] font-bold text-lvl4 uppercase">
+          <span class="font-mono text-[10px] font-bold text-lvl4">
             Klarifikasi Resmi · {{ pressAlert.letter_number }}
           </span>
           <h3 class="text-sm font-extrabold text-ink mt-0.5">{{ pressAlert.title }}</h3>
         </div>
         <button
           type="button"
-          class="w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          class="w-8 h-8 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           aria-label="Tutup"
           @click="store.closeModal()"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <span class="ms-icon !text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
       <div class="p-4 space-y-2.5 text-xs text-ink leading-relaxed max-h-[60vh] overflow-y-auto thin-scroll">
         <div class="p-3 rounded-xl bg-paper border border-hairline">
           <div class="font-mono text-[10px] font-bold text-lvl4 mb-1 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M18 6 6 18M6 6l12 12" />
-            </svg>
-            <span>ISU / KLAIM BEREDAR</span>
+            <span class="ms-icon !text-[15px]" aria-hidden="true">cancel</span>
+            <span>Isu / klaim beredar</span>
           </div>
           <p>{{ pressAlert.claim }}</p>
         </div>
         <div class="p-3 rounded-xl bg-basalt-soft border border-basalt/25">
           <div class="font-mono text-[10px] font-bold text-basalt mb-1 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M20 6 9 17l-5-5" />
-            </svg>
-            <span>FAKTA RESMI PVMBG</span>
+            <span class="ms-icon !text-[15px]" aria-hidden="true">check_circle</span>
+            <span>Fakta resmi PVMBG</span>
           </div>
           <p>{{ pressAlert.fact }}</p>
         </div>
@@ -557,81 +495,149 @@ function goRoute(name) {
     </div>
   </div>
 
-  <!-- Modal 6: Kontak Darurat, Sumber Data & Lisensi -->
+  <!-- Modal 4: Kontak Darurat & Info Data -->
   <div
     v-if="store.activeModal === 'about'"
     role="dialog"
     aria-modal="true"
-    aria-label="Kontak Darurat dan Tentang"
+    aria-label="Kontak Darurat dan Info Data"
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
-    <div class="bg-white border border-black/5 rounded-2xl shadow-float max-w-md w-full overflow-hidden">
-      <div class="p-4 border-b border-hairline flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-ink">Kontak Darurat &amp; Tentang</h3>
+    <div
+      class="bg-white border border-hairline rounded-2xl shadow-float max-w-[440px] w-full overflow-hidden flex flex-col max-h-[90vh]"
+    >
+      <!-- Header Modal -->
+      <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3 shrink-0">
+        <div class="flex items-center gap-3 min-w-0">
+          <span
+            class="w-9 h-9 rounded-xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center shrink-0"
+          >
+            <span class="ms-icon !text-[20px]" aria-hidden="true">health_and_safety</span>
+          </span>
+          <div class="min-w-0">
+            <h3 class="text-[15px] font-extrabold text-ink leading-tight">
+              Kontak Darurat &amp; Info Data
+            </h3>
+            <p class="text-[11.5px] text-slatex mt-0.5 truncate">
+              Layanan tanggap darurat dan sumber data resmi
+            </p>
+          </div>
+        </div>
         <button
           type="button"
-          class="w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+          class="w-8 h-8 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           aria-label="Tutup"
+          title="Tutup"
           @click="store.closeModal()"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
+          <span class="ms-icon !text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
-      <div class="p-4 space-y-4 text-xs text-slatex">
-        <div>
-          <div class="font-bold text-ink mb-1.5">Kontak Darurat</div>
-          <div class="grid grid-cols-3 gap-2 font-mono text-center">
-            <div class="p-2 rounded-lg bg-paper border border-hairline">
-              <strong class="text-ink text-sm block">112</strong>
-              <span class="text-[10px]">Darurat</span>
-            </div>
-            <div class="p-2 rounded-lg bg-paper border border-hairline">
-              <strong class="text-ink text-sm block">117</strong>
-              <span class="text-[10px]">BNPB/BPBD</span>
-            </div>
-            <div class="p-2 rounded-lg bg-paper border border-hairline">
-              <strong class="text-ink text-[11px] block mt-0.5">021-7992325</strong>
-              <span class="text-[10px]">PMI</span>
+
+      <!-- Body Modal -->
+      <div class="p-5 space-y-4 overflow-y-auto thin-scroll">
+        <!-- Bagian 1: Panggilan Darurat 24 Jam -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-ink">Panggilan Darurat 24 Jam</h4>
+            <span
+              v-if="copiedEmergencyId"
+              class="text-[11px] font-semibold text-[#0F6E56] bg-[#EAF4F1] px-2 py-0.5 rounded-full"
+            >
+              Nomor disalin
+            </span>
+          </div>
+
+          <div class="space-y-2">
+            <div
+              v-for="item in EMERGENCY_CONTACTS"
+              :key="item.id"
+              :class="[
+                'rounded-xl border border-hairline bg-white p-3 flex items-center justify-between gap-3 transition-colors',
+                item.hoverBorderClass,
+              ]"
+            >
+              <a
+                :href="item.telHref"
+                class="flex items-center gap-3 min-w-0 flex-1 group"
+                :aria-label="`Hubungi ${item.name} di nomor ${item.number}`"
+              >
+                <span
+                  :class="[
+                    'w-9 h-9 rounded-xl flex items-center justify-center shrink-0',
+                    item.badgeClass,
+                  ]"
+                >
+                  <span class="ms-icon !text-[19px]" aria-hidden="true">{{ item.icon }}</span>
+                </span>
+                <div class="min-w-0">
+                  <div class="flex items-baseline gap-2 flex-wrap">
+                    <span class="font-mono font-bold text-base tabular-nums text-ink leading-tight">
+                      {{ item.number }}
+                    </span>
+                    <span class="text-xs font-semibold text-ink group-hover:text-basalt truncate">
+                      {{ item.name }}
+                    </span>
+                  </div>
+                  <p class="text-[11px] text-slatex leading-snug mt-0.5">
+                    {{ item.desc }}
+                  </p>
+                </div>
+              </a>
+
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button
+                  type="button"
+                  :title="`Salin nomor ${item.number}`"
+                  :aria-label="`Salin nomor ${item.number}`"
+                  class="w-8 h-8 rounded-lg border border-hairline bg-white hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
+                  @click="copyEmergencyNumber(item)"
+                >
+                  <span class="ms-icon !text-[16px]" aria-hidden="true">
+                    {{ copiedEmergencyId === item.id ? 'check' : 'content_copy' }}
+                  </span>
+                </button>
+                <a
+                  :href="item.telHref"
+                  :title="`Panggil ${item.number}`"
+                  :aria-label="`Panggil ${item.number}`"
+                  :class="[
+                    'w-8 h-8 rounded-lg flex items-center justify-center transition-colors',
+                    item.callBtnClass,
+                  ]"
+                >
+                  <span class="ms-icon !text-[17px]" aria-hidden="true">call</span>
+                </a>
+              </div>
             </div>
           </div>
         </div>
-        <div class="space-y-1.5 leading-relaxed">
-          <div class="font-bold text-ink">Sumber Data &amp; Disclaimer</div>
-          <p>
-            <strong class="text-ink">Aplikasi ini bukan kanal peringatan resmi PVMBG.</strong>
-            Seluruh status, rekomendasi, dan laporan bersumber dari
-            <strong>MAGMA Indonesia, PVMBG</strong> (MAGMA OPEN API v2:
-            <span class="font-mono text-[10px]">
-              volcano/list, var, ven, vona, press-release, earthquake-tsunami, ground-movement,
-              statistics, my-location
+
+        <!-- Bagian 2: Sumber Data & Penafian Resmi -->
+        <div class="rounded-xl bg-paper border border-hairline p-3.5 space-y-2.5">
+          <div class="flex items-start gap-2 text-xs font-bold text-ink leading-snug">
+            <span class="ms-icon !text-[17px] text-[#B54708] shrink-0 mt-0.5" aria-hidden="true">
+              info
             </span>
-            ) tanpa perubahan isi.
+            <span>Aplikasi ini bukan kanal peringatan resmi PVMBG.</span>
+          </div>
+
+          <p class="text-xs text-slatex leading-relaxed">
+            Seluruh status gunung api, rekomendasi keselamatan, dan titik koordinat kejadian
+            berasal langsung dari <strong class="text-ink">MAGMA Indonesia, PVMBG</strong> (MAGMA
+            OPEN API v2) tanpa perubahan isi.
           </p>
-          <p class="font-mono text-[10px]">
-            Peta Dasar: OpenStreetMap contributors (ODbL) · Leaflet (BSD-2) · Tailwind CSS (MIT).
-          </p>
-          <p class="font-mono text-[10px]">
-            Asisten AI: Gemini untuk bantuan perancangan antarmuka &amp; prototipe.
-          </p>
-        </div>
-        <div class="pt-2 border-t border-hairline grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            class="py-2 rounded-lg border border-hairline font-semibold text-ink hover:bg-paper cursor-pointer"
-            @click="goRoute('education-home')"
+
+          <a
+            href="https://magma.esdm.go.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-hairline hover:border-basalt text-xs font-semibold text-basalt transition-colors"
           >
-            Edukasi ↗
-          </button>
-          <button
-            type="button"
-            class="py-2 rounded-lg border border-hairline font-semibold text-ink hover:bg-paper cursor-pointer"
-            @click="goRoute('evacuation')"
-          >
-            Evakuasi ↗
-          </button>
+            <span>Rujukan Resmi: magma.esdm.go.id</span>
+            <span class="ms-icon !text-[16px]" aria-hidden="true">open_in_new</span>
+          </a>
         </div>
       </div>
     </div>

@@ -18,7 +18,7 @@ export const WMS_BOUNDS = [
   [8.5, 148.0],
 ]
 
-export const WMS_LAYERS = {
+export const WMS_LAYERS = { 
   KRB_GUNUNGAPI: 'pmbgi:KRB_GA_2023_KSP',
   ZONA_REKOMENDASI_GA: 'pmbgi:ga_rek',
   GERAKAN_TANAH: 'pmbgi:zkgt_indonesia',
@@ -46,6 +46,7 @@ export const MAGMA_ENDPOINTS = {
     VAR: '/volcano/var',
     VEN: '/volcano/ven',
     VONA: '/volcano/vona',
+    VISUAL: '/volcano/visual',
   },
   PRESS_RELEASE: {
     LIST: '/press-release',

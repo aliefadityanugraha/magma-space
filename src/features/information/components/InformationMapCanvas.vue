@@ -9,38 +9,66 @@ import {
   WMS_LAYER_LABELS,
   getWmsLegendUrl,
 } from '@/shared/api'
-
-const MAP_PAN_BOUNDS = [
-  [-14.5, 88.0],
-  [10.5, 152.0],
-]
-const INDONESIA_FIT_BOUNDS = [
-  [-11.2, 94.8],
-  [6.2, 141.2],
-]
-const WMS_INDONESIA_BOUNDS = [
-  [-11.5, 94.5],
-  [6.5, 141.5],
-]
 import {
   toRad,
   destPoint,
-  niceStep,
   arahLabel,
   fmtNum,
   areaGeo,
   levelMeta,
   parseSeismicEntries,
 } from '../utils/geoHelpers'
+import {
+  buildVolcanoMarkerIcon,
+  buildClusterMarkerIcon,
+  buildQuakeMarkerIcon,
+  buildLandslideMarkerIcon,
+  getVolcanoPinSize,
+  getQuakeMarkerTier,
+  buildLegendVolcanoBadge,
+  buildLegendQuakeBadge,
+  buildLegendLandslideBadge,
+  buildLegendClusterBadge,
+} from '../utils/mapMarkerIcons'
 
-const emit = defineEmits(['bounds-change'])
+const LEGEND_SYMBOLS = {
+  v4: buildLegendVolcanoBadge(4),
+  v3: buildLegendVolcanoBadge(3),
+  v2: buildLegendVolcanoBadge(2),
+  v1: buildLegendVolcanoBadge(1),
+  cluster: buildLegendClusterBadge(),
+  landslide: buildLegendLandslideBadge(),
+  qMinor: buildLegendQuakeBadge('minor'),
+  qModerate: buildLegendQuakeBadge('moderate'),
+  qMajor: buildLegendQuakeBadge('major'),
+}
+
+const BASE_PAN_BOUNDS = {
+  south: -16.5,
+  west: 86.0,
+  north: 12.5,
+  east: 150.0,
+}
+const INDONESIA_FIT_BOUNDS = [
+  [-11.0, 95.0],
+  [6.0, 141.0],
+]
+const WMS_INDONESIA_BOUNDS = [
+  [-11.5, 94.5],
+  [6.5, 141.5],
+]
+
+const emit = defineEmits(['bounds-change', 'scale-change'])
 const store = useInformationStore()
 
 const mapEl = ref(null)
 let map = null
 let currentTileLayer = null
 let areaFocusLayer = null
+let areaFocusZoneCircle = null
 let areaPinMarker = null
+let areaDistMarker = null
+let areaRadiusLabelMarker = null
 let areaFocusMeta = null
 let resizeObserver = null
 const eventMarkers = {}
@@ -48,31 +76,295 @@ const eventMarkers = {}
 const layerGroups = {
   volcano: L.layerGroup(),
   radius: L.layerGroup(),
-  krb: L.layerGroup(),
+  var: L.layerGroup(),
   vona: L.layerGroup(),
   landslide: L.layerGroup(),
   quake: L.layerGroup(),
 }
 
-const focusedAreaChip = ref(null) // { name, volName, distKm, radiusKm, inside, hex }
-const wmsLoadingCount = ref(0)
+const LAYER_TOAST_DURATION_MS = 6000
+const MAX_VISIBLE_TOASTS = 4
 
-const volcanoCounts = computed(() => {
-  const total = store.volcanoes.length
-  const active = store.volcanoes.filter((v) => v.ga_status >= 2).length
-  const normal = store.volcanoes.filter((v) => v.ga_status === 1).length
-  return { total, active, normal }
-})
+const wmsLoadingCount = ref(0)
+const currentZoom = ref(5)
+const layerToasts = ref([])
+let layerToastSeq = 0
+const layerPopoverTab = ref('layers') // 'layers' | 'legend'
+const wmsLegendErrors = ref({})
+
+const VOLCANO_LAYER_ITEMS = [
+  { key: 'volcano', label: 'Gunung Api', dotClass: 'bg-[#0F6E56]' },
+  { key: 'radius', label: 'Radius Resmi', dotClass: 'border-2 border-dashed border-lvl3 bg-lvl3/15' },
+  { key: 'krb', label: 'KRB Gunung', dotClass: 'bg-lvl4' },
+  { key: 'var', label: 'Kegempaan VAR', dotClass: 'bg-[#0F6E56]' },
+  { key: 'vona', label: 'VONA & Angin', dotClass: 'bg-lvl3' },
+]
+
+const OTHER_LAYER_ITEMS = [
+  { key: 'landslide', label: 'Longsor', dotClass: 'bg-amber-500' },
+  { key: 'quake', label: 'Gempa Bumi', dotClass: 'bg-[#0284C7]' },
+  { key: 'tsunami', label: 'Tsunami', dotClass: 'bg-sky-500' },
+]
+
+const LAYER_ITEMS = [...VOLCANO_LAYER_ITEMS, ...OTHER_LAYER_ITEMS]
+
+const LAYER_TOAST_META = {
+  volcano: { label: 'Gunung Api', dotColor: 'bg-[#0F6E56]' },
+  radius: { label: 'Radius Resmi', dotColor: 'border border-dashed border-lvl3 bg-lvl3/15' },
+  krb: { label: 'KRB Gunung', dotColor: 'bg-lvl4' },
+  var: { label: 'Kegempaan VAR', dotColor: 'bg-basalt' },
+  vona: { label: 'VONA & Angin', dotColor: 'bg-lvl3' },
+  landslide: { label: 'Longsor', dotColor: 'bg-amber-500' },
+  quake: { label: 'Gempa Bumi', dotColor: 'bg-[#0284C7]' },
+  tsunami: { label: 'Tsunami', dotColor: 'bg-sky-500' },
+}
+
+const BASEMAP_CONFIGS = {
+  satellite: {
+    key: 'satellite',
+    label: 'Satelit',
+    icon: 'satellite_alt',
+    stripClass: 'bg-[#163A32]',
+    url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
+    options: {
+      tileSize: 256,
+      minZoom: 5,
+      maxZoom: 17,
+      maxNativeZoom: 18,
+      noWrap: true,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      keepBuffer: 4,
+      zIndex: 1,
+    },
+    bg: '#0B2239',
+    attribution: '© Esri, Maxar, Earthstar Geographics',
+  },
+  topo: {
+    key: 'topo',
+    label: 'Topografi',
+    icon: 'terrain',
+    stripClass: 'bg-[#C8D6A4]',
+    url: 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png',
+    options: {
+      subdomains: 'abc',
+      tileSize: 256,
+      minZoom: 5,
+      maxZoom: 17,
+      maxNativeZoom: 15,
+      noWrap: true,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      keepBuffer: 4,
+      zIndex: 1,
+    },
+    bg: '#E9ECE6',
+    attribution: '© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors',
+  },
+  osm: {
+    key: 'osm',
+    label: 'OSM',
+    icon: 'map',
+    stripClass: 'bg-[#E9EFEA]',
+    url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+    options: {
+      tileSize: 256,
+      minZoom: 5,
+      maxZoom: 17,
+      maxNativeZoom: 18,
+      noWrap: true,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
+      keepBuffer: 4,
+      crossOrigin: true,
+      zIndex: 1,
+    },
+    bg: '#EEF1EF',
+    attribution: '© OpenStreetMap contributors (ODbL)',
+  },
+}
+
+const BASEMAP_OPTIONS = [BASEMAP_CONFIGS.satellite, BASEMAP_CONFIGS.topo, BASEMAP_CONFIGS.osm]
+const TILE_ERROR_THRESHOLD = 6
+const TILE_ERROR_WINDOW_MS = 5000
+let basemapTileErrorTimestamps = []
+const fallbackTriggeredForBasemap = new Set()
+
+const isDetailPanelOpen = computed(() =>
+  Boolean(
+    (store.selectedVolcanoCode && store.trayMode !== 'closed') ||
+      store.selectedEarthquake ||
+      store.selectedLandslide,
+  ),
+)
+
+const rightControlsOffsetClass = computed(() =>
+  isDetailPanelOpen.value ? 'right-3 lg:right-[364px]' : 'right-3',
+)
+
+const activeLayerCount = computed(
+  () => LAYER_ITEMS.filter((item) => store.layerState[item.key]).length,
+)
+
+function dismissLayerToast(id) {
+  const idx = layerToasts.value.findIndex((t) => t.id === id)
+  if (idx === -1) return
+  const [removed] = layerToasts.value.splice(idx, 1)
+  if (removed?.timerId) clearTimeout(removed.timerId)
+}
+
+function dismissLayerToastByKey(layerKey) {
+  const idx = layerToasts.value.findIndex((t) => t.layerKey === layerKey)
+  if (idx === -1) return
+  const [removed] = layerToasts.value.splice(idx, 1)
+  if (removed?.timerId) clearTimeout(removed.timerId)
+}
+
+function pauseLayerToast(id) {
+  const toast = layerToasts.value.find((t) => t.id === id)
+  if (!toast || !toast.timerId) return
+  clearTimeout(toast.timerId)
+  toast.timerId = null
+}
+
+function resumeLayerToast(id) {
+  const toast = layerToasts.value.find((t) => t.id === id)
+  if (!toast) return
+  if (toast.timerId) clearTimeout(toast.timerId)
+  toast.timerId = setTimeout(() => dismissLayerToast(id), LAYER_TOAST_DURATION_MS)
+}
+
+function clearAllLayerToasts() {
+  layerToasts.value.forEach((t) => {
+    if (t.timerId) clearTimeout(t.timerId)
+  })
+  layerToasts.value = []
+}
+
+function pushLayerToast(layerKey) {
+  const meta = LAYER_TOAST_META[layerKey]
+  if (!meta) return
+
+  let title = `${meta.label} aktif`
+  let desc = ''
+  let isZoomHint = false
+  const isLowZoom = currentZoom.value < 7
+
+  if (layerKey === 'volcano') {
+    desc = `sebaran ${store.volcanoes.length} gunung api aktif Indonesia (Level I–IV)`
+  } else if (layerKey === 'radius') {
+    desc = isLowZoom
+      ? 'perbesar ke zoom 7+ untuk melihat zona radius rekomendasi PVMBG'
+      : 'menampilkan zona radius rekomendasi resmi PVMBG'
+    isZoomHint = isLowZoom
+  } else if (layerKey === 'krb') {
+    desc = isLowZoom
+      ? 'perbesar ke zoom 7+ untuk melihat Kawasan Rawan Bencana (KRB I–III)'
+      : 'menampilkan Kawasan Rawan Bencana (KRB I–III) resmi PVMBG'
+    isZoomHint = isLowZoom
+  } else if (layerKey === 'var') {
+    desc = 'klik gunung untuk detail rekaman kegempaan pos pengamatan'
+  } else if (layerKey === 'vona') {
+    const vonaCount = store.volcanoes.filter((v) => v.has_vona).length
+    desc =
+      vonaCount > 0
+        ? `${vonaCount} gunung berstatus VONA dengan arah angin resmi`
+        : 'belum ada peringatan abu penerbangan aktif saat ini'
+  } else if (layerKey === 'landslide') {
+    desc = isLowZoom
+      ? 'titik laporan tampil; perbesar ke zoom 7+ untuk zona kerentanan lereng'
+      : 'menampilkan titik laporan & zona kerentanan gerakan tanah PVMBG'
+    isZoomHint = isLowZoom
+  } else if (layerKey === 'quake') {
+    desc = isLowZoom
+      ? 'titik episenter tampil; perbesar ke zoom 7+ untuk zona KRB gempa'
+      : 'menampilkan episenter terkini & zona rawan gempabumi PVMBG'
+    isZoomHint = isLowZoom
+  } else if (layerKey === 'tsunami') {
+    desc = isLowZoom
+      ? 'perbesar ke zoom 7+ untuk melihat kawasan rawan & potensi tsunami'
+      : 'menampilkan kawasan rawan & potensi tsunami resmi PVMBG'
+    isZoomHint = isLowZoom
+  } else {
+    return
+  }
+
+  const existing = layerToasts.value.find((t) => t.layerKey === layerKey)
+  if (existing) {
+    if (existing.timerId) clearTimeout(existing.timerId)
+    existing.title = title
+    existing.desc = desc
+    existing.isZoomHint = isZoomHint
+    existing.timerId = setTimeout(() => dismissLayerToast(existing.id), LAYER_TOAST_DURATION_MS)
+    return
+  }
+
+  while (layerToasts.value.length >= MAX_VISIBLE_TOASTS) {
+    const oldest = layerToasts.value.shift()
+    if (oldest?.timerId) clearTimeout(oldest.timerId)
+  }
+
+  const id = ++layerToastSeq
+  const timerId = setTimeout(() => dismissLayerToast(id), LAYER_TOAST_DURATION_MS)
+  layerToasts.value.push({
+    id,
+    layerKey,
+    label: meta.label,
+    title,
+    desc,
+    dotColor: meta.dotColor,
+    timerId,
+    isZoomHint,
+  })
+}
 
 function vonaColorMeta(code) {
   const c = String(code || '').toUpperCase()
   if (c === 'RED') return { hex: '#B42318', bg: '#FEF3F2' }
   if (c === 'ORANGE') return { hex: '#B54708', bg: '#FFF4E6' }
   if (c === 'YELLOW') return { hex: '#A16207', bg: '#FEFCE8' }
-  return { hex: '#067647', bg: '#ECFDF3' }
+  return { hex: '#1F6B4B', bg: '#ECFDF3' }
 }
 
-function createPmbgiWmsLayer(layerName, zIndex = 10) {
+function pushSystemToast(layerKey, title, desc, dotColor = 'bg-lvl3') {
+  const existing = layerToasts.value.find((t) => t.layerKey === layerKey)
+  if (existing) {
+    if (existing.timerId) clearTimeout(existing.timerId)
+    existing.title = title
+    existing.desc = desc
+    existing.timerId = setTimeout(() => dismissLayerToast(existing.id), LAYER_TOAST_DURATION_MS)
+    return
+  }
+
+  while (layerToasts.value.length >= MAX_VISIBLE_TOASTS) {
+    const oldest = layerToasts.value.shift()
+    if (oldest?.timerId) clearTimeout(oldest.timerId)
+  }
+
+  const id = ++layerToastSeq
+  const timerId = setTimeout(() => dismissLayerToast(id), LAYER_TOAST_DURATION_MS)
+  layerToasts.value.push({
+    id,
+    layerKey,
+    label: title,
+    title,
+    desc,
+    dotColor,
+    timerId,
+    isZoomHint: false,
+  })
+}
+
+const BASE_WMS_OPACITY = {
+  [WMS_LAYERS.GERAKAN_TANAH]: 0.45,
+  [WMS_LAYERS.KRB_GEMPA]: 0.45,
+  [WMS_LAYERS.KRB_GUNUNGAPI]: 0.62,
+  [WMS_LAYERS.ZONA_REKOMENDASI_GA]: 0.62,
+  [WMS_LAYERS.KRB_TSUNAMI]: 0.62,
+  [WMS_LAYERS.POTENSI_TSUNAMI]: 0.62,
+}
+
+function createPmbgiWmsLayer(layerName, zIndex = 10, maxNativeZoom = 12) {
   const layer = L.tileLayer.wms(WMS_PUBLIC_URL, {
     layers: layerName,
     format: 'image/png',
@@ -81,13 +373,13 @@ function createPmbgiWmsLayer(layerName, zIndex = 10) {
     tiled: true,
     tileSize: 256,
     minNativeZoom: 7,
-    maxNativeZoom: 12,
+    maxNativeZoom,
     updateWhenIdle: true,
     updateWhenZooming: false,
     keepBuffer: 4,
     noWrap: true,
     bounds: WMS_INDONESIA_BOUNDS,
-    opacity: 0.72,
+    opacity: BASE_WMS_OPACITY[layerName] ?? 0.55,
     zIndex,
   })
   layer.on('loading', () => {
@@ -101,21 +393,27 @@ function createPmbgiWmsLayer(layerName, zIndex = 10) {
 
 const wmsLayerMap = {
   krb: [
-    { name: WMS_LAYERS.KRB_GUNUNGAPI, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_GUNUNGAPI, 10) },
+    {
+      name: WMS_LAYERS.KRB_GUNUNGAPI,
+      layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_GUNUNGAPI, 10, 12),
+    },
   ],
   radius: [
     {
       name: WMS_LAYERS.ZONA_REKOMENDASI_GA,
-      layer: createPmbgiWmsLayer(WMS_LAYERS.ZONA_REKOMENDASI_GA, 11),
+      layer: createPmbgiWmsLayer(WMS_LAYERS.ZONA_REKOMENDASI_GA, 11, 12),
     },
   ],
   landslide: [
-    { name: WMS_LAYERS.GERAKAN_TANAH, layer: createPmbgiWmsLayer(WMS_LAYERS.GERAKAN_TANAH, 10) },
+    { name: WMS_LAYERS.GERAKAN_TANAH, layer: createPmbgiWmsLayer(WMS_LAYERS.GERAKAN_TANAH, 10, 12) },
   ],
-  quake: [{ name: WMS_LAYERS.KRB_GEMPA, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_GEMPA, 10) }],
+  quake: [{ name: WMS_LAYERS.KRB_GEMPA, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_GEMPA, 10, 12) }],
   tsunami: [
-    { name: WMS_LAYERS.KRB_TSUNAMI, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_TSUNAMI, 10) },
-    { name: WMS_LAYERS.POTENSI_TSUNAMI, layer: createPmbgiWmsLayer(WMS_LAYERS.POTENSI_TSUNAMI, 10) },
+    { name: WMS_LAYERS.KRB_TSUNAMI, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_TSUNAMI, 10, 12) },
+    {
+      name: WMS_LAYERS.POTENSI_TSUNAMI,
+      layer: createPmbgiWmsLayer(WMS_LAYERS.POTENSI_TSUNAMI, 10, 12),
+    },
   ],
 }
 
@@ -134,105 +432,187 @@ const activeWmsLegends = computed(() => {
   return result
 })
 
-function injectZoomRuleCss() {
-  if (document.getElementById('ps-zoom-rules')) return
-  let zr = ''
-  for (let n = 0; n <= 19; n++) {
-    for (let m = n + 1; m <= 20; m++) {
-      zr += `.psz${n} .rtz${m}{display:none}`
-    }
-  }
-  for (let n = 0; n <= 7; n++) {
-    zr += `.psz${n} .ps-chip-r{display:none}`
-  }
-  const style = document.createElement('style')
-  style.id = 'ps-zoom-rules'
-  style.textContent = zr
-  document.head.appendChild(style)
-}
-
-function applyBasemap() {
-  if (!map || currentTileLayer) return
-  currentTileLayer = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
-    tileSize: 256,
-    minZoom: 5,
-    maxZoom: 17,
-    maxNativeZoom: 18,
-    noWrap: true,
-    updateWhenIdle: true,
-    updateWhenZooming: false,
-    keepBuffer: 4,
-    crossOrigin: true,
-    zIndex: 1,
-  }).addTo(map)
-}
-
-function getVisibleMapPadding() {
-  const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 1024
-  let left = 24
-  if (isDesktop && store.leftSheetOpen) {
-    const asideEl = document.querySelector('.information-workspace aside')
-    const asideW = asideEl ? asideEl.getBoundingClientRect().width : 300
-    left = Math.round(asideW + 20)
-  }
-
-  const top = 72
-  const right = 56
-
-  let bottom = 84
-  if (store.trayMode !== 'closed') {
-    const trayEl = document.querySelector('section[aria-label="Profil dan data gunung api"]')
-    const trayH = trayEl
-      ? trayEl.getBoundingClientRect().height
-      : store.trayMode === 'minimized'
-        ? 56
-        : 220
-    bottom = Math.round(trayH + 68)
-  }
-
-  return { left, top, right, bottom }
-}
-
-function fitIndonesiaCenter(animate = true) {
+function applyBasemap(key = store.activeBasemap) {
   if (!map) return
-  map.invalidateSize({ animate: false, pan: false })
-  const pad = getVisibleMapPadding()
-  map.fitBounds(
-    [
-      [-11.0, 95.0],
-      [6.0, 141.0],
-    ],
-    {
-      paddingTopLeft: [pad.left, pad.top],
-      paddingBottomRight: [pad.right, pad.bottom],
-      animate,
-    },
+  const cfg = BASEMAP_CONFIGS[key] || BASEMAP_CONFIGS.satellite
+
+  // Hanya mengganti 1 layer dasar (zIndex: 1) — ZERO request baru ke MAGMA API atau WMS PVMBG
+  if (currentTileLayer) {
+    currentTileLayer.off('tileerror')
+    map.removeLayer(currentTileLayer)
+    currentTileLayer = null
+  }
+  basemapTileErrorTimestamps = []
+
+  const container = map.getContainer()
+  container.classList.remove('is-basemap-satellite', 'is-basemap-topo', 'is-basemap-osm')
+  container.classList.add(`is-basemap-${cfg.key}`)
+  container.style.background = cfg.bg
+
+  const tileLayer = L.tileLayer(cfg.url, cfg.options)
+
+  // Auto-fallback aman ke OSM bila server Satelit/Topografi gangguan (anti-blank, anti-loop)
+  if (cfg.key === 'satellite' || cfg.key === 'topo') {
+    tileLayer.on('tileerror', () => {
+      if (store.activeBasemap !== cfg.key || fallbackTriggeredForBasemap.has(cfg.key)) return
+      const now = Date.now()
+      basemapTileErrorTimestamps = basemapTileErrorTimestamps.filter(
+        (ts) => now - ts <= TILE_ERROR_WINDOW_MS,
+      )
+      basemapTileErrorTimestamps.push(now)
+      if (basemapTileErrorTimestamps.length >= TILE_ERROR_THRESHOLD) {
+        fallbackTriggeredForBasemap.add(cfg.key)
+        store.setActiveBasemap('osm')
+        pushSystemToast(
+          'basemap-fallback',
+          'Peta dasar dialihkan',
+          'dialihkan sementara ke OpenStreetMap karena kendala jaringan.',
+          'bg-lvl3',
+        )
+      }
+    })
+  }
+
+  tileLayer.addTo(map)
+  currentTileLayer = tileLayer
+}
+
+function selectBasemap(key) {
+  fallbackTriggeredForBasemap.delete(key)
+  store.setActiveBasemap(key)
+}
+
+function getVisibleAreaPadding() {
+  const w = window.innerWidth
+  const isDesktop = w >= 1024
+  const leftPad = isDesktop ? (store.leftSheetOpen ? 352 : 72) : 12
+  const rightPad = isDesktop && isDetailPanelOpen.value ? 352 : 12
+  return { leftPad, rightPad }
+}
+
+/**
+ * Sesuaikan batas geser (maxBounds) secara dinamis mengikuti panel kiri/kanan yang terbuka,
+ * agar pojok barat (Aceh/Sumatera) & pojok timur (Maluku/Papua) selalu bisa digeser keluar dari balik panel
+ * sambil tetap terkunci aman jauh sebelum garis 180° (anti area abu-abu kosong).
+ */
+function syncDynamicPanBounds() {
+  if (!map) return
+  const { leftPad, rightPad } = getVisibleAreaPadding()
+  // Pada zoom 5, 1° bujur ≈ 22.75 px -> tambahkan ruang ekstra sesuai lebar panel yang aktif
+  const extraWestDeg = Math.min(20, Math.round((leftPad / 22.75) * 10) / 10)
+  const extraEastDeg = Math.min(22, Math.round((rightPad / 22.75) * 10) / 10)
+  const dynamicBounds = L.latLngBounds(
+    [BASE_PAN_BOUNDS.south - 2.5, Math.max(66.0, BASE_PAN_BOUNDS.west - extraWestDeg)],
+    [BASE_PAN_BOUNDS.north + 2.5, Math.min(172.0, BASE_PAN_BOUNDS.east + extraEastDeg)],
+  )
+  map.setMaxBounds(dynamicBounds)
+}
+
+function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   )
 }
 
-function safePanTo(lat, lng, zoom, animate = true) {
+function fitIndonesiaView(animate = true) {
+  if (!map) return
+  map.invalidateSize({ animate: false, pan: false })
+  syncDynamicPanBounds()
+  const { leftPad, rightPad } = getVisibleAreaPadding()
+  const opts = {
+    paddingTopLeft: [leftPad + 16, 64],
+    paddingBottomRight: [rightPad + 16, 48],
+  }
+  if (animate && !prefersReducedMotion()) {
+    map.stop()
+    map.flyToBounds(INDONESIA_FIT_BOUNDS, {
+      ...opts,
+      duration: 0.9,
+      easeLinearity: 0.25,
+    })
+  } else {
+    map.fitBounds(INDONESIA_FIT_BOUNDS, { ...opts, animate: false })
+  }
+}
+
+function centerMapInVisibleArea(lat, lng, targetZoom, animate = true) {
   if (!map || !Number.isFinite(lat) || !Number.isFinite(lng)) return
   map.invalidateSize({ animate: false, pan: false })
+  syncDynamicPanBounds()
   const size = map.getSize()
-  let targetLatLng = [lat, lng]
-  if (size && size.x > 0 && size.y > 0) {
-    const pad = getVisibleMapPadding()
-    const offsetX = (pad.left - pad.right) / 2
-    const offsetY = (pad.bottom - pad.top) / 2
-    const pt = map.project([lat, lng], zoom)
-    const shifted = map.unproject(L.point(pt.x - offsetX, pt.y + offsetY), zoom)
-    targetLatLng = [shifted.lat, shifted.lng]
+  if (!size || size.x <= 0 || size.y <= 0) {
+    map.setView([lat, lng], targetZoom, { animate: false })
+    return
   }
-  if (!animate || !size || size.x <= 0 || size.y <= 0) {
-    map.setView(targetLatLng, zoom, { animate: false })
+  const { leftPad, rightPad } = getVisibleAreaPadding()
+  const offsetX = (leftPad - rightPad) / 2
+  const pt = map.project([lat, lng], targetZoom)
+  const adjustedCenter = map.unproject(L.point(pt.x - offsetX, pt.y), targetZoom)
+  if (animate && !prefersReducedMotion()) {
+    map.stop()
+    map.flyTo(adjustedCenter, targetZoom, {
+      animate: true,
+      duration: 1.05,
+      easeLinearity: 0.25,
+    })
   } else {
-    map.setView(targetLatLng, zoom, { animate: true, pan: { duration: 0.55 } })
+    map.setView(adjustedCenter, targetZoom, { animate: false })
   }
+}
+
+function buildVolcanoTooltip(v, c, totalSeismic) {
+  const roman = ['I', 'II', 'III', 'IV'][v.ga_status - 1] || 'I'
+  const line2Parts = [v.ga_prov_gapi, v.radiusKm ? `Radius resmi ${v.radiusKm} km` : ''].filter(
+    Boolean,
+  )
+  const line3Parts = []
+  if (store.layerState.var && totalSeismic > 0) line3Parts.push(`VAR ${totalSeismic}x kegempaan`)
+  if (v.has_vona && v.vonaCode) line3Parts.push(`VONA ${v.vonaCode}`)
+  if (v.ven) line3Parts.push('Ada laporan letusan terbaru')
+
+  return `<div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:168px;">
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+      <span style="font-size:13px;font-weight:700;color:#1C1F1D;line-height:1.25;">Gunung ${v.ga_nama_gapi}</span>
+      <span style="font:700 11px/1 'Plus Jakarta Sans',sans-serif;padding:3px 6px;border-radius:6px;background:${c.bg};color:${c.hex};white-space:nowrap;">Level ${roman}</span>
+    </div>
+    ${line2Parts.length ? `<div style="font-size:12px;color:#595F5C;margin-top:3px;font-variant-numeric:tabular-nums;">${line2Parts.join(' · ')}</div>` : ''}
+    ${line3Parts.length ? `<div style="font-size:11px;font-weight:600;color:#B54708;margin-top:3px;">${line3Parts.join(' · ')}</div>` : ''}
+  </div>`
+}
+
+function getRadiusCircleStyle(c, defaultFillOpacity = 0.14) {
+  const wmsGaRekDominant = Boolean(store.layerState.radius) && currentZoom.value >= 12
+  return {
+    color: c.hex,
+    weight: wmsGaRekDominant ? 1.8 : 2.5,
+    opacity: wmsGaRekDominant ? 0.8 : 0.95,
+    dashArray: '8 6',
+    className: 'ps-dash',
+    fillColor: c.hex,
+    fillOpacity: wmsGaRekDominant ? 0.06 : defaultFillOpacity,
+  }
+}
+
+function buildRadiusCircleTooltip(radiusKm, volcanoName) {
+  return `Radius indikatif ${radiusKm} km dari titik koordinat katalog PVMBG (G. ${escapeHtml(volcanoName)})`
+}
+
+function clusterNormalVolcanoes(normalList, gridDeg = 2.4) {
+  const buckets = new Map()
+  normalList.forEach((v) => {
+    const key = `${Math.floor(v.ga_lat_gapi / gridDeg)}:${Math.floor(v.ga_lon_gapi / gridDeg)}`
+    if (!buckets.has(key)) buckets.set(key, [])
+    buckets.get(key).push(v)
+  })
+  return Array.from(buckets.values())
 }
 
 function renderVolcanoMarkers() {
   layerGroups.volcano.clearLayers()
   layerGroups.radius.clearLayers()
+  layerGroups.var.clearLayers()
   layerGroups.vona.clearLayers()
 
   const filtered = store.volcanoes.filter((v) => {
@@ -241,84 +621,170 @@ function renderVolcanoMarkers() {
     return true
   })
 
+  const shouldClusterNormal = currentZoom.value <= 6
+  const normalToCluster = []
+  const individualVolcanoes = []
+
   filtered.forEach((v) => {
+    const isSelected = store.selectedVolcanoCode === v.ga_code && store.trayMode !== 'closed'
+    if (shouldClusterNormal && v.ga_status === 1 && !isSelected) {
+      normalToCluster.push(v)
+    } else {
+      individualVolcanoes.push(v)
+    }
+  })
+
+  // Cluster ringan Level I saat zoom jauh agar tidak menutupi gunung aktif
+  if (normalToCluster.length) {
+    const groups = clusterNormalVolcanoes(normalToCluster)
+    groups.forEach((group) => {
+      if (group.length === 1) {
+        individualVolcanoes.push(group[0])
+        return
+      }
+      const avgLat = group.reduce((s, x) => s + x.ga_lat_gapi, 0) / group.length
+      const avgLng = group.reduce((s, x) => s + x.ga_lon_gapi, 0) / group.length
+      const clusterIcon = buildClusterMarkerIcon(L, { count: group.length })
+      const namesPreview = group
+        .slice(0, 4)
+        .map((x) => `G. ${x.ga_nama_gapi}`)
+        .join(', ')
+      const moreTxt = group.length > 4 ? ` +${group.length - 4} lainnya` : ''
+      const tip = `<div style="font-family:'Plus Jakarta Sans',sans-serif;">
+        <div style="font-size:12px;font-weight:700;color:#1C1F1D;">${group.length} Gunung Level I (Normal)</div>
+        <div style="font-size:11px;color:#595F5C;margin-top:2px;">${namesPreview}${moreTxt}</div>
+        <div style="font-size:10.5px;color:#1F4D3F;margin-top:3px;font-weight:600;">Klik untuk perbesar area</div>
+      </div>`
+      L.marker([avgLat, avgLng], { icon: clusterIcon, zIndexOffset: -200 })
+        .bindTooltip(tip, {
+          direction: 'top',
+          offset: [0, -12],
+          opacity: 1,
+          className: 'volcano-hover-tooltip',
+        })
+        .on('click', () => {
+          if (map) map.setView([avgLat, avgLng], Math.min(8, currentZoom.value + 2), { animate: true })
+        })
+        .addTo(layerGroups.volcano)
+    })
+  }
+
+  const recentVenCodes = new Set(
+    store.events
+      .filter((e) => e.type === 'ven')
+      .map((e) => String(e.volCode || e.volcanoCode || '').toUpperCase())
+      .filter(Boolean),
+  )
+
+  individualVolcanoes.forEach((v) => {
     const c = levelMeta(v.ga_status)
-    const totalSeismic = parseSeismicEntries(v.laporan_terakhir?.gempa?.deskripsi || []).reduce(
-      (a, b) => a + b.count,
-      0,
-    )
+    const isSelected = store.selectedVolcanoCode === v.ga_code && store.trayMode !== 'closed'
+    const latNum = Number(v.ga_lat_gapi)
+    const lngNum = Number(v.ga_lon_gapi)
+    if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return
+    const latLng = [latNum, lngNum]
+    const seismicEntries = parseSeismicEntries(v.laporan_terakhir?.gempa?.deskripsi)
+    const totalSeismic = seismicEntries.reduce((sum, item) => sum + item.count, 0)
+    const roman = ['I', 'II', 'III', 'IV'][v.ga_status - 1] || 'I'
+    const hasRecentVen = Boolean(v.ven || recentVenCodes.has(String(v.ga_code || '').toUpperCase()))
 
-    if (v.radiusKm) {
-      const isPriority = v.ga_status >= 3 || store.selectedVolcanoCode === v.ga_code
-      L.circle([v.ga_lat_gapi, v.ga_lon_gapi], {
-        radius: v.radiusKm * 1000,
-        color: c.hex,
-        weight: 10,
-        opacity: 0.14,
-        fill: false,
-        interactive: false,
-      }).addTo(layerGroups.radius)
+    const isLowZoom = currentZoom.value <= 6
+    const pinSize = getVolcanoPinSize(v.ga_status, isLowZoom)
 
-      L.circle([v.ga_lat_gapi, v.ga_lon_gapi], {
+    // Lingkaran radius indikatif animasi putus-putus (.ps-dash) skala nyata untuk gunung terpilih
+    let showSeparateRadiusTag = false
+    if (isSelected && v.radiusKm > 0 && !store.focusedAreaId) {
+      const northPt = destPoint(latNum, lngNum, 0, v.radiusKm)
+      let radiusPx = 0
+      if (map) {
+        const pCenter = map.latLngToContainerPoint(latLng)
+        const pEdge = map.latLngToContainerPoint(northPt)
+        radiusPx = Math.hypot(pEdge.x - pCenter.x, pEdge.y - pCenter.y)
+      }
+
+      L.circle(latLng, {
         radius: v.radiusKm * 1000,
         color: '#ffffff',
-        weight: 4.5,
-        opacity: 0.55,
+        weight: 5,
+        opacity: 0.65,
         fill: false,
         interactive: false,
       }).addTo(layerGroups.radius)
 
-      L.circle([v.ga_lat_gapi, v.ga_lon_gapi], {
+      L.circle(latLng, {
         radius: v.radiusKm * 1000,
-        color: c.hex,
-        weight: 2.5,
-        opacity: 0.95,
-        dashArray: '8 6',
-        fillColor: c.hex,
-        fillOpacity: 0.14,
-        className: isPriority ? 'ps-dash' : '',
+        ...getRadiusCircleStyle(c, 0.14),
+        interactive: true,
       })
-        .bindTooltip(`Radius rekomendasi resmi ${v.radiusKm} km · G. ${v.ga_nama_gapi}`, {
+        .bindTooltip(buildRadiusCircleTooltip(v.radiusKm, v.ga_nama_gapi), {
           sticky: true,
+          direction: 'top',
+          offset: [0, -8],
+          opacity: 0.98,
+          className: 'volcano-hover-tooltip',
         })
         .addTo(layerGroups.radius)
 
-      const minZoomTag = Math.ceil(
-        Math.log2((30 * 156543.03 * Math.cos(toRad(v.ga_lat_gapi))) / (v.radiusKm * 1000)),
-      )
-      L.marker(destPoint(v.ga_lat_gapi, v.ga_lon_gapi, 0, v.radiusKm), {
-        icon: L.divIcon({
-          className: '',
-          html: `<span class="ps-tag ps-rad-tag rtz${minZoomTag}" style="background:${c.hex}">Radius ${v.radiusKm} km</span>`,
-          iconSize: [0, 0],
-        }),
-        interactive: false,
-        keyboard: false,
-      }).addTo(layerGroups.radius)
+      // Tampilkan pill "Radius resmi X km" terpisah di tepi atas lingkaran HANYA jika ruang piksel cukup (radiusPx >= 34)
+      if (radiusPx >= 34) {
+        showSeparateRadiusTag = true
+        L.marker(northPt, {
+          icon: L.divIcon({
+            className: '',
+            html: `<span class="ps-tag ps-rad-tag" style="background:${c.hex};transform:translate(-50%, calc(-100% - 6px));">Radius resmi ${v.radiusKm} km</span>`,
+            iconSize: [0, 0],
+          }),
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: 510,
+        }).addTo(layerGroups.radius)
+      }
     }
 
+    // Penanda VAR ringkas
+    if (totalSeismic > 0) {
+      const ringSize = pinSize + 10
+      const varIcon = L.divIcon({
+        className: '',
+        html: `<div style="position:relative;width:${ringSize}px;height:${ringSize}px;pointer-events:none;">
+          <div style="width:${ringSize}px;height:${ringSize}px;border-radius:999px;border:2px solid #0F6E56;background:rgba(15,110,86,0.12);"></div>
+          ${
+            isSelected
+              ? `<span style="position:absolute;left:50%;top:${ringSize + 4}px;transform:translateX(-50%);background:#0F6E56;color:#fff;font:700 10px/1 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px;border:1.5px solid #fff;white-space:nowrap;">VAR ${totalSeismic}x</span>`
+              : ''
+          }
+        </div>`,
+        iconSize: [ringSize, ringSize],
+        iconAnchor: [ringSize / 2, ringSize / 2],
+      })
+      L.marker(latLng, {
+        icon: varIcon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: -80,
+      }).addTo(layerGroups.var)
+    }
+
+    // Layer VONA: kompas tipis + arah angin resmi
     if (v.has_vona) {
       const vm = vonaColorMeta(v.vonaCode)
-      const isHighVona =
-        ['ORANGE', 'RED'].includes(String(v.vonaCode || '').toUpperCase()) ||
-        store.selectedVolcanoCode === v.ga_code
       const vonaVisual = L.divIcon({
         className: '',
-        html: `<div style="position:relative;width:68px;height:68px;transform:translate(-34px,-34px);pointer-events:none;">
-          ${isHighVona ? `<span class="ps-peak-halo" style="left:10px;top:10px;width:48px;height:48px;--c:${vm.hex};"></span>` : ''}
-          <svg width="68" height="68" viewBox="0 0 68 68">
-            <circle cx="34" cy="34" r="25" fill="${vm.bg}" fill-opacity="0.34" stroke="#ffffff" stroke-width="3.2"/>
-            <circle cx="34" cy="34" r="25" fill="none" stroke="${vm.hex}" stroke-width="1.8" stroke-dasharray="4 3"/>
-            <g transform="rotate(${v.windDeg}, 34, 34)">
-              <line x1="34" y1="34" x2="34" y2="9" stroke="#ffffff" stroke-width="4.4" stroke-linecap="round"/>
-              <line x1="34" y1="34" x2="34" y2="9" stroke="${vm.hex}" stroke-width="2.6" stroke-linecap="round"/>
-              <polygon points="34,3 29,12 39,12" fill="${vm.hex}" stroke="#ffffff" stroke-width="1"/>
+        html: `<div style="position:relative;width:64px;height:64px;pointer-events:none;">
+          <svg width="64" height="64" viewBox="0 0 64 64">
+            <circle cx="32" cy="32" r="23" fill="${vm.bg}" fill-opacity="0.34" stroke="#ffffff" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="23" fill="none" stroke="${vm.hex}" stroke-width="1.8" stroke-dasharray="4 3"/>
+            <g transform="rotate(${v.windDeg}, 32, 32)">
+              <line x1="32" y1="32" x2="32" y2="9" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+              <line x1="32" y1="32" x2="32" y2="9" stroke="${vm.hex}" stroke-width="2.4" stroke-linecap="round"/>
+              <polygon points="32,3 27.5,11.5 36.5,11.5" fill="${vm.hex}" stroke="#ffffff" stroke-width="1"/>
             </g>
           </svg>
         </div>`,
-        iconSize: [68, 68],
+        iconSize: [64, 64],
+        iconAnchor: [32, 32],
       })
-      L.marker([v.ga_lat_gapi, v.ga_lon_gapi], {
+      L.marker(latLng, {
         icon: vonaVisual,
         interactive: false,
         keyboard: false,
@@ -326,181 +792,172 @@ function renderVolcanoMarkers() {
       }).addTo(layerGroups.vona)
     }
 
-    const chips = []
-    if (store.layerState.radius && v.radiusKm) {
-      chips.push(
-        `<span class="ps-chip-r" style="display:inline-flex;align-items:center;gap:4px;background:${c.hex};color:#fff;font:700 10px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.85);white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.22);"><span style="width:7px;height:7px;border-radius:999px;border:1.5px dashed #fff;display:inline-block;"></span>R ${v.radiusKm} km</span>`,
-      )
-    }
-    if (store.layerState.krb) {
-      chips.push(
-        `<span style="background:#FEF3F2;color:#B42318;border:1px solid #FECDCA;font:700 10px/1 'JetBrains Mono',monospace;padding:2.5px 6px;border-radius:6px;white-space:nowrap;box-shadow:0 1px 4px rgba(0,0,0,.14);">KRB I–III</span>`,
-      )
-    }
-    if (store.layerState.var) {
-      const barW = Math.min(100, Math.max(16, Math.round((totalSeismic / 150) * 100)))
-      chips.push(
-        `<span style="display:inline-flex;align-items:center;gap:5px;background:rgba(255,255,255,0.96);color:#0F6E56;border:1px solid rgba(15,110,86,0.45);font:700 10px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:7px;white-space:nowrap;box-shadow:0 2px 6px rgba(24,26,25,.16);">
-          <span>VAR ${totalSeismic}×</span>
-          <span style="display:inline-block;width:28px;height:4px;background:#DCECE7;border-radius:99px;overflow:hidden;"><span style="display:block;height:100%;width:${barW}%;background:#0F6E56;border-radius:99px;"></span></span>
-        </span>`,
-      )
-    }
-    if (store.layerState.vona && v.has_vona) {
-      const vm = vonaColorMeta(v.vonaCode)
-      chips.push(
-        `<span style="background:${vm.hex};color:#fff;font:700 10px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:6px;border:1px solid rgba(255,255,255,.85);white-space:nowrap;box-shadow:0 2px 5px rgba(0,0,0,.22);">VONA ${v.vonaCode || 'ACTIVE'} · ${(v.windDirLabel || 'Variatif').split('–')[0].trim()}</span>`,
-      )
-    }
-
-    const venDot = v.ven
-      ? `<span title="Ada letusan terbaru (VEN)" style="position:absolute;top:-3px;right:-3px;width:8px;height:8px;border-radius:999px;background:#B42318;border:1.5px solid #fff;"></span>`
+    const inlineRadiusHtml =
+      isSelected && !showSeparateRadiusTag && v.radiusKm > 0 && !store.focusedAreaId
+        ? `<span style="color:${c.hex};font-family:'JetBrains Mono',monospace;font-size:10.5px;font-weight:700;margin-left:6px;padding-left:6px;border-left:1px solid #E2E0D8;">R ${v.radiusKm} km</span>`
+        : ''
+    const selectedLabel = isSelected
+      ? `<span style="position:absolute;left:${pinSize + 8}px;top:50%;transform:translateY(-50%);background:#ffffff;border:1px solid #E2E0D8;color:#181A19;font:700 12px/1 'Plus Jakarta Sans',sans-serif;padding:4px 8px;border-radius:8px;box-shadow:0 3px 10px rgba(24,26,25,.16);white-space:nowrap;pointer-events:none;display:inline-flex;align-items:center;">${v.ga_nama_gapi} · ${roman}${inlineRadiusHtml}</span>`
       : ''
-    const showPeakPulse = v.ga_status >= 3 || store.selectedVolcanoCode === v.ga_code
 
-    const icon = L.divIcon({
-      className: '',
-      html: `<div style="display:flex;flex-direction:column;align-items:flex-start;transform:translate(-11px,-11px);">
-        <div style="display:flex;align-items:center;gap:6px;">
-          <div style="position:relative;width:22px;height:22px;display:flex;align-items:center;justify-content:center;">
-            ${showPeakPulse ? `<span class="ps-peak-halo" style="left:-7px;top:-7px;width:36px;height:36px;--c:${c.hex};"></span>` : ''}
-            <div class="volcano-pin" style="position:relative;width:22px;height:22px;background:${c.hex};border:2.5px solid #ffffff;box-shadow:0 3px 9px rgba(24,26,25,.32);">
-              <svg width="10" height="10" viewBox="0 0 24 24" fill="white"><path d="M12 3L2 21h20L12 3z"/></svg>
-              ${venDot}
-            </div>
-          </div>
-          <span class="volcano-label">${v.ga_nama_gapi} · L${v.ga_status}</span>
-        </div>
-        ${chips.length ? `<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;margin-left:28px;max-width:220px;">${chips.join('')}</div>` : ''}
-      </div>`,
-      iconSize: [22, 22],
+    const icon = buildVolcanoMarkerIcon(L, {
+      status: v.ga_status,
+      isLowZoom,
+      isSelected,
+      hasRecentVen,
+      selectedLabelHtml: selectedLabel,
     })
 
-    L.marker([v.ga_lat_gapi, v.ga_lon_gapi], { icon })
+    const isFocusedVolcano = Boolean(areaFocusMeta?.v?.ga_code === v.ga_code)
+
+    L.marker(latLng, {
+      icon,
+      riseOnHover: true,
+      zIndexOffset: isSelected || isFocusedVolcano ? 600 : 560 + v.ga_status * 8,
+    })
+      .bindTooltip(buildVolcanoTooltip(v, c, totalSeismic), {
+        direction: 'top',
+        offset: [0, -14],
+        opacity: 1,
+        sticky: false,
+        permanent: false,
+        interactive: false,
+        className: 'volcano-hover-tooltip',
+      })
       .on('click', () => store.selectVolcano(v.ga_code, true))
       .addTo(layerGroups.volcano)
   })
 }
 
-function renderStaticHazardLayers() {
-  layerGroups.krb.clearLayers()
+function renderEarthquakeMarkers() {
   layerGroups.quake.clearLayers()
-  layerGroups.landslide.clearLayers()
+  let animatedQuakeCount = 0
 
-  store.areas.forEach((a) => {
-    const bg = a.krbClass === 3 ? '#B42318' : a.krbClass === 2 ? '#B54708' : '#0F6E56'
-    const shortKrb = a.krbClass === 3 ? 'KRB III' : a.krbClass === 2 ? 'KRB II' : 'Luar KRB'
-    const krbPin = L.divIcon({
-      className: '',
-      html: `<div style="display:flex;flex-direction:column;align-items:center;transform:translate(-50%,-100%);">
-        <div style="background:${bg};color:#fff;font:700 10px/1.1 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 3px 8px rgba(24,26,25,.25);white-space:nowrap;">${shortKrb} · ${a.name}</div>
-        <div style="width:0;height:0;border-left:5px solid transparent;border-right:5px solid transparent;border-top:6px solid ${bg};margin-top:-1px;"></div>
-        <div style="width:8px;height:8px;border-radius:999px;background:${bg};border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.3);"></div>
-      </div>`,
-      iconSize: [0, 0],
-    })
-    L.marker([a.lat, a.lng], { icon: krbPin })
-      .bindPopup(
-        `<strong>${a.name}</strong><br/><span style="font-size:11px;">${a.krb}<br/>Sumber: MAGMA Indonesia, PVMBG (/my-location)</span>`,
-      )
-      .on('click', () => {
-        store.setPanelTab('desa')
-        store.selectArea(a.id, false)
-      })
-      .addTo(layerGroups.krb)
-  })
-
-  store.events
-    .filter((e) => e.type === 'quake')
+  store.earthquakes
+    .filter((q) => Number.isFinite(q.lat) && Number.isFinite(q.lng))
     .forEach((q) => {
-      const mag = q.title.split('·')[0].trim()
-      const quakeIcon = L.divIcon({
-        className: '',
-        html: `<div style="position:relative;display:flex;align-items:center;gap:6px;transform:translate(-14px,-14px);">
-          <div style="position:relative;width:28px;height:28px;border-radius:999px;background:#0F6E56;border:2.5px solid #ffffff;box-shadow:0 3px 10px rgba(24,26,25,.3);display:flex;align-items:center;justify-content:center;">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round">
-              <circle cx="12" cy="12" r="9" stroke-opacity="0.45"/>
-              <circle cx="12" cy="12" r="5" stroke-opacity="0.8"/>
-              <circle cx="12" cy="12" r="2" fill="#ffffff"/>
-            </svg>
-          </div>
-          <span style="background:#0F6E56;color:#fff;font:700 10px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;padding:3.5px 7.5px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.24);white-space:nowrap;">${mag}</span>
-        </div>`,
-        iconSize: [28, 28],
+      const mc = getQuakeMarkerTier(q.magnitude)
+      const magNum = Number(q.magnitude)
+      const isSignificant = Number.isFinite(magNum) && magNum >= 5.0
+      const eqSize = isSignificant ? 27 : 23
+      const shouldRipple = isSignificant && animatedQuakeCount < 6
+      if (shouldRipple) animatedQuakeCount++
+
+      const isSelected = store.selectedEarthquake?.id === q.id
+      const magText = q.magnitude !== null ? `M ${q.magnitude}` : 'Gempa'
+      const selectedLabel = isSelected
+        ? `<span style="position:absolute;left:${eqSize + 8}px;top:50%;transform:translateY(-50%);background:#ffffff;border:1px solid #E5E3DC;color:#1C1F1D;font:700 12px/1 'Plus Jakarta Sans',sans-serif;padding:4px 8px;border-radius:8px;box-shadow:0 3px 10px rgba(28,31,29,.14);white-space:nowrap;pointer-events:none;">${magText} · ${q.area || q.lokasi}</span>`
+        : ''
+
+      const quakeIcon = buildQuakeMarkerIcon(L, {
+        magnitude: q.magnitude,
+        shouldRipple,
+        isSelected,
+        selectedLabelHtml: selectedLabel,
       })
-      eventMarkers[q.id] = L.marker([q.lat, q.lng], { icon: quakeIcon })
-        .bindPopup(
-          `<strong>${q.title}</strong><br/><span style="font-size:11px;">${q.detail}<br/>${q.time} · MAGMA Indonesia, PVMBG</span>`,
-        )
+
+      const metaParts = [
+        q.depthKm !== null ? `${q.depthKm} km` : '',
+        q.datetime || q.time || '',
+      ].filter(Boolean)
+
+      const qTooltip = `<div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:168px;">
+        <div style="font-size:12.5px;font-weight:700;color:#1C1F1D;line-height:1.25;">${q.area || q.lokasi || q.title}</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:4px;font-variant-numeric:tabular-nums;">
+          <span style="font:700 10.5px/1 'JetBrains Mono',monospace;padding:3px 6px;border-radius:6px;background:${mc.bg};color:${mc.hex};border:1px solid ${mc.border};white-space:nowrap;">${magText}</span>
+          ${metaParts.length ? `<span style="font-size:11px;color:#595F5C;">${metaParts.join(' · ')}</span>` : ''}
+        </div>
+      </div>`
+
+      eventMarkers[q.id] = L.marker([q.lat, q.lng], {
+        icon: quakeIcon,
+        riseOnHover: true,
+        zIndexOffset: isSelected ? 420 : 120,
+      })
+        .bindTooltip(qTooltip, {
+          direction: 'top',
+          offset: [0, -14],
+          opacity: 1,
+          sticky: false,
+          permanent: false,
+          interactive: false,
+          className: 'volcano-hover-tooltip',
+        })
+        .on('click', () => store.selectEarthquake(q, true))
         .addTo(layerGroups.quake)
     })
+}
 
-  store.areas.forEach((a) => {
-    const mmiText = a.quakeMmi.split('(')[0].trim()
-    const mmiPin = L.divIcon({
-      className: '',
-      html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-8px,16px);">
-        <span style="width:16px;height:16px;border-radius:999px;background:#0F6E56;border:2px solid #ffffff;box-shadow:0 2px 6px rgba(24,26,25,.26);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-          <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2.5" fill="#ffffff"/></svg>
-        </span>
-        <span style="background:rgba(255,255,255,0.96);color:#0F6E56;border:1px solid rgba(15,110,86,0.35);font:700 10px/1 'JetBrains Mono',monospace;font-variant-numeric:tabular-nums;padding:3px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(24,26,25,.16);white-space:nowrap;">${mmiText} · ${a.name}</span>
-      </div>`,
-      iconSize: [0, 0],
-    })
-    L.marker([a.lat, a.lng], { icon: mmiPin })
-      .bindPopup(
-        `<strong>${a.name}</strong><br/><span style="font-size:11px;">KRB Gempabumi: <b>${a.quakeMmi}</b><br/>Sumber: MAGMA Indonesia, PVMBG</span>`,
-      )
-      .addTo(layerGroups.quake)
-  })
+function formatLandslideShortLoc(g) {
+  if (g.shortLocation) return g.shortLocation
+  const raw = String(g.region || g.title || 'Wilayah Indonesia').replace(/\s+/g, ' ').trim()
+  if (raw.length <= 45) return raw
+  const cut = raw.slice(0, 45)
+  const sp = cut.lastIndexOf(' ')
+  return (sp > 18 ? cut.slice(0, sp) : cut).trim()
+}
+
+function renderLandslideMarkers() {
+  layerGroups.landslide.clearLayers()
 
   store.events
-    .filter((e) => e.type === 'landslide')
+    .filter((e) => e.type === 'landslide' && Number.isFinite(Number(e.lat)) && Number.isFinite(Number(e.lng)))
     .forEach((g) => {
-      const slideIcon = L.divIcon({
-        className: '',
-        html: `<div style="position:relative;display:flex;align-items:center;gap:6px;transform:translate(-13px,-13px);">
-          <div style="position:relative;width:26px;height:26px;border-radius:999px;background:#A16207;border:2.5px solid #ffffff;box-shadow:0 3px 10px rgba(24,26,25,.3);display:flex;align-items:center;justify-content:center;">
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h6l9 10h3"/><circle cx="14" cy="9" r="2" fill="#FEF08A" stroke="none"/></svg>
-          </div>
-          <span style="background:#A16207;color:#fff;font:700 10px/1 'Plus Jakarta Sans',sans-serif;padding:3.5px 8px;border-radius:999px;border:1.5px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.24);white-space:nowrap;">Longsor · ${g.title.split(',')[0]}</span>
-        </div>`,
-        iconSize: [26, 26],
-      })
-      eventMarkers[g.id] = L.marker([g.lat, g.lng], { icon: slideIcon })
-        .bindPopup(
-          `<strong>${g.title}</strong><br/><span style="font-size:11px;">${g.detail}<br/>${g.time} · MAGMA Indonesia, PVMBG</span>`,
-        )
-        .addTo(layerGroups.landslide)
-    })
+      const latNum = Number(g.lat)
+      const lngNum = Number(g.lng)
+      const isSelected = store.selectedLandslide?.id === g.id
+      const shortLoc = formatLandslideShortLoc(g)
+      const shortDate = g.shortDate || g.date || g.time || 'Laporan PVMBG'
+      const slideIcon = buildLandslideMarkerIcon(L, { isSelected })
 
-  store.areas
-    .filter((a) => /tinggi|menengah/i.test(a.groundMove))
-    .forEach((a) => {
-      const bg = /tinggi/i.test(a.groundMove) ? '#B54708' : '#A16207'
-      const shortLvl = a.groundMove.replace('Kerentanan ', '')
-      const areaSlidePin = L.divIcon({
-        className: '',
-        html: `<div style="display:flex;align-items:center;gap:5px;transform:translate(-8px,2px);">
-          <span style="width:16px;height:16px;border-radius:999px;background:${bg};border:2px solid #ffffff;box-shadow:0 2px 6px rgba(24,26,25,.26);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;">
-            <svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.5" stroke-linecap="round"><path d="M3 7h6l9 10h3"/></svg>
-          </span>
-          <span style="background:rgba(255,255,255,0.96);color:${bg};border:1px solid rgba(161,98,7,0.35);font:700 10px/1 'Plus Jakarta Sans',sans-serif;padding:3px 7px;border-radius:999px;box-shadow:0 2px 6px rgba(24,26,25,.16);white-space:nowrap;">Longsor ${shortLvl} · ${a.name}</span>
-        </div>`,
-        iconSize: [0, 0],
+      const gTooltip = `<div style="font-family:'Plus Jakarta Sans',sans-serif;max-width:220px;white-space:normal;word-break:break-word;">
+        <div style="display:flex;align-items:flex-start;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:#FEF3C7;color:#92400E;white-space:nowrap;flex-shrink:0;">Gerakan Tanah</span>
+          <span style="font-size:12px;font-weight:700;color:#1C1F1D;line-height:1.3;">${escapeHtml(shortLoc)}</span>
+        </div>
+        <div style="font-size:11px;color:#575B58;margin-top:4px;font-variant-numeric:tabular-nums;">
+          ${escapeHtml(shortDate)} · <span style="color:#0F6E56;font-weight:600;">Klik untuk detail</span>
+        </div>
+      </div>`
+
+      const marker = L.marker([latNum, lngNum], {
+        icon: slideIcon,
+        riseOnHover: true,
+        zIndexOffset: isSelected ? 610 : 540,
       })
-      L.marker([a.lat, a.lng], { icon: areaSlidePin })
-        .bindPopup(
-          `<strong>${a.name}</strong><br/><span style="font-size:11px;">Kerentanan Gerakan Tanah: <b>${a.groundMove}</b><br/>Sumber: MAGMA Indonesia, PVMBG</span>`,
-        )
+
+      marker
+        .bindTooltip(gTooltip, {
+          direction: 'top',
+          offset: [0, -14],
+          opacity: 1,
+          sticky: false,
+          permanent: false,
+          interactive: false,
+          className: 'volcano-hover-tooltip landslide-hover-tooltip',
+        })
+        .on('click', () => {
+          marker.closeTooltip()
+          store.selectLandslide(g, true)
+        })
         .addTo(layerGroups.landslide)
+
+      eventMarkers[g.id] = marker
     })
+}
+
+function renderStaticHazardLayers() {
+  renderEarthquakeMarkers()
+  renderLandslideMarkers()
 }
 
 function syncMapLayers() {
   if (!map) return
   Object.keys(layerGroups).forEach((k) => {
-    const active = !!store.layerState[k]
+    const active =
+      k === 'radius'
+        ? Boolean(store.selectedVolcanoCode && store.trayMode !== 'closed')
+        : !!store.layerState[k]
     if (active && !map.hasLayer(layerGroups[k])) map.addLayer(layerGroups[k])
     if (!active && map.hasLayer(layerGroups[k])) map.removeLayer(layerGroups[k])
   })
@@ -518,36 +975,211 @@ function clearAreaFocusLocal() {
     map.removeLayer(areaFocusLayer)
     areaFocusLayer = null
   }
+  areaFocusZoneCircle = null
   areaPinMarker = null
+  areaDistMarker = null
+  areaRadiusLabelMarker = null
   areaFocusMeta = null
   if (map) map.getContainer().classList.remove('ps-focus')
-  focusedAreaChip.value = null
 }
 
-function buildAreaPinIcon(label) {
-  return tagIcon(
-    `<div class="ps-pin"><span class="ps-pin-halo"></span><svg viewBox="0 0 32 42"><path d="M16 41 C16 41 3 26 3 16 A13 13 0 1 1 29 16 C29 26 16 41 16 41Z" fill="#0F6E56" stroke="#fff" stroke-width="2.2"/><circle cx="16" cy="16" r="5" fill="#fff"/></svg><span class="ps-pin-name">${label}</span></div>`,
-  )
+const tagIcon = (html) => L.divIcon({ className: '', html, iconSize: [0, 0] })
+
+function escapeHtml(text) {
+  return String(text ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function buildAreaPinIcon(label, zoom = 10, labelMode = 'below') {
+  const safeLabel = escapeHtml(label)
+  const nameHtml =
+    labelMode === 'hidden'
+      ? ''
+      : `<span class="ps-pin-name ${labelMode === 'above' ? 'ps-pin-name--above' : 'ps-pin-name--below'}">${safeLabel}</span>`
+
+  if (zoom <= 8) {
+    return L.divIcon({
+      className: '',
+      html: `<div class="ps-pin-wrap ps-pin-wrap--dot" style="width:18px;height:18px;">
+        <span class="ps-pin-halo"></span>
+        <span class="ps-pin-dot"></span>
+        ${nameHtml}
+      </div>`,
+      iconSize: [18, 18],
+      iconAnchor: [9, 9],
+    })
+  }
+
+  return L.divIcon({
+    className: '',
+    html: `<div class="ps-pin-wrap ps-pin-wrap--drop" style="width:26px;height:34px;">
+      <span class="ps-pin-halo"></span>
+      <svg class="ps-pin-svg" viewBox="0 0 26 34" aria-hidden="true">
+        <path d="M13 33 C13 33 2 21 2 13 A11 11 0 1 1 24 13 C24 21 13 33 13 33Z" fill="#0F6E56" stroke="#ffffff" stroke-width="2.2"/>
+        <circle cx="13" cy="13" r="4.2" fill="#ffffff"/>
+      </svg>
+      ${nameHtml}
+    </div>`,
+    iconSize: [26, 34],
+    iconAnchor: [13, 34],
+  })
+}
+
+function buildAreaTooltipHtml(a, g, v, c) {
+  const statusBadge =
+    g.R > 0
+      ? `<span style="font:700 10.5px/1 'Plus Jakarta Sans',sans-serif;padding:3px 6px;border-radius:6px;background:${g.inside ? c.bg : '#EAF4F1'};color:${g.inside ? c.hex : '#0F6E56'};white-space:nowrap;">${g.inside ? 'Di dalam radius' : `${fmtNum(g.margin)} km di luar radius`}</span>`
+      : ''
+  return `<div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:160px;">
+    <div style="font-size:12.5px;font-weight:700;color:#181A19;line-height:1.25;">${escapeHtml(a.name)}</div>
+    <div style="display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin-top:4px;font-variant-numeric:tabular-nums;">
+      <span style="font-size:11.5px;font-weight:700;color:#181A19;">${fmtNum(g.D)} km</span>
+      <span style="font-size:11px;color:#575B58;">dari G. ${escapeHtml(v.ga_nama_gapi)}</span>
+      ${statusBadge}
+    </div>
+  </div>`
 }
 
 function buildAreaPopupHtml(a, g, v, c, liveData) {
   const krbLabel = liveData
-    ? liveData.volcano?.namobj || 'Di luar KRB Gunung Api yang terpetakan'
+    ? liveData.volcano?.namobj || 'Di luar kawasan rawan yang terpetakan'
     : a.krb
+  const radiusLine = g.R
+    ? `Radius resmi ${g.R} km · <b style="color:${g.inside ? c.hex : '#1F4D3F'}">${g.inside ? 'di dalam' : 'di luar'} radius</b><br/>`
+    : ''
   return `
     <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:200px;">
-      <div style="font-weight:800;font-size:13px;color:#181A19;">${a.name}</div>
-      <div style="font-size:11px;color:#575B58;">${a.regency}</div>
-      <div style="margin-top:6px;font-size:11.5px;line-height:1.5;color:#181A19;">
-        <b>${fmtNum(g.D)} km</b> dari puncak G. ${v.ga_nama_gapi} (${arahLabel(g.brg)})<br/>
-        Radius resmi ${g.R} km · <b style="color:${g.inside ? c.hex : '#0F6E56'}">${g.inside ? 'di dalam' : 'di luar'} radius</b><br/>
-        ${krbLabel}
+      <div style="font-weight:700;font-size:13px;color:#1C1F1D;">${escapeHtml(a.name)}</div>
+      <div style="font-size:11px;color:#595F5C;">${escapeHtml(a.regency || '')}</div>
+      <div style="margin-top:6px;font-size:12px;line-height:1.5;color:#1C1F1D;">
+        <b>${fmtNum(g.D)} km</b> dari puncak G. ${escapeHtml(v.ga_nama_gapi)} (${arahLabel(g.brg)})<br/>
+        ${radiusLine}
+        ${escapeHtml(krbLabel || '')}
       </div>
-      <div style="margin-top:5px;font-size:10px;color:#575B58;">Sumber: MAGMA Indonesia, PVMBG</div>
+      <div style="margin-top:5px;font-size:10px;color:#595F5C;">Sumber: MAGMA Indonesia, PVMBG</div>
     </div>`
 }
 
-const tagIcon = (html) => L.divIcon({ className: '', html, iconSize: [0, 0] })
+function updateFocusOverlayLayout() {
+  if (!map || !areaFocusLayer || !areaFocusMeta || !areaPinMarker) return
+  const { a, g, v, c, lineStart } = areaFocusMeta
+  const V = [Number(v.ga_lat_gapi), Number(v.ga_lon_gapi)]
+  const P = [Number(a.lat), Number(a.lng)]
+  if (!Number.isFinite(V[0]) || !Number.isFinite(V[1]) || !Number.isFinite(P[0]) || !Number.isFinite(P[1])) {
+    return
+  }
+
+  const pVol = map.latLngToContainerPoint(V)
+  const pLoc = map.latLngToContainerPoint(P)
+  const dx = pLoc.x - pVol.x
+  const dy = pLoc.y - pVol.y
+  const pxDist = Math.hypot(dx, dy)
+  const zoom = Math.round(map.getZoom())
+
+  // Sesuaikan opasitas/ketebalan lingkaran indikatif saat WMS pmbgi:ga_rek aktif pada zoom >= 12
+  if (areaFocusZoneCircle) {
+    areaFocusZoneCircle.setStyle(getRadiusCircleStyle(c, 0.16))
+  }
+
+  // Posisi label nama lokasi adaptif menjauhi gunung; sembunyikan bila ruang piksel sangat rapat
+  const labelMode = pxDist < 90 ? 'hidden' : dy <= 0 ? 'above' : 'below'
+  areaPinMarker.setIcon(buildAreaPinIcon(a.name, zoom, labelMode))
+
+  const tooltipOffset = zoom <= 8 ? [0, -12] : [0, -36]
+  if (areaPinMarker.getTooltip()) {
+    areaPinMarker.unbindTooltip()
+  }
+  areaPinMarker.bindTooltip(buildAreaTooltipHtml(a, g, v, c), {
+    direction: 'top',
+    offset: tooltipOffset,
+    opacity: 1,
+    sticky: false,
+    permanent: false,
+    interactive: false,
+    className: 'volcano-hover-tooltip',
+  })
+
+  // Pill jarak tampil HANYA saat jarak piksel >= 190, digeser tegak lurus 22px ke sisi atas/luar garis
+  if (pxDist < 190) {
+    if (areaDistMarker) {
+      areaFocusLayer.removeLayer(areaDistMarker)
+      areaDistMarker = null
+    }
+  } else {
+    let nx = -dy / pxDist
+    let ny = dx / pxDist
+    if (ny > 0) {
+      nx = -nx
+      ny = -ny
+    }
+    const shiftX = Math.round(nx * 22)
+    const shiftY = Math.round(ny * 22)
+
+    const pStart = map.latLngToContainerPoint(lineStart)
+    const segPxDist = Math.hypot(pLoc.x - pStart.x, pLoc.y - pStart.y)
+    const anchorLatLng =
+      segPxDist >= 110
+        ? [(lineStart[0] + P[0]) / 2, (lineStart[1] + P[1]) / 2]
+        : [(V[0] + P[0]) / 2, (V[1] + P[1]) / 2]
+
+    const statusHtml =
+      g.R > 0
+        ? g.inside
+          ? `<i></i><em style="color:${c.hex}">di dalam radius</em>`
+          : `<i></i><em style="color:#0F6E56">${fmtNum(g.margin)} km di luar radius</em>`
+        : `<i></i><em style="color:#575B58">dari puncak</em>`
+
+    const distIcon = tagIcon(
+      `<span class="ps-tag ps-dist-tag" style="transform:translate(calc(-50% + ${shiftX}px), calc(-50% + ${shiftY}px))"><b>${fmtNum(g.D)} km</b>${statusHtml}</span>`,
+    )
+
+    if (areaDistMarker) {
+      areaDistMarker.setLatLng(anchorLatLng)
+      areaDistMarker.setIcon(distIcon)
+    } else {
+      areaDistMarker = L.marker(anchorLatLng, {
+        icon: distIcon,
+        interactive: false,
+        keyboard: false,
+        zIndexOffset: 500,
+      }).addTo(areaFocusLayer)
+    }
+  }
+
+  // Label "Radius resmi X km" hanya tampil bila lingkaran radius cukup lebar di layar agar tidak menumpuk
+  if (g.R > 0) {
+    const edgePt = destPoint(V[0], V[1], g.brg + 180, g.R)
+    const pEdge = map.latLngToContainerPoint(edgePt)
+    const radiusPx = Math.hypot(pEdge.x - pVol.x, pEdge.y - pVol.y)
+
+    if (radiusPx >= 28 && pxDist >= 110) {
+      const ob = toRad(g.brg + 180)
+      const ox = Math.round(Math.sin(ob) * 18)
+      const oy = Math.round(-Math.cos(ob) * 18)
+      const radIcon = tagIcon(
+        `<span class="ps-tag ps-rad-tag lg" style="background:${c.hex};transform:translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))">Radius resmi ${g.R} km</span>`,
+      )
+      if (areaRadiusLabelMarker) {
+        areaRadiusLabelMarker.setLatLng(edgePt)
+        areaRadiusLabelMarker.setIcon(radIcon)
+      } else {
+        areaRadiusLabelMarker = L.marker(edgePt, {
+          icon: radIcon,
+          interactive: false,
+          keyboard: false,
+          zIndexOffset: 490,
+        }).addTo(areaFocusLayer)
+      }
+    } else if (areaRadiusLabelMarker) {
+      areaFocusLayer.removeLayer(areaRadiusLabelMarker)
+      areaRadiusLabelMarker = null
+    }
+  }
+}
 
 function focusAreaLocal(id) {
   const a =
@@ -558,204 +1190,182 @@ function focusAreaLocal(id) {
   const g = areaGeo(a, store.volcanoes)
   const v = g.v
   const c = levelMeta(v.ga_status)
-  const V = [v.ga_lat_gapi, v.ga_lon_gapi]
-  const P = [a.lat, a.lng]
+  const V = [Number(v.ga_lat_gapi), Number(v.ga_lon_gapi)]
+  const P = [Number(a.lat), Number(a.lng)]
 
   clearAreaFocusLocal()
   if (window.innerWidth < 1024) store.leftSheetOpen = false
   map.getContainer().classList.add('ps-focus')
   const grp = (areaFocusLayer = L.layerGroup().addTo(map))
 
-  if (!g.far) {
-    const ext = Math.max(g.D, g.R) * 1.15
-    const step = niceStep(ext)
-    for (let i = 1; i <= 6; i++) {
-      const k = +(i * step).toFixed(2)
-      if (k > ext) break
-      L.circle(V, {
-        radius: k * 1000,
-        color: '#3F4341',
-        weight: 1.2,
-        opacity: 0.45,
-        dashArray: '2 7',
-        fill: false,
-        interactive: false,
-      }).addTo(grp)
-      if (Math.abs(k - g.R) > step * 0.3) {
-        L.marker(destPoint(V[0], V[1], g.brg + 90, k), {
-          icon: tagIcon(`<span class="ps-tag ps-ring-tag">${k} km</span>`),
-          interactive: false,
-          keyboard: false,
-        }).addTo(grp)
-      }
-    }
+  let zone = null
+  if (g.R > 0) {
+    // Halo putih tipis agar lingkaran radius tetap kontras di atas citra satelit gelap
+    L.circle(V, {
+      radius: g.R * 1000,
+      color: '#FFFFFF',
+      weight: 5,
+      opacity: 0.72,
+      fill: false,
+      interactive: false,
+    }).addTo(grp)
+
+    zone = L.circle(V, {
+      radius: g.R * 1000,
+      ...getRadiusCircleStyle(c, 0.16),
+      interactive: true,
+    })
+      .bindTooltip(buildRadiusCircleTooltip(g.R, v.ga_nama_gapi), {
+        sticky: true,
+        direction: 'top',
+        offset: [0, -8],
+        opacity: 0.98,
+        className: 'volcano-hover-tooltip',
+      })
+      .addTo(grp)
+    areaFocusZoneCircle = zone
   }
 
-  L.circle(V, {
-    radius: g.R * 1000,
-    color: c.hex,
-    weight: 14,
-    opacity: 0.12,
-    fill: false,
+  // Garis putus-putus berhenti rapi di tepi lingkaran radius bila lokasi berada di luar radius
+  const lineStart = !g.inside && g.R > 0 ? destPoint(V[0], V[1], g.brg, g.R) : V
+
+  L.polyline([lineStart, P], {
+    color: '#FFFFFF',
+    weight: 6,
+    opacity: 0.85,
     interactive: false,
   }).addTo(grp)
 
-  const zone = L.circle(V, {
-    radius: g.R * 1000,
-    color: c.hex,
+  L.polyline([lineStart, P], {
+    color: g.inside ? c.hex : '#0F6E56',
     weight: 3,
-    dashArray: '10 8',
-    className: 'ps-dash',
-    fillColor: c.hex,
-    fillOpacity: 0.2,
+    dashArray: '8 6',
+    className: 'ps-flow',
+    opacity: 0.95,
     interactive: false,
-  }).addTo(grp)
-
-  const ob = toRad(g.brg + 180)
-  const ox = Math.sin(ob) * 18
-  const oy = -Math.cos(ob) * 18
-  L.marker(destPoint(V[0], V[1], g.brg + 180, g.R), {
-    icon: tagIcon(
-      `<span class="ps-tag ps-rad-tag lg" style="background:${c.hex};transform:translate(calc(-50% + ${ox}px), calc(-50% + ${oy}px))">Radius resmi ${g.R} km</span>`,
-    ),
-    interactive: false,
-    keyboard: false,
-  }).addTo(grp)
-
-  const E = destPoint(V[0], V[1], g.brg, g.R)
-  if (g.inside) {
-    L.polyline([V, P], { color: '#FFFFFF', weight: 8, opacity: 0.9, interactive: false }).addTo(grp)
-    L.polyline([V, P], {
-      color: c.hex,
-      weight: 4,
-      dashArray: '10 10',
-      className: 'ps-flow',
-      interactive: false,
-    }).addTo(grp)
-  } else {
-    L.polyline([V, E], {
-      color: c.hex,
-      weight: 3,
-      dashArray: '1 8',
-      lineCap: 'round',
-      interactive: false,
-    }).addTo(grp)
-    L.polyline([E, P], { color: '#FFFFFF', weight: 9, opacity: 0.9, interactive: false }).addTo(grp)
-    L.polyline([E, P], {
-      color: '#0F6E56',
-      weight: 4.5,
-      dashArray: '10 10',
-      className: 'ps-flow',
-      interactive: false,
-    }).addTo(grp)
-    L.circleMarker(E, {
-      radius: 5.5,
-      color: c.hex,
-      weight: 3,
-      fillColor: '#FFFFFF',
-      fillOpacity: 1,
-      interactive: false,
-    }).addTo(grp)
-  }
-
-  const mid = [(V[0] + P[0]) / 2, (V[1] + P[1]) / 2]
-  L.marker(mid, {
-    icon: tagIcon(
-      `<span class="ps-tag ps-dist-tag"><b>${fmtNum(g.D)} km</b> dari puncak<i></i><em style="color:${g.inside ? c.hex : '#0F6E56'}">${fmtNum(g.margin)} km ${g.inside ? 'di dalam' : 'di luar'} radius</em></span>`,
-    ),
-    interactive: false,
-    keyboard: false,
-    zIndexOffset: 500,
-  }).addTo(grp)
-
-  L.marker(V, {
-    icon: tagIcon(`<span class="ps-peak-halo" style="--c:${c.hex}"></span>`),
-    interactive: false,
-    keyboard: false,
-    zIndexOffset: -500,
   }).addTo(grp)
 
   const liveData = store.areaLiveHazards[a.id]?.data || null
-  areaFocusMeta = { g, v, c }
+  areaFocusMeta = { a, g, v, c, lineStart }
 
   const pin = L.marker(P, {
-    icon: buildAreaPinIcon(a.name),
-    zIndexOffset: 1000,
+    icon: buildAreaPinIcon(a.name, Math.round(map.getZoom()), 'hidden'),
+    zIndexOffset: 650,
     title: a.name,
   }).addTo(grp)
 
-  pin.bindPopup(buildAreaPopupHtml(a, g, v, c, liveData), { offset: [0, -36], maxWidth: 250 })
+  pin.bindPopup(buildAreaPopupHtml(a, g, v, c, liveData), { offset: [0, -28], maxWidth: 250 })
   areaPinMarker = pin
 
-  focusedAreaChip.value = {
-    name: a.name,
-    volName: v.ga_nama_gapi,
-    distKm: fmtNum(g.D),
-    radiusKm: g.R,
-    inside: g.inside,
-    hex: c.hex,
-  }
+  renderVolcanoMarkers()
+  updateFocusOverlayLayout()
 
   setTimeout(() => {
     if (!map) return
     map.invalidateSize({ animate: false, pan: false })
-    const pad = getVisibleMapPadding()
-    map.fitBounds(zone.getBounds().extend(P), {
-      paddingTopLeft: [pad.left, pad.top],
-      paddingBottomRight: [pad.right, pad.bottom],
-      maxZoom: 13,
-    })
-  }, 220)
+    const { leftPad, rightPad } = getVisibleAreaPadding()
+    const bounds = zone ? zone.getBounds().extend(P) : L.latLngBounds([V, P])
+    const fitOpts = {
+      paddingTopLeft: [leftPad + 24, 68],
+      paddingBottomRight: [rightPad + 24, 68],
+      maxZoom: 12,
+    }
+    if (!prefersReducedMotion()) {
+      map.stop()
+      map.flyToBounds(bounds, {
+        ...fitOpts,
+        duration: 0.95,
+        easeLinearity: 0.25,
+      })
+    } else {
+      map.fitBounds(bounds, { ...fitOpts, animate: false })
+    }
+    updateFocusOverlayLayout()
+  }, 180)
 }
 
 function handleToggleLayer(k) {
   store.toggleLayer(k)
-  if (!map) return
   if (store.layerState[k]) {
-    const b = map.getBounds()
-    let pts = []
-    if (k === 'krb') pts = store.areas.map((a) => [a.lat, a.lng])
-    else if (k === 'vona') {
-      pts = store.volcanoes.filter((v) => v.has_vona).map((v) => [v.ga_lat_gapi, v.ga_lon_gapi])
-    } else if (k === 'landslide') {
-      pts = [
-        ...store.events.filter((e) => e.type === 'landslide').map((e) => [e.lat, e.lng]),
-        ...store.areas
-          .filter((a) => /tinggi|menengah/i.test(a.groundMove))
-          .map((a) => [a.lat, a.lng]),
-      ]
-    } else if (k === 'quake') {
-      pts = [
-        ...store.events.filter((e) => e.type === 'quake').map((e) => [e.lat, e.lng]),
-        ...store.areas.map((a) => [a.lat, a.lng]),
-      ]
-    }
-    const anyVisible = pts.some((p) => b.contains(p))
-    if (pts.length && !anyVisible) {
-      const pad = getVisibleMapPadding()
-      map.fitBounds(L.latLngBounds(pts), {
-        paddingTopLeft: [pad.left, pad.top],
-        paddingBottomRight: [pad.right, pad.bottom],
-        maxZoom: 9,
-      })
-    }
+    pushLayerToast(k)
+  } else {
+    dismissLayerToastByKey(k)
   }
 }
 
-function setVolcanoFilter(mode) {
-  store.volcanoMapFilter = mode
-  store.layerState.volcano = true
+function updateMapScale() {
+  if (!map) return
+  const size = map.getSize()
+  if (!size || size.x <= 0 || size.y <= 0) return
+  const maxWidth = 96
+  const y = size.y / 2
+  const p1 = map.containerPointToLatLng(L.point(size.x / 2, y))
+  const p2 = map.containerPointToLatLng(L.point(size.x / 2 + maxWidth, y))
+  const maxMeters = map.distance(p1, p2)
+  if (!Number.isFinite(maxMeters) || maxMeters <= 0) return
+
+  const pow10 = Math.pow(10, Math.floor(Math.log10(maxMeters)))
+  const normalized = maxMeters / pow10
+  const niceBase = normalized >= 5 ? 5 : normalized >= 2 ? 2 : 1
+  const niceMeters = niceBase * pow10
+  const widthPx = Math.min(96, Math.max(48, Math.round((niceMeters / maxMeters) * maxWidth)))
+  const label = niceMeters >= 1000 ? `${niceMeters / 1000} km` : `${niceMeters} m`
+  emit('scale-change', { label, widthPx })
 }
 
-function onResize() {
-  if (map) map.invalidateSize({ animate: false, pan: false })
+function emitVisibleMapBounds() {
+  if (!map) return
+  updateMapScale()
+  const rawBounds = map.getBounds()
+  emit('bounds-change', rawBounds)
+
+  const size = map.getSize()
+  if (!size || size.x <= 0 || size.y <= 0) {
+    store.setMapBounds({
+      north: rawBounds.getNorth(),
+      south: rawBounds.getSouth(),
+      east: rawBounds.getEast(),
+      west: rawBounds.getWest(),
+    })
+    return
+  }
+
+  const { leftPad, rightPad } = getVisibleAreaPadding()
+  const usableWidth = size.x - leftPad - rightPad
+  if (usableWidth < 180) {
+    store.setMapBounds({
+      north: rawBounds.getNorth(),
+      south: rawBounds.getSouth(),
+      east: rawBounds.getEast(),
+      west: rawBounds.getWest(),
+    })
+    return
+  }
+
+  // Hitung sudut geografis area peta yang benar-benar terlihat (di luar panel melayang)
+  const nw = map.containerPointToLatLng(L.point(leftPad, 0))
+  const se = map.containerPointToLatLng(L.point(size.x - rightPad, size.y))
+  store.setMapBounds({
+    north: Math.max(nw.lat, se.lat),
+    south: Math.min(nw.lat, se.lat),
+    east: Math.max(nw.lng, se.lng),
+    west: Math.min(nw.lng, se.lng),
+  })
 }
+
+watch(
+  () => store.activeBasemap,
+  (key) => {
+    applyBasemap(key)
+  },
+)
 
 watch(
   () => store.layerState,
   () => {
     renderVolcanoMarkers()
     syncMapLayers()
+    updateFocusOverlayLayout()
   },
   { deep: true },
 )
@@ -769,11 +1379,38 @@ watch(
 )
 
 watch(
-  () => [store.volcanoes, store.selectedVolcanoCode],
+  () => [store.volcanoes, store.selectedVolcanoCode, store.focusedAreaId],
   () => {
     renderVolcanoMarkers()
+    syncMapLayers()
   },
   { deep: true },
+)
+
+watch(
+  () => store.events,
+  () => {
+    renderStaticHazardLayers()
+    syncMapLayers()
+  },
+  { deep: true },
+)
+
+watch(
+  () => [store.earthquakes, store.selectedEarthquake],
+  () => {
+    renderEarthquakeMarkers()
+    syncMapLayers()
+  },
+  { deep: true },
+)
+
+watch(
+  () => store.selectedLandslide,
+  () => {
+    renderLandslideMarkers()
+    syncMapLayers()
+  },
 )
 
 watch(
@@ -785,11 +1422,11 @@ watch(
         if (!map) return
         map.invalidateSize({ animate: false, pan: false })
         const targetZoom = cmd.useMaxZoom ? Math.max(map.getZoom(), cmd.zoom) : cmd.zoom
-        safePanTo(cmd.lat, cmd.lng, targetZoom, cmd.animate)
+        centerMapInVisibleArea(cmd.lat, cmd.lng, targetZoom, cmd.animate)
         if (store.openEventPopupId && eventMarkers[store.openEventPopupId]) {
           const evId = store.openEventPopupId
           store.openEventPopupId = null
-          setTimeout(() => eventMarkers[evId]?.openPopup(), 450)
+          setTimeout(() => eventMarkers[evId]?.openPopup(), 420)
         }
       }, 60)
     })
@@ -814,12 +1451,10 @@ watch(
   () => {
     const a = store.selectedArea
     if (!a || store.focusedAreaId !== a.id) return
-    if (focusedAreaChip.value) {
-      focusedAreaChip.value = { ...focusedAreaChip.value, name: a.name }
-    }
     if (areaPinMarker && areaFocusMeta) {
       const liveData = store.areaLiveHazards[a.id]?.data || null
-      areaPinMarker.setIcon(buildAreaPinIcon(a.name))
+      areaFocusMeta.a = a
+      updateFocusOverlayLayout()
       areaPinMarker.setPopupContent(
         buildAreaPopupHtml(a, areaFocusMeta.g, areaFocusMeta.v, areaFocusMeta.c, liveData),
       )
@@ -831,7 +1466,7 @@ watch(
   () => store.resetMapCommand,
   () => {
     clearAreaFocusLocal()
-    fitIndonesiaCenter(true)
+    fitIndonesiaView(true)
   },
 )
 
@@ -845,20 +1480,27 @@ watch(
 )
 
 watch(
-  () => [store.trayMode, store.leftSheetOpen],
+  () => [
+    store.trayMode,
+    store.leftSheetOpen,
+    store.selectedVolcanoCode,
+    store.selectedEarthquake,
+    store.selectedLandslide,
+    store.onlyInView,
+  ],
   () => {
-    nextTick(() => {
-      if (map) map.invalidateSize({ animate: false, pan: false })
-      setTimeout(() => {
-        if (!map) return
-        map.invalidateSize({ animate: false, pan: false })
-        if (map.getZoom() <= 6 && !store.focusedAreaId && !store.selectedVolcanoCode) {
-          fitIndonesiaCenter(true)
-        }
-      }, 150)
-    })
+    syncDynamicPanBounds()
+    renderVolcanoMarkers()
+    nextTick(() => emitVisibleMapBounds())
   },
 )
+
+function onResize() {
+  if (!map) return
+  map.invalidateSize({ animate: false, pan: false })
+  syncDynamicPanBounds()
+  emitVisibleMapBounds()
+}
 
 watch(
   () => store.isPickingMapLocation,
@@ -869,31 +1511,60 @@ watch(
 )
 
 onMounted(() => {
-  injectZoomRuleCss()
   map = L.map(mapEl.value, {
     center: [-2.5, 118.0],
     zoom: 5,
     minZoom: 5,
     maxZoom: 17,
-    maxBounds: MAP_PAN_BOUNDS,
-    maxBoundsViscosity: 1.0,
+    zoomSnap: 1,
+    zoomDelta: 1,
+    wheelPxPerZoomLevel: 60,
+    wheelDebounceTime: 40,
+    zoomAnimation: true,
+    fadeAnimation: true,
+    maxBounds: [
+      [BASE_PAN_BOUNDS.south, BASE_PAN_BOUNDS.west],
+      [BASE_PAN_BOUNDS.north, BASE_PAN_BOUNDS.east],
+    ],
+    maxBoundsViscosity: 0.92,
     worldCopyJump: false,
     zoomControl: false,
   })
-  fitIndonesiaCenter(false)
+  syncDynamicPanBounds()
+  fitIndonesiaView(false)
   applyBasemap()
   renderVolcanoMarkers()
   renderStaticHazardLayers()
 
   const zoomCls = () => {
     if (!map) return
-    const el = map.getContainer()
-    el.className = el.className.replace(/\bpsz\d+\b/g, '').trim() + ' psz' + Math.round(map.getZoom())
+    const prevCompact = currentZoom.value <= 6
+    const prevHighZoom = currentZoom.value >= 12
+    const z = Math.round(map.getZoom())
+    currentZoom.value = z
+    if (z >= 7) {
+      layerToasts.value
+        .filter((t) => t.isZoomHint)
+        .map((t) => t.id)
+        .forEach((id) => dismissLayerToast(id))
+    }
+    const hasSelectedVolcano = Boolean(store.selectedVolcanoCode && store.trayMode !== 'closed')
+    if (
+      prevCompact !== (z <= 6) ||
+      hasSelectedVolcano ||
+      (store.layerState.radius && prevHighZoom !== (z >= 12))
+    ) {
+      renderVolcanoMarkers()
+      if (prevCompact !== (z <= 6)) {
+        renderEarthquakeMarkers()
+        renderLandslideMarkers()
+      }
+    }
+    updateFocusOverlayLayout()
+    emitVisibleMapBounds()
   }
   map.on('zoomend', zoomCls)
-  map.on('moveend', () => {
-    if (map) emit('bounds-change', map.getBounds())
-  })
+  map.on('moveend', emitVisibleMapBounds)
   map.on('click', (e) => {
     const lat = Number(e.latlng.lat.toFixed(5))
     const lng = Number(e.latlng.lng.toFixed(5))
@@ -907,7 +1578,9 @@ onMounted(() => {
   })
   zoomCls()
   syncMapLayers()
-  emit('bounds-change', map.getBounds())
+  map.whenReady(() => {
+    emitVisibleMapBounds()
+  })
 
   if (typeof ResizeObserver !== 'undefined' && mapEl.value) {
     resizeObserver = new ResizeObserver(() => {
@@ -920,6 +1593,8 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  clearAllLayerToasts()
+  store.abortActiveLocationRequest?.()
   if (resizeObserver) {
     resizeObserver.disconnect()
     resizeObserver = null
@@ -932,384 +1607,449 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div class="relative flex-1 min-h-0 w-full">
+  <div class="relative flex-1 min-h-0 w-full h-full">
     <div ref="mapEl" class="w-full h-full"></div>
 
-    <!-- SUBTLE WMS LOADING INDICATOR -->
+    <!-- Subtle WMS Loading Pill -->
     <div
       v-if="wmsLoadingCount > 0 && !store.isPickingMapLocation"
-      class="absolute top-14 left-1/2 -translate-x-1/2 z-20 bg-white/95 backdrop-blur-md border border-black/5 text-ink text-[11px] font-semibold px-3 py-1.5 rounded-full shadow-float flex items-center gap-2 pointer-events-none"
+      class="absolute top-3 left-1/2 -translate-x-1/2 z-20 bg-white border border-hairline text-ink text-[12px] font-medium px-3 py-1.5 rounded-full shadow-float flex items-center gap-1.5 pointer-events-none"
     >
-      <svg
-        class="w-3.5 h-3.5 text-basalt animate-spin"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2.2"
-      >
-        <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-      </svg>
+      <span class="ms-icon !text-[16px] text-basalt animate-spin" aria-hidden="true">
+        progress_activity
+      </span>
       <span>Memuat layer WMS PVMBG...</span>
     </div>
 
-    <!-- MAP PICK LOCATION BANNER -->
+    <!-- Map Pick Location Banner -->
     <div
       v-if="store.isPickingMapLocation"
-      class="absolute top-14 left-1/2 -translate-x-1/2 z-30 bg-ink text-white text-xs font-semibold px-3.5 py-2 rounded-full shadow-float flex items-center gap-3 whitespace-nowrap"
+      class="absolute top-3 left-1/2 -translate-x-1/2 z-30 bg-ink text-white text-[13px] font-medium px-4 py-2 rounded-full shadow-float flex items-center gap-3 whitespace-nowrap"
     >
-      <span>Klik titik mana saja di peta Indonesia untuk cek zona siaga</span>
+      <span>Klik titik di peta Indonesia untuk cek zona siaga</span>
       <button
         type="button"
-        class="px-2 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-bold cursor-pointer"
+        class="px-2.5 py-0.5 rounded-full bg-white/15 hover:bg-white/25 text-[12px] font-semibold cursor-pointer"
         @click="store.cancelPickMapLocation()"
       >
         Batal
       </button>
     </div>
 
-    <!-- TOP-LEFT & TOP-RIGHT MAP CONTROLS -->
+    <!-- Combined Top-Right "Layer & Legenda" Trigger + Segmented Popover (280px) -->
     <div
       :class="[
-        'absolute top-2.5 right-3 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none transition-all',
-        store.leftSheetOpen ? 'left-3 lg:left-[312px] xl:left-[324px]' : 'left-3',
+        'absolute top-3 z-25 ps-panel-transition flex flex-col items-end',
+        rightControlsOffsetClass,
       ]"
     >
-      <div class="flex flex-wrap items-center gap-2 pointer-events-auto">
-        <button
-          v-if="!store.leftSheetOpen"
-          type="button"
-          class="h-9 px-3.5 rounded-full bg-white/95 backdrop-blur-md border border-black/5 shadow-float text-xs font-bold text-ink hover:border-basalt/40 flex items-center gap-2 transition-colors cursor-pointer"
-          @click="store.leftSheetOpen = true"
-        >
-          <svg
-            class="w-3.5 h-3.5 text-basalt"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2.4"
-          >
-            <path d="M3 12h18M3 6h18M3 18h18" />
-          </svg>
-          <span>Buka Panel</span>
-        </button>
-
-        <div
-          class="bg-white/95 backdrop-blur-md border border-black/5 rounded-full shadow-float p-1 flex items-center gap-0.5 text-[11px] font-semibold tabular-nums"
-        >
-          <button
-            type="button"
-            :class="
-              store.volcanoMapFilter === 'all'
-                ? 'px-2.5 py-1 rounded-full bg-ink text-white transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-                : 'px-2.5 py-1 rounded-full text-slatex hover:bg-paper transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-            "
-            @click="setVolcanoFilter('all')"
-          >
-            Semua ({{ volcanoCounts.total }})
-          </button>
-          <button
-            type="button"
-            :class="
-              store.volcanoMapFilter === 'active'
-                ? 'px-2.5 py-1 rounded-full bg-ink text-white transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-                : 'px-2.5 py-1 rounded-full text-slatex hover:bg-paper transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-            "
-            @click="setVolcanoFilter('active')"
-          >
-            <span class="w-2 h-2 rounded-full bg-lvl3"></span>Aktif ({{ volcanoCounts.active }})
-          </button>
-          <button
-            type="button"
-            :class="
-              store.volcanoMapFilter === 'normal'
-                ? 'px-2.5 py-1 rounded-full bg-ink text-white transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-                : 'px-2.5 py-1 rounded-full text-slatex hover:bg-paper transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-            "
-            @click="setVolcanoFilter('normal')"
-          >
-            <span class="w-2 h-2 rounded-full bg-lvl1"></span>Normal ({{ volcanoCounts.normal }})
-          </button>
-        </div>
-      </div>
-
-      <div class="flex items-center gap-1.5 pointer-events-auto">
-        <button
-          type="button"
-          title="Lihat arti warna & simbol peta"
-          class="h-9 px-3 rounded-full bg-white/95 backdrop-blur-md border border-black/5 shadow-float hover:border-basalt/40 text-[11px] font-semibold text-ink flex items-center gap-1.5 transition-colors cursor-pointer"
-          @click="store.legendOpen = !store.legendOpen"
-        >
-          <span
-            class="w-4 h-4 rounded-full bg-basalt-soft text-basalt font-bold text-[10px] flex items-center justify-center"
-          >
-            ?
-          </span>
-          <span class="hidden sm:inline">Legenda</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- LEGEND POPOVER -->
-    <div
-      v-if="store.legendOpen"
-      :class="[
-        'absolute top-13 right-3 z-30 w-[248px] overflow-y-auto thin-scroll bg-white/96 backdrop-blur-md border border-black/5 rounded-2xl shadow-float p-2.5 text-[10.5px] space-y-2',
-        store.trayMode === 'closed' ? 'max-h-[48vh]' : 'max-h-[38vh]',
-      ]"
-    >
-      <div class="flex items-center justify-between border-b border-hairline pb-1.5">
-        <strong class="text-ink text-[11px] font-extrabold">Arti Simbol &amp; Warna</strong>
-        <button
-          type="button"
-          aria-label="Tutup legenda"
-          class="w-6 h-6 rounded-md hover:bg-paper text-slatex hover:text-ink flex items-center justify-center transition-colors cursor-pointer"
-          @click="store.legendOpen = false"
-        >
-          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M18 6 6 18M6 6l12 12" />
-          </svg>
-        </button>
-      </div>
-
-      <!-- Bagian 1: Status Gunung Api (Grid 2 Kolom Ringkas) -->
-      <div class="space-y-1">
-        <div class="text-[9.5px] font-bold uppercase tracking-wide text-slatex">
-          Status Gunung Api
-        </div>
-        <div class="grid grid-cols-2 gap-1 text-ink font-semibold text-[10px]">
-          <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-lvl4/10">
-            <span class="w-2 h-2 rounded-full bg-lvl4 shrink-0"></span>
-            <span>L4 · Awas</span>
-          </div>
-          <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-lvl3/10">
-            <span class="w-2 h-2 rounded-full bg-lvl3 shrink-0"></span>
-            <span>L3 · Siaga</span>
-          </div>
-          <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-lvl2/10">
-            <span class="w-2 h-2 rounded-full bg-lvl2 shrink-0"></span>
-            <span>L2 · Waspada</span>
-          </div>
-          <div class="flex items-center gap-1.5 px-1.5 py-0.5 rounded-md bg-lvl1/10">
-            <span class="w-2 h-2 rounded-full bg-lvl1 shrink-0"></span>
-            <span>L1 · Normal</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Bagian 2: Layer Peta (Grid 2 Kolom Ringkas & Jelas) -->
-      <div class="space-y-1 pt-1.5 border-t border-hairline text-slatex">
-        <div class="text-[9.5px] font-bold uppercase tracking-wide text-slatex">Layer Peta</div>
-        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px]">
-          <div class="flex items-center gap-1.5">
-            <span
-              class="w-2.5 h-2.5 rounded-full border-2 border-dashed border-lvl3 bg-lvl3/10 shrink-0"
-            ></span>
-            <span class="truncate">Radius Resmi</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded bg-lvl4/10 border border-lvl4 shrink-0"></span>
-            <span class="truncate">KRB Gunungapi</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded bg-basalt-soft border border-basalt shrink-0"></span>
-            <span class="truncate">VAR Kegempaan</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full border-2 border-lvl3 bg-lvl3/20 shrink-0"></span>
-            <span class="truncate">VONA &amp; Angin</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-400 border border-amber-800 shrink-0"></span>
-            <span class="truncate">Longsor / ZKGT</span>
-          </div>
-          <div class="flex items-center gap-1.5">
-            <span class="w-2.5 h-2.5 rounded-full bg-basalt/30 border-2 border-basalt shrink-0"></span>
-            <span class="truncate">Gempa MMI</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Lipatan Collapsible: Legenda Teknis WMS (PVMBG) -->
-      <details v-if="activeWmsLegends.length" class="pt-1.5 border-t border-hairline group">
-        <summary
-          class="cursor-pointer list-none flex items-center justify-between text-[10px] font-bold text-ink hover:text-basalt transition-colors"
-        >
-          <span>Legenda Teknis WMS (PVMBG)</span>
-          <svg
-            class="w-3 h-3 text-slatex transition-transform group-open:rotate-180"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            stroke-width="2"
-          >
-            <path d="m6 9 6 6 6-6" />
-          </svg>
-        </summary>
-        <p class="text-[9.5px] text-slatex mt-1 leading-snug">
-          Simbol teknis bawaan server peta PVMBG untuk layer WMS aktif.
-        </p>
-        <div class="mt-1.5 space-y-1.5">
-          <div v-for="leg in activeWmsLegends" :key="leg.layer" class="space-y-1">
-            <div class="text-[9.5px] font-semibold text-ink">{{ leg.label }}</div>
-            <img
-              :src="leg.url"
-              :alt="leg.label"
-              class="max-w-full max-h-24 object-contain rounded-lg border border-hairline bg-paper p-1"
-              loading="lazy"
-            />
-          </div>
-        </div>
-      </details>
-    </div>
-
-    <!-- AREA FOCUS OVERLAY CHIP -->
-    <div
-      v-if="focusedAreaChip"
-      :class="[
-        'ps-focus-chip transition-all',
-        store.leftSheetOpen ? 'lg:!left-[312px] xl:!left-[324px]' : '',
-      ]"
-    >
-      <span
-        style="width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0"
-        :style="{ background: focusedAreaChip.inside ? focusedAreaChip.hex : '#0F6E56' }"
-      ></span>
-      <div style="min-width: 0">
-        <b>{{ focusedAreaChip.name }}</b>
-        <small>
-          {{ focusedAreaChip.distKm }} km dari G. {{ focusedAreaChip.volName }} ·
-          {{ focusedAreaChip.inside ? 'di dalam' : 'di luar' }} radius
-          {{ focusedAreaChip.radiusKm }} km
-        </small>
-      </div>
       <button
         type="button"
-        aria-label="Tutup fokus wilayah"
-        title="Tutup"
-        class="flex items-center justify-center cursor-pointer"
-        @click="store.clearAreaFocus()"
+        aria-label="Buka kontrol Layer dan Legenda peta"
+        :data-tip="store.legendOpen ? '' : 'Atur layer & peta dasar'"
+        :aria-expanded="store.legendOpen"
+        :class="[
+          'ps-btn-tip ps-btn-tip--left h-10 px-3.5 rounded-xl bg-white/95 backdrop-blur border shadow-float transition-all flex items-center gap-2 cursor-pointer',
+          store.legendOpen
+            ? 'border-[#0F6E56] ring-2 ring-[#0F6E56]/15'
+            : 'border-hairline hover:border-[#0F6E56]',
+        ]"
+        @click="store.legendOpen = !store.legendOpen"
       >
-        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M18 6 6 18M6 6l12 12" />
-        </svg>
-      </button>
-    </div>
-
-    <!-- BOTTOM-CENTER FLOATING FILTER BAR -->
-    <div
-      :class="[
-        'absolute -translate-x-1/2 z-20 max-w-[calc(100%-7.5rem)] transition-all',
-        store.leftSheetOpen
-          ? 'left-1/2 lg:left-[calc(50%+130px)] lg:max-w-[calc(100%-410px)]'
-          : 'left-1/2',
-        store.trayMode === 'closed'
-          ? 'bottom-3'
-          : store.trayMode === 'minimized'
-            ? 'bottom-[64px]'
-            : store.trayMode === 'expanded'
-              ? 'hidden'
-              : 'bottom-[256px] hidden sm:block',
-      ]"
-    >
-      <div
-        class="bg-white/95 backdrop-blur border border-black/5 rounded-full shadow-float p-1 flex items-center gap-1 text-[11px] font-semibold overflow-x-auto thin-scroll"
-      >
-        <button
-          v-for="pill in [
-            { key: 'volcano', label: 'Gunung Api', dot: 'bg-white' },
-            { key: 'radius', label: 'Radius', dot: 'border border-dashed border-current' },
-            { key: 'krb', label: 'KRB', dot: 'bg-lvl4' },
-            { key: 'var', label: 'VAR', dot: 'bg-basalt' },
-            { key: 'vona', label: 'VONA', dot: 'bg-lvl3' },
-            { key: 'landslide', label: 'Longsor', dot: 'bg-amber-400' },
-            { key: 'quake', label: 'Gempa MMI', dot: 'bg-emerald-300' },
-            { key: 'tsunami', label: 'Tsunami', dot: 'bg-sky-500' },
+        <span class="ms-icon !text-[18px] text-[#0F6E56]" aria-hidden="true">layers</span>
+        <span class="text-xs font-semibold text-ink">Layer &amp; Legenda</span>
+        <span
+          class="min-w-[20px] h-5 px-1.5 rounded-md bg-[#EAF4F1] text-[#0F6E56] font-mono text-[10.5px] font-bold flex items-center justify-center tabular-nums"
+        >
+          {{ activeLayerCount }}
+        </span>
+        <span
+          :class="[
+            'ms-icon !text-[16px] text-slatex transition-transform duration-150',
+            store.legendOpen ? 'rotate-180' : '',
           ]"
-          :key="pill.key"
-          type="button"
-          :class="
-            store.layerState[pill.key]
-              ? 'px-2.5 py-1 rounded-full bg-basalt text-white transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-              : 'px-2.5 py-1 rounded-full bg-transparent text-slatex hover:bg-paper transition-colors whitespace-nowrap flex items-center gap-1.5 cursor-pointer'
-          "
-          @click="handleToggleLayer(pill.key)"
+          aria-hidden="true"
         >
-          <span :class="['w-2 h-2 rounded-full shrink-0', pill.dot]"></span>
-          {{ pill.label }}
-        </button>
+          expand_more
+        </span>
+      </button>
+
+      <!-- Compact Segmented Popover (w-252px) -->
+      <div
+        v-if="store.legendOpen"
+        class="w-[252px] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white border border-hairline shadow-float overflow-hidden mt-1.5"
+      >
+        <!-- Segmented Tab Switcher -->
+        <div class="p-1 bg-[#F7F6F2] border-b border-hairline grid grid-cols-2 gap-1">
+          <button
+            type="button"
+            class="py-1 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
+            :class="
+              layerPopoverTab === 'layers'
+                ? 'bg-white text-[#0F6E56] shadow-xs font-semibold'
+                : 'text-slatex hover:text-ink font-medium'
+            "
+            @click="layerPopoverTab = 'layers'"
+          >
+            <span class="ms-icon !text-[14px]" aria-hidden="true">tune</span>
+            <span>Layer</span>
+          </button>
+          <button
+            type="button"
+            class="py-1 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
+            :class="
+              layerPopoverTab === 'legend'
+                ? 'bg-white text-[#0F6E56] shadow-xs font-semibold'
+                : 'text-slatex hover:text-ink font-medium'
+            "
+            @click="layerPopoverTab = 'legend'"
+          >
+            <span class="ms-icon !text-[14px]" aria-hidden="true">info</span>
+            <span>Legenda</span>
+          </button>
+        </div>
+
+        <!-- TAB 1: LAYER (Compact Peta Dasar 3 Kartu + Gunung Api + Bencana Lain) -->
+        <div
+          v-if="layerPopoverTab === 'layers'"
+          class="p-2 space-y-0.5 max-h-[390px] overflow-y-auto thin-scroll"
+        >
+          <!-- Seksi Peta Dasar (Satelit / Topografi / OSM) -->
+          <div class="px-0.5 pb-2 mb-1.5 border-b border-[#E2E0D8]">
+            <div class="text-[10.5px] font-bold text-[#575B58] mb-1">Peta Dasar</div>
+            <div class="grid grid-cols-3 gap-1">
+              <button
+                v-for="bm in BASEMAP_OPTIONS"
+                :key="bm.key"
+                type="button"
+                :aria-pressed="store.activeBasemap === bm.key"
+                :aria-label="`Pilih peta dasar ${bm.label}`"
+                class="rounded-lg border p-1 flex flex-col items-center gap-0.5 transition-colors cursor-pointer"
+                :class="
+                  store.activeBasemap === bm.key
+                    ? 'border-[#1F4D3F] bg-[#EAF4F1] text-[#1F4D3F] font-bold'
+                    : 'border-[#E2E0D8] bg-white text-[#575B58] hover:border-[#1F4D3F]/50 font-medium'
+                "
+                @click="selectBasemap(bm.key)"
+              >
+                <span :class="['w-full h-1 rounded-full', bm.stripClass]" aria-hidden="true"></span>
+                <span class="ms-icon !text-[15px]" aria-hidden="true">{{ bm.icon }}</span>
+                <span class="text-[10px] leading-tight">{{ bm.label }}</span>
+              </button>
+            </div>
+          </div>
+
+          <button
+            v-for="item in VOLCANO_LAYER_ITEMS"
+            :key="item.key"
+            type="button"
+            role="switch"
+            :aria-checked="!!store.layerState[item.key]"
+            class="w-full px-2 py-1.5 rounded-lg hover:bg-[#F7F6F2] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
+            @click="handleToggleLayer(item.key)"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span :class="['w-2 h-2 rounded-full shrink-0', item.dotClass]"></span>
+              <span class="text-[11.5px] font-medium text-ink">{{ item.label }}</span>
+            </span>
+            <span
+              class="relative w-8 h-[18px] rounded-full transition-colors duration-150 shrink-0"
+              :class="store.layerState[item.key] ? 'bg-[#0F6E56]' : 'bg-[#D4D1C7]'"
+            >
+              <span
+                class="absolute top-[3px] left-[3px] w-3 h-3 rounded-full bg-white shadow-sm transition-transform duration-150"
+                :class="store.layerState[item.key] ? 'translate-x-3.5' : 'translate-x-0'"
+              ></span>
+            </span>
+          </button>
+
+          <div class="my-1 border-t border-hairline"></div>
+
+          <button
+            v-for="item in OTHER_LAYER_ITEMS"
+            :key="item.key"
+            type="button"
+            role="switch"
+            :aria-checked="!!store.layerState[item.key]"
+            class="w-full px-2 py-1.5 rounded-lg hover:bg-[#F7F6F2] flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
+            @click="handleToggleLayer(item.key)"
+          >
+            <span class="flex items-center gap-2 min-w-0">
+              <span :class="['w-2 h-2 rounded-full shrink-0', item.dotClass]"></span>
+              <span class="text-[11.5px] font-medium text-ink">{{ item.label }}</span>
+            </span>
+            <span
+              class="relative w-8 h-[18px] rounded-full transition-colors duration-150 shrink-0"
+              :class="store.layerState[item.key] ? 'bg-[#0F6E56]' : 'bg-[#D4D1C7]'"
+            >
+              <span
+                class="absolute top-[3px] left-[3px] w-3 h-3 rounded-full bg-white shadow-sm transition-transform duration-150"
+                :class="store.layerState[item.key] ? 'translate-x-3.5' : 'translate-x-0'"
+              ></span>
+            </span>
+          </button>
+        </div>
+
+        <!-- TAB 2: LEGENDA -->
+        <div
+          v-else
+          class="ps-legend-static p-2.5 space-y-2.5 max-h-[340px] overflow-y-auto thin-scroll text-[11px]"
+        >
+          <div class="space-y-1.5">
+            <div class="font-bold text-ink">Tingkat Aktivitas</div>
+            <div class="grid grid-cols-2 gap-1.5 font-semibold">
+              <div class="flex items-center gap-1.5 px-1.5 py-1 rounded-lg bg-[#FEF3F2] text-lvl4">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.v4"></span>
+                <span>L4 Awas</span>
+              </div>
+              <div class="flex items-center gap-1.5 px-1.5 py-1 rounded-lg bg-[#FFF4E6] text-lvl3">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.v3"></span>
+                <span>L3 Siaga</span>
+              </div>
+              <div class="flex items-center gap-1.5 px-1.5 py-1 rounded-lg bg-[#FEFCE8] text-lvl2">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.v2"></span>
+                <span>L2 Waspada</span>
+              </div>
+              <div class="flex items-center gap-1.5 px-1.5 py-1 rounded-lg bg-[#ECFDF3] text-lvl1">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.v1"></span>
+                <span>L1 Normal</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-hairline space-y-1.5">
+            <div class="font-bold text-ink">Simbol Peta</div>
+            <div class="grid grid-cols-2 gap-1.5 text-ink tabular-nums">
+              <div class="flex items-center gap-1.5">
+                <span class="w-[19px] h-[19px] rounded-full border-2 border-dashed border-lvl3 bg-lvl3/15 shrink-0"></span>
+                <span>Radius Resmi</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.cluster"></span>
+                <span>Gugus L1</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.landslide"></span>
+                <span>Longsor</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="w-[19px] h-[19px] flex items-center justify-center shrink-0">
+                  <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626] border-[1.5px] border-white shadow-xs"></span>
+                </span>
+                <span>Letusan (VEN)</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.qMinor"></span>
+                <span>Gempa M &lt;5</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.qModerate"></span>
+                <span>Gempa M 5–5.9</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <span class="inline-flex shrink-0" v-html="LEGEND_SYMBOLS.qMajor"></span>
+                <span>Gempa M ≥6</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-2 border-t border-hairline">
+            <details
+              v-if="activeWmsLegends.length"
+              :open="activeWmsLegends.length === 1"
+              class="group"
+            >
+              <summary
+                class="cursor-pointer list-none flex items-center justify-between font-bold text-ink hover:text-[#0F6E56]"
+              >
+                <span>Skala Warna WMS ({{ activeWmsLegends.length }})</span>
+                <span
+                  class="ms-icon !text-[17px] text-slatex transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                >
+                  expand_more
+                </span>
+              </summary>
+              <div class="mt-2 space-y-2">
+                <div
+                  v-for="leg in activeWmsLegends"
+                  :key="leg.layer"
+                  class="p-1.5 rounded-lg bg-[#F7F6F2] border border-hairline space-y-1"
+                >
+                  <div class="text-[11px] font-semibold text-ink">{{ leg.label }}</div>
+                  <div
+                    v-if="wmsLegendErrors[leg.layer]"
+                    class="text-[11px] text-slatex italic bg-white rounded p-1.5 border border-hairline"
+                  >
+                    Legenda WMS tidak termuat.
+                  </div>
+                  <div v-else class="bg-white rounded p-1 border border-hairline">
+                    <img
+                      :src="leg.url"
+                      :alt="leg.label"
+                      class="max-w-full max-h-32 object-contain"
+                      loading="lazy"
+                      @error="wmsLegendErrors[leg.layer] = true"
+                    />
+                  </div>
+                </div>
+              </div>
+            </details>
+            <p v-else class="text-[11px] text-slatex leading-snug">
+              Nyalakan KRB, Longsor, Gempa, atau Tsunami untuk melihat skala warna PVMBG.
+            </p>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- BOTTOM-RIGHT GPS, RESET & ZOOM CONTROLS -->
-    <div class="absolute bottom-3 right-3 z-20 flex flex-col gap-1.5">
+    <!-- Standalone Centered Auto-Dismiss Layer Toasts -->
+    <div
+      :class="[
+        'absolute left-1/2 -translate-x-1/2 z-25 flex flex-col items-center pointer-events-none max-w-[calc(100%-7.5rem)]',
+        'top-14 lg:top-auto lg:bottom-3',
+      ]"
+    >
+      <TransitionGroup
+        name="layer-toast"
+        tag="div"
+        class="flex flex-col-reverse items-center gap-1.5 w-full pointer-events-none"
+      >
+        <div
+          v-for="toast in layerToasts"
+          :key="toast.id"
+          class="pointer-events-auto bg-white/95 backdrop-blur-sm border border-[#E2E0D8] text-ink text-[11.5px] leading-snug px-3 py-1.5 rounded-xl shadow-float flex items-center gap-2 max-w-full"
+          @mouseenter="pauseLayerToast(toast.id)"
+          @mouseleave="resumeLayerToast(toast.id)"
+        >
+          <span :class="['w-2 h-2 rounded-full shrink-0', toast.dotColor]"></span>
+          <span class="min-w-0 truncate">
+            <strong class="font-bold text-[#1C1F1D]">{{ toast.title }}</strong>
+            <span class="text-[#575B58]"> — {{ toast.desc }}</span>
+          </span>
+          <button
+            type="button"
+            :aria-label="`Tutup notifikasi ${toast.label}`"
+            title="Tutup"
+            class="text-slatex hover:text-ink flex items-center justify-center shrink-0 cursor-pointer"
+            @click="dismissLayerToast(toast.id)"
+          >
+            <span class="ms-icon !text-[15px]" aria-hidden="true">close</span>
+          </button>
+        </div>
+      </TransitionGroup>
+    </div>
+
+    <!-- Vertical North Compass, GPS, Reset & Zoom Stack (Top-Right below Layer trigger on <1024px, Bottom-Right on >=1024px) -->
+    <div
+      :class="[
+        'absolute z-20 flex flex-col gap-1.5 ps-panel-transition',
+        'top-[60px] lg:top-auto lg:bottom-3',
+        rightControlsOffsetClass,
+      ]"
+    >
+      <!-- Indikator Kompas Arah Utara (U) Minimalis -->
+      <div
+        role="img"
+        aria-label="Penunjuk arah Utara di atas"
+        tabindex="0"
+        data-tip="Utara di atas (U / T / S / B)"
+        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white/95 backdrop-blur-sm border border-[#E2E0D8] shadow-float flex flex-col items-center justify-center select-none"
+      >
+        <svg viewBox="0 0 28 28" class="w-6 h-6" aria-hidden="true">
+          <text
+            x="14"
+            y="7.5"
+            text-anchor="middle"
+            font-size="7.5"
+            font-weight="800"
+            fill="#181A19"
+            font-family="'JetBrains Mono', monospace"
+          >
+            U
+          </text>
+          <polygon points="14,9.5 10.5,18 14,16.5 17.5,18" fill="#B42318" />
+          <polygon points="14,25.5 10.5,18 14,19.5 17.5,18" fill="#C4C7C4" />
+          <circle cx="14" cy="18" r="1.2" fill="#FFFFFF" />
+        </svg>
+      </div>
       <button
         type="button"
-        title="Deteksi Lokasi GPS Saya"
-        aria-label="Deteksi Lokasi GPS Saya"
+        aria-label="Deteksi lokasi GPS saya"
+        data-tip="Lokasi GPS saya"
         :disabled="store.gpsLocating"
         :class="
           store.selectedArea?.id === 'custom-map-point' && store.selectedArea?.sourceType === 'gps'
-            ? 'w-9 h-9 rounded-xl bg-basalt text-white border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
-            : 'w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md border border-black/5 shadow-float flex items-center justify-center text-slatex hover:text-basalt hover:border-basalt/40 transition-colors cursor-pointer disabled:opacity-60'
+            ? 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-basalt text-white border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
+            : 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer disabled:opacity-60'
         "
         @click="store.locateMyGpsInDesaTab()"
       >
-        <svg
-          v-if="store.gpsLocating"
-          class="w-4 h-4 animate-spin"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
+        <span
+          :class="['ms-icon !text-[20px]', store.gpsLocating ? 'animate-spin' : '']"
+          aria-hidden="true"
         >
-          <path d="M21 12a9 9 0 1 1-6.219-8.56" />
-        </svg>
-        <svg
-          v-else
-          class="w-4 h-4"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          stroke-width="2"
-        >
-          <circle cx="12" cy="12" r="3" />
-          <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
-        </svg>
+          {{ store.gpsLocating ? 'progress_activity' : 'my_location' }}
+        </span>
       </button>
+
       <button
         type="button"
-        title="Reset Peta & Hapus Titik Lokasi"
-        aria-label="Reset Peta dan Hapus Titik Lokasi"
-        class="w-9 h-9 rounded-xl bg-white/95 backdrop-blur-md border border-black/5 shadow-float flex items-center justify-center text-slatex hover:text-lvl4 hover:border-lvl4/40 transition-colors cursor-pointer"
+        aria-label="Reset peta dan hapus titik lokasi"
+        data-tip="Reset peta"
+        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer"
         @click="store.resetMapView()"
       >
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-          <path d="M3 3v5h5" />
-        </svg>
+        <span class="ms-icon !text-[20px]" aria-hidden="true">restart_alt</span>
       </button>
+
       <div
-        class="bg-white/95 backdrop-blur-md border border-black/5 rounded-xl shadow-float flex flex-col overflow-hidden text-ink"
+        class="bg-white border border-hairline rounded-[10px] shadow-float flex flex-col text-ink"
       >
         <button
           type="button"
-          title="Perbesar peta"
           aria-label="Perbesar peta"
-          class="w-9 h-9 flex items-center justify-center hover:bg-paper border-b border-hairline font-bold text-base cursor-pointer"
+          data-tip="Perbesar peta"
+          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-t-[9px] flex items-center justify-center hover:bg-paper border-b border-hairline cursor-pointer"
           @click="store.zoomMap(1)"
         >
-          +
+          <span class="ms-icon !text-[20px]" aria-hidden="true">add</span>
         </button>
         <button
           type="button"
-          title="Perkecil peta"
           aria-label="Perkecil peta"
-          class="w-9 h-9 flex items-center justify-center hover:bg-paper font-bold text-base cursor-pointer"
+          data-tip="Perkecil peta"
+          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-b-[9px] flex items-center justify-center hover:bg-paper cursor-pointer"
           @click="store.zoomMap(-1)"
         >
-          −
+          <span class="ms-icon !text-[20px]" aria-hidden="true">remove</span>
         </button>
       </div>
-    </div>
+      </div>
   </div>
 </template>
+
+<style scoped>
+.layer-toast-enter-active,
+.layer-toast-leave-active {
+  transition: opacity 180ms ease, transform 180ms ease;
+}
+
+.layer-toast-move {
+  transition: transform 180ms ease;
+}
+
+.layer-toast-enter-from,
+.layer-toast-leave-to {
+  opacity: 0;
+  transform: translateY(6px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .layer-toast-enter-active,
+  .layer-toast-leave-active,
+  .layer-toast-move {
+    transition: none;
+  }
+}
+</style>

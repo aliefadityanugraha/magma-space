@@ -4,6 +4,8 @@ import {
   adaptVolcanoList,
   adaptVenList,
   adaptVonaList,
+  adaptVolcanoVisualList,
+  adaptVarHistoryList,
   extractCollection,
 } from '../adapters/magmaAdapter'
 import volcanoVarSnapshot from '@/features/education/data/volcanoVarSnapshot.json'
@@ -165,6 +167,32 @@ export const volcanoApi = {
       MAGMA_ENDPOINTS.VOLCANO.VONA,
       { ...config, params: { page, ...(config.params || {}) } },
       adaptVonaList,
+    )
+  },
+
+  /** GET /api/v2/volcano/var/:code -> riwayat laporan VAR per gunung api (terbaru dulu) */
+  getVarHistory(code, { version = 'v2', page = 1, ...config } = {}) {
+    return getClient(version).get(
+      `${MAGMA_ENDPOINTS.VOLCANO.VAR}/${encodeURIComponent(String(code || '').toUpperCase())}`,
+      { ...config, params: { page, ...(config.params || {}) } },
+      adaptVarHistoryList,
+    )
+  },
+
+  /** GET /api/v2/volcano/visual?volcano_code=CODE&page=0&size=20 -> daftar CCTV/IRCAM/Thermal resmi */
+  getVisualList(code, { version = 'v2', page = 0, size = 20, ...config } = {}) {
+    return getClient(version).get(
+      MAGMA_ENDPOINTS.VOLCANO.VISUAL,
+      {
+        ...config,
+        params: {
+          volcano_code: String(code || '').toUpperCase(),
+          page,
+          size,
+          ...(config.params || {}),
+        },
+      },
+      adaptVolcanoVisualList,
     )
   },
 }
