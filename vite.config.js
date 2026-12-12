@@ -19,6 +19,9 @@ export default defineConfig(({ mode }) => {
       },
     },
     server: {
+      host: '[IP_ADDRESS]',
+      port: 5173,
+      strictPort: true,
       proxy: {
         '/api': {
           target: magmaTarget,
