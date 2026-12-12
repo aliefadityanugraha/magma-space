@@ -1,7 +1,9 @@
-<script setup></script>
+<script setup>
+import EmergencyBagStage3D from '../components/emergency-bag/EmergencyBagStage3D.vue'
+</script>
 
 <template>
-  <section class="space-y-4">
-    <h1 class="text-2xl font-bold">Tas Siaga</h1>
-  </section>
+  <div class="relative m-0 h-[calc(100dvh-52px)] w-full overflow-hidden bg-slate-100 p-0 text-slate-900">
+    <EmergencyBagStage3D />
+  </div>
 </template>

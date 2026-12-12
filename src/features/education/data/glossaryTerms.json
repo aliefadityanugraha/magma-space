@@ -1,0 +1,2705 @@
+{
+  "meta": {
+    "title": "Glosarium Kebencanaan Geologi (PVMBG / MAGMA Indonesia)",
+    "version": "1.0.0",
+    "categories": [
+      {
+        "id": "ERUPSI_VULKANIK",
+        "label": "Erupsi & Produk Vulkanik"
+      },
+      {
+        "id": "GERAKAN_TANAH",
+        "label": "Gerakan Tanah & Longsor"
+      },
+      {
+        "id": "GEMPA_TSUNAMI",
+        "label": "Gempa Vulkanik & Tsunami"
+      },
+      {
+        "id": "HIDROGEOKIMIA",
+        "label": "Hidrogeokimia & Gas"
+      },
+      {
+        "id": "PEMANTAUAN_INDERJA",
+        "label": "Pemantauan & Penginderaan Jauh"
+      },
+      {
+        "id": "STATUS_ZONASI",
+        "label": "Status, Zonasi & Mitigasi"
+      }
+    ]
+  },
+  "terms": [
+    {
+      "id": "awan-panas-guguran",
+      "letter": "A",
+      "title": "Awan Panas Guguran",
+      "synonyms": [
+        "Wedhus Gembel",
+        "Pyroclastic Density Current"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "awan-panas",
+      "pinPos": {
+        "x": -3.1,
+        "y": 3.8,
+        "z": 1.8
+      },
+      "camPos": {
+        "x": -9.2,
+        "y": 6.8,
+        "z": 8.8
+      },
+      "targetPos": {
+        "x": -3.1,
+        "y": 2.9,
+        "z": 1.8
+      },
+      "definition": "Aliran material vulkanik yang bergerak dengan cepat dan cenderung mengikuti posisi terendah topografi (yaitu lembah), disebabkan karena ketidakstabilan material vulkanik di lereng gunung api.",
+      "reference": null,
+      "normal": {
+        "x": -0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "awan-panas",
+      "letter": "A",
+      "title": "Awan Panas",
+      "synonyms": [
+        "Awan panas letusan",
+        "Aliran piroklastik"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Istilah lain yang digunakan untuk aliran piroklastik, yakni suspensi material vulkanik panas dan gas yang bergerak cepat menuruni lereng gunung api.",
+      "reference": null
+    },
+    {
+      "id": "active-degassing",
+      "letter": "A",
+      "title": "Active Degassing",
+      "synonyms": [
+        "Pelepasan Gas Aktif"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pelepasan gas vulkanik pada saat terjadi hembusan atau letusan.",
+      "reference": "G. Tamburello, A. Aiuppa, E.P. Kantzas, A.J.S. McGonigle, M. Ripepe (2012) Passive vs. active degassing modes at an open-vent volcano (Stromboli, Italy), Earth and Planetary Science Letters 359–360, 106-116"
+    },
+    {
+      "id": "air-dilute-klorida-bikarbonat",
+      "letter": "A",
+      "title": "Air Dilute Klorida-Bikarbonat",
+      "synonyms": [],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe air yang dihasilkan dari pengenceran air klorida, baik oleh air tanah atau air bikarbonat, dan dihasilkan pada mata air sistem temperatur rendah. Tipe air ini memiliki pH netral, berkisar pada pH 6 – 8 dan umumnya dijumpai pada zona peripheral (outflow).",
+      "reference": "Nicholson K. (1993) Water Chemistry. In: Geothermal Fluids. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-642-77844-5_2"
+    },
+    {
+      "id": "air-sulfat",
+      "letter": "A",
+      "title": "Air Sulfat",
+      "synonyms": [
+        "Acid Sulfate Water"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe air yang dihasilkan dari hasil pengembunan (kondensasi) gas-gas magmatik yang berada di daerah dekat permukaan pada topografi jauh di atas muka air tanah dan di atas zona pendidihan. Anion utama dari jenis air ini adalah sulfat yang terbentuk dari proses oksidasi hidrogen sulfida yang mengalami kondensasi dan menghasilkan pH air yang rendah (asam).",
+      "reference": "Nicholson K. (1993) Water Chemistry. In: Geothermal Fluids. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-642-77844-5_2"
+    },
+    {
+      "id": "air-klorida",
+      "letter": "A",
+      "title": "Air Klorida",
+      "synonyms": [
+        "Alkali klorida",
+        "Netral-klorida"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sering disebut alkali klorida atau netral-klorida merupakan tipe air pada sistem temperatur tinggi. Konsentrasi klorida yang tinggi berasal dari reservoir dalam.",
+      "reference": "Nicholson K. (1993) Water Chemistry. In: Geothermal Fluids. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-642-77844-5_2"
+    },
+    {
+      "id": "area-sumber",
+      "letter": "A",
+      "title": "Area Sumber",
+      "synonyms": [
+        "Source Area"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "area-sumber",
+      "pinPos": {
+        "x": 5.1,
+        "y": 4.2,
+        "z": 0.3
+      },
+      "camPos": {
+        "x": 10.8,
+        "y": 7.6,
+        "z": 8.6
+      },
+      "targetPos": {
+        "x": 5.1,
+        "y": 3.4,
+        "z": 0.5
+      },
+      "definition": "Daerah dimana tanah menjadi terbongkar dan berubah sendiri menjadi aliran debris.",
+      "reference": null,
+      "normal": {
+        "x": 0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "area-pengendapan",
+      "letter": "A",
+      "title": "Area Pengendapan",
+      "synonyms": [
+        "Deposition Area"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah ketika aliran debris sampai pada lereng yang kemiringannya landai, maka akan terjadi pengendapan.",
+      "reference": null
+    },
+    {
+      "id": "analisis-risiko-bencana-gerakan-tanah",
+      "letter": "A",
+      "title": "Analisis Risiko Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Analisis hubungan antara tinggi lereng dan sudut lereng yang aman terhadap gerakan tanah berdasarkan sifat keteknikannya.",
+      "reference": null
+    },
+    {
+      "id": "bencana-gunung-api",
+      "letter": "B",
+      "title": "Bencana Gunung Api",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Bencana alam akibat erupsi gunung api.",
+      "reference": null
+    },
+    {
+      "id": "bahaya-primer",
+      "letter": "B",
+      "title": "Bahaya Primer",
+      "synonyms": [
+        "Primary Volcanic Hazard"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Bahaya yang diakibatkan secara langsung oleh produk erupsi gunung api, yaitu: aliran lava, aliran piroklastik, jatuhan piroklastik (lontaran batu pijar dan hujan abu), gas beracun, dan lahar letusan.",
+      "reference": null
+    },
+    {
+      "id": "bahaya-sekunder",
+      "letter": "B",
+      "title": "Bahaya Sekunder",
+      "synonyms": [
+        "Secondary Volcanic Hazard"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Bahaya yang diakibatkan secara tidak langsung oleh produk erupsi gunung api, seperti: lahar dan longsoran gunung api.",
+      "reference": null
+    },
+    {
+      "id": "bregada-gunung-api",
+      "letter": "B",
+      "title": "Bregada Gunung Api",
+      "synonyms": [],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Satuan stratigrafi gunung api yang mencakup sebaran endapan/batuan gunung api hasil letusan yang terdiri dari dua atau lebih Khuluk Gunung Api atau yang berhubungan dengan pembentukan kaldera. Bregada Gunung Api lazimnya dipetakan dengan skala 1:100.000 atau lebih besar.",
+      "reference": "Sandi Stratigrafi Indonesia (1996) - https://www.iagi.or.id/wp-content/uploads/2012/04/Sandi-Stratigrafi-Indonesia-1996.pdf"
+    },
+    {
+      "id": "busur-gunung-api",
+      "letter": "B",
+      "title": "Busur Gunung Api",
+      "synonyms": [
+        "Volcanic Arc"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Satuan stratigrafi gunung api yang terdiri dari kumpulan Khuluk, Bregada, dan Manggala gunung api yang mempunyai kedudukan tektonik yang sama dan lazimnya dapat dipetakan dengan skala 1:1.000.000 atau lebih besar.",
+      "reference": "Sandi Stratigrafi Indonesia (1996) - https://www.iagi.or.id/wp-content/uploads/2012/04/Sandi-Stratigrafi-Indonesia-1996.pdf"
+    },
+    {
+      "id": "bicarbonate-waters",
+      "letter": "B",
+      "title": "Bicarbonate Waters",
+      "synonyms": [
+        "Fluida bikarbonat"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Bicarbonate waters atau fluida bikarbonat. Sering disebut sebagai tipe air kaya CO2 yang umumnya dijumpai di zona peripheral dengan pH mendekati netral akibat reaksi dengan batuan sekitarnya.",
+      "reference": "Nicholson K. (1993) Water Chemistry. In: Geothermal Fluids. Springer, Berlin, Heidelberg. https://doi.org/10.1007/978-3-642-77844-5_2"
+    },
+    {
+      "id": "bongkah",
+      "letter": "B",
+      "title": "Bongkah",
+      "synonyms": [
+        "Boulder"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Merupakan pecahan dari batuan dasar berdiameter 25 – 30 cm.",
+      "reference": null
+    },
+    {
+      "id": "bidang-longsor",
+      "letter": "B",
+      "title": "Bidang Longsor (Bidang Runtuh)",
+      "synonyms": [
+        "Bidang runtuh",
+        "Slip surface"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "bidang-longsor",
+      "pinPos": {
+        "x": 5.4,
+        "y": 2.9,
+        "z": 1.2
+      },
+      "camPos": {
+        "x": 11.0,
+        "y": 6.0,
+        "z": 8.8
+      },
+      "targetPos": {
+        "x": 5.3,
+        "y": 2.4,
+        "z": 1.2
+      },
+      "definition": "Permukaan bidang longsor yang merupakan bagian terbawah dari material bergerak atau permukaan yang merupakan batas dari material yang bergerak dan diam.",
+      "reference": null,
+      "normal": {
+        "x": 0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "bencana-gerakan-tanah",
+      "letter": "B",
+      "title": "Bencana Gerakan Tanah",
+      "synonyms": [
+        "Bencana Tanah Longsor"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Peristiwa gerakan tanah yang diakibatkan oleh proses geologis dan/atau oleh ulah manusia, mengakibatkan korban dan penderitaan manusia, kerugian harta benda, kerusakan lingkungan hidup, sarana dan prasarana, serta mengganggu tata kehidupan dan penghidupan masyarakat.",
+      "reference": null
+    },
+    {
+      "id": "batuan-dasar",
+      "letter": "B",
+      "title": "Batuan Dasar",
+      "synonyms": [
+        "Bedrock",
+        "Batuan insitu"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Batuan yang masih berada di tempat aslinya (insitu), biasanya menyebar baik ke arah vertikal maupun horizontal.",
+      "reference": null
+    },
+    {
+      "id": "conduit",
+      "letter": "C",
+      "title": "Conduit (Konduit)",
+      "synonyms": [
+        "Konduit",
+        "Pipa kepundan"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "conduit",
+      "pinPos": {
+        "x": 0.0,
+        "y": 2.4,
+        "z": 6.2
+      },
+      "camPos": {
+        "x": 0.0,
+        "y": 3.2,
+        "z": 16.0
+      },
+      "targetPos": {
+        "x": 0.0,
+        "y": 2.0,
+        "z": 5.5
+      },
+      "definition": "Alur vertikal dalam bumi yang merupakan jalan magma menuju ke permukaan.",
+      "reference": null,
+      "normal": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+      }
+    },
+    {
+      "id": "deposit",
+      "letter": "D",
+      "title": "Deposit (Endapan)",
+      "synonyms": [
+        "Endapan"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Material yang terakumulasi oleh proses alam.",
+      "reference": null
+    },
+    {
+      "id": "dike",
+      "letter": "D",
+      "title": "Dike (Retas)",
+      "synonyms": [
+        "Retas"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "dike",
+      "pinPos": {
+        "x": -1.8,
+        "y": -0.8,
+        "z": 7.9
+      },
+      "camPos": {
+        "x": -3.8,
+        "y": 0.8,
+        "z": 16.5
+      },
+      "targetPos": {
+        "x": -1.6,
+        "y": -0.9,
+        "z": 7.4
+      },
+      "definition": "Pelamparan aliran lava/magma yang memotong lapisan batuan umumnya mendekati vertikal, terbentuk oleh injeksi magma yang mengisi ke dalam retakan/rekahan bumi.",
+      "reference": "Sigurdsson, H., et al., 2020, Encyclopedia of Volcanoes; San Diego: Academic Press",
+      "normal": {
+        "x": 0,
+        "y": 0,
+        "z": 1
+      }
+    },
+    {
+      "id": "deformasi-gunung-api",
+      "letter": "D",
+      "title": "Deformasi Gunung Api",
+      "synonyms": [
+        "Volcanic Deformation"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Perubahan bentuk, posisi dan dimensi gunung api akibat pergerakan magma.",
+      "reference": null
+    },
+    {
+      "id": "deflasi",
+      "letter": "D",
+      "title": "Deflasi",
+      "synonyms": [
+        "Deflation"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Menurunnya permukaan tubuh gunung api akibat penurunan tekanan pada kantung magma.",
+      "reference": null
+    },
+    {
+      "id": "danau-kawah",
+      "letter": "D",
+      "title": "Danau Kawah",
+      "synonyms": [
+        "Danau kaldera",
+        "Crater lake"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "kubah-lava",
+      "pinPos": {
+        "x": 0.0,
+        "y": 7.55,
+        "z": -1.0
+      },
+      "camPos": {
+        "x": 4.8,
+        "y": 11.2,
+        "z": 7.2
+      },
+      "targetPos": {
+        "x": 0.0,
+        "y": 6.9,
+        "z": -1.0
+      },
+      "definition": "Danau yang terbentuk akibat penurunan dasar kawah atau kaldera yang kemudian terisi oleh air meteorik. Dapat terjadi pada gunung api yang masih aktif ataupun yang sudah tidak aktif lagi; air danau bisa bersifat netral maupun asam.",
+      "reference": "http://worldlandforms.com/landforms/crater-lake/",
+      "normal": {
+        "x": 0,
+        "y": 0.9,
+        "z": 0.3
+      }
+    },
+    {
+      "id": "double-bounce-scattering",
+      "letter": "D",
+      "title": "Double Bounce Scattering / Multiple Scattering",
+      "synonyms": [
+        "Hamburan pantulan ganda"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan dari pemantul sudut dihedral, seperti hamburan tanah dan cabang pohon yang memiliki permukaan pemantul dengan bahan dielektrik yang berbeda.",
+      "reference": "Panjaitan, J. L. M. (2018): Analisis Morfologi Kawah Gunung Agung dan Tutupan Produk Vulkanik dengan Data Sentinel-1A, Institut Teknologi Bandung."
+    },
+    {
+      "id": "data-citra",
+      "letter": "D",
+      "title": "Data Citra",
+      "synonyms": [
+        "Citra penginderaan jauh"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gambaran objek yang direkam dari hasil interaksi gelombang elektromagnetik yang dipantulkan dan dipancarkan objek yang direkam detektor pada alat (sensor).",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api: Pendekatan Fisis dan Observasi geologi Lapangan, ITB Press, Institut Teknologi Bandung, Bandung."
+    },
+    {
+      "id": "doas",
+      "letter": "D",
+      "title": "Differential Optical Absorption Spectroscopy (DOAS)",
+      "synonyms": [
+        "DOAS"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Metode penentuan kuantitatif konsentrasi gas vulkanik berdasarkan absorpsi spesifik gas vulkanik pada daerah UV dan sinar tampak.",
+      "reference": "Platt, U., Stutz, J. (2008): Differential Optical Absorption Spectroscopy. Springer."
+    },
+    {
+      "id": "diferensiasi-magma",
+      "letter": "D",
+      "title": "Diferensiasi Magma",
+      "synonyms": [
+        "Proses FARM"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Berbagai proses kimia yang dialami magma selama terjadinya pelelehan parsial, pendinginan, emplasemen, atau erupsi. Penyebab utama perubahan komposisi magma adalah pendinginan dan kontaminasi (asimilasi batuan induk, pencampuran magma). Mekanisme ini biasa disebut proses FARM (Fractional Crystallization, Assimilation, Replenishment, Magma mixing).",
+      "reference": "Hugh, ed. (1911). \"Petrology\". Encyclopædia Britannica (11th ed.). Cambridge University Press."
+    },
+    {
+      "id": "debris-avalanche",
+      "letter": "D",
+      "title": "Debris Avalanche",
+      "synonyms": [
+        "Longsoran puing gunung api"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Endapan yang terbentuk sebagai akibat longsoran tubuh gunung api ketika lereng yang tidak stabil runtuh dan puing-puing tertransport menjauh dari lereng. Terbagi menjadi longsoran puing dingin (ketidakstabilan lereng) dan panas (aktivitas vulkanik/injeksi magma).",
+      "reference": "McGraw-Hill Encyclopedia of Science & Technology, 11th Edition, ISBN 9780071778343, 2012"
+    },
+    {
+      "id": "erupsi-sentral",
+      "letter": "E",
+      "title": "Erupsi Sentral",
+      "synonyms": [
+        "Central Eruption"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Erupsi gunung api yang terpusat pada suatu tempat (kepundan utama).",
+      "reference": null
+    },
+    {
+      "id": "erupsi-magmatik",
+      "letter": "E",
+      "title": "Erupsi Magmatik",
+      "synonyms": [
+        "Magmatic Eruption"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Erupsi gunung api yang terjadi semata-mata oleh kegiatan magma yang menerobos ke permukaan bumi, dimana bahan utama yang dikeluarkan berasal langsung dari magma (dapat berupa erupsi eksplosif, efusif, atau campuran).",
+      "reference": null
+    },
+    {
+      "id": "episodik",
+      "letter": "E",
+      "title": "Episodik",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pengukuran yang dilakukan dalam selang waktu tertentu.",
+      "reference": null
+    },
+    {
+      "id": "edm",
+      "letter": "E",
+      "title": "EDM (Electronic Distance Measurement)",
+      "synonyms": [
+        "Electronic Distance Measurement"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pengukuran jarak dengan menggunakan prinsip kerja kecepatan pantulan cahaya (laser).",
+      "reference": null
+    },
+    {
+      "id": "endapan-talus-colluvial",
+      "letter": "E",
+      "title": "Endapan Talus / Colluvial",
+      "synonyms": [
+        "Endapan koluvial"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tanah residual yang terbentuk oleh pelapukan tanah dan batuan induknya yang bergerak ke bawah lereng oleh gravitasi pada lereng dengan kemiringan tajam.",
+      "reference": null
+    },
+    {
+      "id": "endapan-alluvial",
+      "letter": "E",
+      "title": "Endapan Alluvial",
+      "synonyms": [
+        "Endapan sungai"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Endapan hasil aktivitas sungai.",
+      "reference": null
+    },
+    {
+      "id": "endapan-danau",
+      "letter": "E",
+      "title": "Endapan Danau",
+      "synonyms": [
+        "Lacustrine deposit"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Umumnya berupa material berbutir halus yang diendapkan di dasar danau.",
+      "reference": null
+    },
+    {
+      "id": "endapan-eolian",
+      "letter": "E",
+      "title": "Endapan Eolian",
+      "synonyms": [
+        "Aeolian deposit"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Endapan yang terangkut oleh angin.",
+      "reference": null
+    },
+    {
+      "id": "endapan-residual",
+      "letter": "E",
+      "title": "Endapan Residual",
+      "synonyms": [
+        "Tanah residual"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tanah residual yang terbentuk oleh pelapukan secara mekanis dan kimia dari batuan induknya.",
+      "reference": null
+    },
+    {
+      "id": "elastisitas",
+      "letter": "E",
+      "title": "Elastisitas",
+      "synonyms": [],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sifat lentur suatu benda dalam menahan tekanan dan tarikan.",
+      "reference": null
+    },
+    {
+      "id": "frekuensi",
+      "letter": "F",
+      "title": "Frekuensi",
+      "synonyms": [],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Banyaknya gelombang dalam satu detik.",
+      "reference": null
+    },
+    {
+      "id": "foliasi-batuan",
+      "letter": "F",
+      "title": "Foliasi Batuan",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Karakteristik beberapa batuan (metamorf) yang struktur mineralnya tersusun dalam pelat-pelat sejajar.",
+      "reference": null
+    },
+    {
+      "id": "faktor-penyebab-gerakan-tanah",
+      "letter": "F",
+      "title": "Faktor Penyebab Terjadinya Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lima faktor utama pemicu gerakan tanah: (1) Kondisi geologi (batuan dan struktur geologi), (2) Morfologi/kemiringan lereng, (3) Curah hujan, (4) Vegetasi penutup dan penggunaan lahan, serta (5) Aktivitas manusia.",
+      "reference": null
+    },
+    {
+      "id": "fumarola",
+      "letter": "F",
+      "title": "Fumarola",
+      "synonyms": [
+        "Fumarole",
+        "Fumerol"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "fumarola",
+      "pinPos": {
+        "x": 1.9,
+        "y": 5.9,
+        "z": -0.2
+      },
+      "camPos": {
+        "x": 6.8,
+        "y": 8.4,
+        "z": 5.6
+      },
+      "targetPos": {
+        "x": 1.9,
+        "y": 5.2,
+        "z": -0.2
+      },
+      "definition": "Lubang di kerak bumi yang mengeluarkan uap air dan gas gunung api seperti karbon dioksida, sulfur dioksida, hidrogen klorida, dan hidrogen sulfida ketika air sangat panas mendidih saat tekanannya turun.",
+      "reference": "Chisholm, Hugh, ed. (1911). \"Fumarole\". Encyclopædia Britannica. 11 (11th ed.). Cambridge University Press. pp. 300–301.",
+      "normal": {
+        "x": 0,
+        "y": 0.9,
+        "z": 0.3
+      }
+    },
+    {
+      "id": "gunung-api",
+      "letter": "G",
+      "title": "Gunung Api",
+      "synonyms": [
+        "Volcano"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gunung yang umumnya berbentuk kerucut dan mempunyai lubang kepundan (atau bekas lubang kepundan) tempat keluarnya magma ke permukaan bumi, yang berasal dari peleburan mantel atau kulit bumi.",
+      "reference": null
+    },
+    {
+      "id": "gunung-api-strato",
+      "letter": "G",
+      "title": "Gunung Api Strato",
+      "synonyms": [
+        "Stratovolcano"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gunung api yang tersusun atas perselingan endapan piroklastika dan aliran lava.",
+      "reference": null
+    },
+    {
+      "id": "gunung-api-perisai",
+      "letter": "G",
+      "title": "Gunung Api Perisai",
+      "synonyms": [
+        "Shield volcano"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gunung api yang tersusun oleh perlapisan leleran atau aliran lava encer sehingga membentuk morfologi seperti perisai.",
+      "reference": null
+    },
+    {
+      "id": "gunung-api-tidak-aktif",
+      "letter": "G",
+      "title": "Gunung Api Tidak Aktif",
+      "synonyms": [],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gunung api yang tidak tercatat / tidak diketahui sejarah erupsinya di masa lalu.",
+      "reference": null
+    },
+    {
+      "id": "gps",
+      "letter": "G",
+      "title": "GPS (Global Positioning System)",
+      "synonyms": [
+        "Global Positioning System"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Teknik survei yang menggunakan sinyal dari rangkaian satelit buatan untuk menentukan posisi di permukaan bumi.",
+      "reference": "Sigurdsson, H., et al., 2020, Encyclopedia of Volcanoes; San Diego: Academic Press"
+    },
+    {
+      "id": "graben",
+      "letter": "G",
+      "title": "Graben",
+      "synonyms": [
+        "Nendatan tektonik"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Bentuk morfologi negatif (nendatan) yang diakibatkan oleh amblasnya blok di antara dua rekahan yang relatif sejajar.",
+      "reference": null
+    },
+    {
+      "id": "gempa-vulkanik-dalam",
+      "letter": "G",
+      "title": "Gempa Vulkanik Dalam (Tipe A)",
+      "synonyms": [
+        "Volcanic-Tectonic (VT) Earthquake"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gempa di bawah gunung api pada kedalaman 1 sampai 20 km akibat magma yang naik ke permukaan disertai rekahan-rekahan, dengan ciri utama waktu tiba gelombang P dan S yang jelas.",
+      "reference": null
+    },
+    {
+      "id": "gempa-vulkanik-dangkal",
+      "letter": "G",
+      "title": "Gempa Vulkanik Dangkal (Tipe B)",
+      "synonyms": [],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gempa vulkanik dengan kedalaman kurang dari 1 km dari kawah gunung api aktif; gerakan awalnya cukup jelas namun waktu tiba gelombang S tidak jelas dan bermagnituda kecil.",
+      "reference": null
+    },
+    {
+      "id": "gempa-tremor",
+      "letter": "G",
+      "title": "Gempa Tremor",
+      "synonyms": [
+        "Volcanic Tremor"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gempa menerus yang terjadi di sekitar gunung api dan berasosiasi dengan pergerakan magma atau fluida hidrotermal.",
+      "reference": null
+    },
+    {
+      "id": "gempa-letusan",
+      "letter": "G",
+      "title": "Gempa Letusan",
+      "synonyms": [
+        "Explosion Earthquake"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gempa yang diakibatkan oleh terjadinya letusan; amplituda maksimumnya mencerminkan magnituda letusan dengan gerakan awal ke atas (push/up).",
+      "reference": null
+    },
+    {
+      "id": "hujan-abu",
+      "letter": "H",
+      "title": "Hujan Abu",
+      "synonyms": [
+        "Ashfall",
+        "Jatuhan piroklastik halus"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "hujan-abu",
+      "pinPos": {
+        "x": 3.0,
+        "y": 9.1,
+        "z": -1.0
+      },
+      "camPos": {
+        "x": 9.4,
+        "y": 12.0,
+        "z": 9.8
+      },
+      "targetPos": {
+        "x": 2.6,
+        "y": 8.8,
+        "z": -1.0
+      },
+      "definition": "Hujan material jatuhan yang terdiri dari material lepas berukuran butir lempung sampai pasir halus.",
+      "reference": null,
+      "normal": {
+        "x": 0,
+        "y": 0.9,
+        "z": 0.3
+      }
+    },
+    {
+      "id": "hujan-lumpur",
+      "letter": "H",
+      "title": "Hujan Lumpur",
+      "synonyms": [
+        "Mud rain"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hujan material jatuhan yang terjadi bila abu bercampur air di udara kemudian jatuh bersama-sama sebagai hujan, atau terjadi bila gunung api berdanau kawah meletus.",
+      "reference": null
+    },
+    {
+      "id": "hot-springs",
+      "letter": "H",
+      "title": "Hot Springs (Mata Air Panas)",
+      "synonyms": [
+        "Mata air panas"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Mata air alamiah bersuhu di atas 37°C yang dipanaskan proses geotermal bawah permukaan dan sering mengendapkan mineral seperti travertine atau belerang.",
+      "reference": "https://openei.org/wiki/Hot_Springs"
+    },
+    {
+      "id": "hamburan-non-selective",
+      "letter": "H",
+      "title": "Hamburan Non-Selective",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan (scattering) yang terjadi jika diameter partikel atmosfer lebih besar dari ukuran panjang gelombang sinar yang berinteraksi (umumnya 5 – 100 µm pada sinar tampak hingga inframerah dekat).",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "hamburan-mie",
+      "letter": "H",
+      "title": "Hamburan Mie",
+      "synonyms": [
+        "Mie scattering"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan (scattering) yang terjadi jika diameter partikel atmosfer sama dengan ukuran panjang gelombang sinar yang berinteraksi, seperti debu, kabut, dan asap.",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "hamburan-rayleigh",
+      "letter": "H",
+      "title": "Hamburan Rayleigh",
+      "synonyms": [
+        "Rayleigh scattering"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan (scattering) yang terjadi jika diameter partikel atmosfer lebih kecil dari panjang gelombang sinar yang berinteraksi, seperti nitrogen, oksigen, dan ozon.",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "hiposenter",
+      "letter": "H",
+      "title": "Hiposenter",
+      "synonyms": [
+        "Hypocenter",
+        "Fokus gempa"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Titik di dalam bumi yang menjadi pusat gempa bumi, dinyatakan dalam koordinat lintang, bujur, dan kedalaman.",
+      "reference": null
+    },
+    {
+      "id": "inflasi",
+      "letter": "I",
+      "title": "Inflasi",
+      "synonyms": [
+        "Inflation"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Penaikan permukaan tubuh gunung api akibat kenaikan tekanan pada kantung magma.",
+      "reference": null
+    },
+    {
+      "id": "insar",
+      "letter": "I",
+      "title": "InSAR (Interferometry Synthetic Aperture Radar)",
+      "synonyms": [
+        "InSAR"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Metode pengolahan SAR dengan menggabungkan dua atau lebih interferometri citra SAR untuk memperoleh informasi pergeseran Line-of-Sight (LOS) sebagai indikasi adanya deformasi permukaan bumi.",
+      "reference": "https://repository.its.ac.id/43028/"
+    },
+    {
+      "id": "indeks-plastisitas",
+      "letter": "I",
+      "title": "Indeks Plastisitas",
+      "synonyms": [
+        "Plasticity Index"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Menyatakan interval kadar air dimana tanah tetap dalam kondisi plastis, dan juga menyatakan jumlah relatif partikel lempung dalam tanah.",
+      "reference": null
+    },
+    {
+      "id": "isoseismal",
+      "letter": "I",
+      "title": "Isoseismal",
+      "synonyms": [],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah atau lokasi dengan tingkat kerusakan yang sama akibat goncangan gempa bumi.",
+      "reference": null
+    },
+    {
+      "id": "intrusi",
+      "letter": "I",
+      "title": "Intrusi",
+      "synonyms": [
+        "Plutonik"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Terobosan batuan beku yang telah menjadi kristal dari suatu sistem magma di bawah permukaan bumi sebelum mencapai permukaan.",
+      "reference": "Philpotts, Anthony R.; Ague, Jay J. (2009). Principles of igneous and metamorphic petrology (2nd ed.). Cambridge University Press."
+    },
+    {
+      "id": "intensitas-gempa-bumi",
+      "letter": "I",
+      "title": "Intensitas Gempa Bumi",
+      "synonyms": [
+        "Skala MMI"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Besarnya goncangan dan jenis kerusakan di tempat pengamatan akibat gempa yang bergantung pada jarak dari hiposenter.",
+      "reference": null
+    },
+    {
+      "id": "ignimbrite",
+      "letter": "I",
+      "title": "Ignimbrite (Ignimbrit)",
+      "synonyms": [
+        "Endapan aliran piroklastik"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Endapan arus kerapatan piroklastik berkomposisi asam yang terbentuk sebagai hasil erupsi eksplosif, tersusun dari campuran abu vulkanik (tuf) dan lapili batu apung dengan fragmen litik.",
+      "reference": "Branney, M. J.; Kokelaar, B. P. (2002). Pyroclastic Density Currents and the Sedimentation of Ignimbrites. Bath: The Geological Society."
+    },
+    {
+      "id": "jaringan-seismometer",
+      "letter": "J",
+      "title": "Jaringan Seismometer",
+      "synonyms": [
+        "Seismic Network"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sebaran peralatan pencatat gempa bumi yang diatur dalam formasi tertentu di sekitar gunung api atau zona sesar.",
+      "reference": null
+    },
+    {
+      "id": "jarak-miring",
+      "letter": "J",
+      "title": "Jarak Miring",
+      "synonyms": [
+        "Slope distance"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Jarak antara dua titik ukur dinyatakan dalam gradien (sudut) garis.",
+      "reference": null
+    },
+    {
+      "id": "jarak-datar",
+      "letter": "J",
+      "title": "Jarak Datar",
+      "synonyms": [
+        "Horizontal distance"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Jarak antara dua titik ukur dinyatakan dalam ketinggian topografi yang sama.",
+      "reference": null
+    },
+    {
+      "id": "jenis-gerakan-tanah",
+      "letter": "J",
+      "title": "Jenis Gerakan Tanah",
+      "synonyms": [
+        "Klasifikasi Varnes"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Meliputi Longsoran (rotasi/translasi), Aliran (massa tanah terdorong air di lembah), Jatuhan (batu/tanah jatuh bebas di tebing terjal), Robohan (blok bergerak pada satu tumpuan), dan Gabungan.",
+      "reference": null
+    },
+    {
+      "id": "jenis-gelombang-gempa-bumi",
+      "letter": "J",
+      "title": "Jenis Gelombang Gempa Bumi",
+      "synonyms": [
+        "Body wave & Surface wave"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Terdiri dari Gelombang Badan (Gelombang P longitudinal ±6 km/detik dan Gelombang S transversal ±4 km/detik) serta Gelombang Permukaan (Gelombang Love dan Gelombang Rayleigh).",
+      "reference": null
+    },
+    {
+      "id": "jarak-landaan-inundansi",
+      "letter": "J",
+      "title": "Jarak Landaan / Inundansi",
+      "synonyms": [
+        "Inundation distance"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Jarak jangkauan maksimal tsunami ke arah darat yang diukur dari garis pantai, dipengaruhi oleh muara sungai lebar/lurus, pantai landai tanpa vegetasi penghalang, serta bentuk teluk sempit.",
+      "reference": null
+    },
+    {
+      "id": "juvenile",
+      "letter": "J",
+      "title": "Juvenile",
+      "synonyms": [
+        "Tephra segar"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Partikel magma berupa piroklastik (tephra) yang dilontarkan dari erupsi gunung api atau kawah yang telah melalui proses transport melalui udara atau bawah air.",
+      "reference": "http://volcano.oregonstate.edu/glossary/, Oregon State University Glossary."
+    },
+    {
+      "id": "kondisi-darurat-gunung-api",
+      "letter": "K",
+      "title": "Kondisi Darurat Gunung Api",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Suatu kondisi terjadinya gejala peningkatan kegiatan gunung api yang sangat cepat dan mengindikasikan terjadinya erupsi yang menimbulkan ancaman bagi masyarakat atau terjadi erupsi tanpa gejala awal yang jelas.",
+      "reference": null
+    },
+    {
+      "id": "krb-gunung-api-iii",
+      "letter": "K",
+      "title": "Kawasan Rawan Bencana Gunung Api III",
+      "synonyms": [
+        "KRB III"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kawasan yang sangat berpotensi terlanda awan panas, aliran lava, lontaran batu pijar, guguran lava, dan/atau gas beracun.",
+      "reference": null
+    },
+    {
+      "id": "krb-gunung-api-ii",
+      "letter": "K",
+      "title": "Kawasan Rawan Bencana Gunung Api II",
+      "synonyms": [
+        "KRB II"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kawasan yang berpotensi terlanda awan panas, aliran lava, lontaran batu pijar, guguran lava, hujan abu lebat, hujan lumpur panas, aliran lahar, dan/atau gas beracun.",
+      "reference": null
+    },
+    {
+      "id": "krb-gunung-api-i",
+      "letter": "K",
+      "title": "Kawasan Rawan Bencana Gunung Api I",
+      "synonyms": [
+        "KRB I"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kawasan yang berpotensi terlanda lahar, tertimpa material jatuhan berupa hujan abu, dan/atau air dengan keasaman tinggi. Apabila letusan membesar, berpotensi terlanda perluasan awan panas dan hujan abu lebat.",
+      "reference": null
+    },
+    {
+      "id": "karakteristik-gunung-api",
+      "letter": "K",
+      "title": "Karakteristik Gunung Api",
+      "synonyms": [],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sifat atau ciri khas suatu gunung api ditinjau dari sifat erupsinya.",
+      "reference": null
+    },
+    {
+      "id": "khuluk-gunung-api",
+      "letter": "K",
+      "title": "Khuluk Gunung Api",
+      "synonyms": [],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kumpulan batuan/endapan yang dihasilkan oleh satu atau lebih titik erupsi yang membentuk satu tubuh gunung api dan lazimnya dapat dipetakan dengan skala 1:50.000 atau lebih besar.",
+      "reference": "Sandi Stratigrafi Indonesia (1996) - https://www.iagi.or.id/wp-content/uploads/2012/04/Sandi-Stratigrafi-Indonesia-1996.pdf"
+    },
+    {
+      "id": "kondisi-bencana-gerakan-tanah",
+      "letter": "K",
+      "title": "Kondisi Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Penjelasan tentang kondisi gerakan tanah yang meliputi luas, posisi terhadap bukit (berada di lereng atas, tengah atau bawah) dan posisi permukiman terhadap lereng perbukitan.",
+      "reference": null
+    },
+    {
+      "id": "kondisi-penggunaan-lahan",
+      "letter": "K",
+      "title": "Kondisi Penggunaan Lahan",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Keadaan pemanfaatan lahan pada saat dilakukan pemeriksaan.",
+      "reference": null
+    },
+    {
+      "id": "kondisi-air",
+      "letter": "K",
+      "title": "Kondisi Air",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kondisi curah hujan, mata air, air permukaan (saluran air, genangan air, sungai), air bawah tanah, kedalaman muka air tanah, dan kondisi saluran air sebelum dan selama gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "korban-bencana-gerakan-tanah",
+      "letter": "K",
+      "title": "Korban Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Korban yang ditimbulkan akibat kejadian gerakan tanah yang meliputi korban manusia, hewan ternak, rumah, bangunan, lahan pertanian, serta sarana dan prasarana yang rusak.",
+      "reference": null
+    },
+    {
+      "id": "lontaran-batu",
+      "letter": "L",
+      "title": "Lontaran Batu (Pijar)",
+      "synonyms": [
+        "Bom gunung api",
+        "Volcanic bomb"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pecahan batuan gunung api, berupa bom gunung api atau bongkah batu gunung api yang dilontarkan pada saat gunung api meletus.",
+      "reference": null
+    },
+    {
+      "id": "longsoran-gunung-api",
+      "letter": "L",
+      "title": "Longsoran Gunung Api",
+      "synonyms": [
+        "Sector collapse"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Peristiwa longsornya tubuh gunung api yang terjadi bersamaan dengan letusan gunung api, sehingga dapat mengakibatkan kehancuran pada daerah landaannya.",
+      "reference": null
+    },
+    {
+      "id": "lava-tali",
+      "letter": "L",
+      "title": "Lava Tali",
+      "synonyms": [
+        "Pahoehoe lava"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lava yang permukaannya membeku membentuk lipatan berpilin seperti tali.",
+      "reference": null
+    },
+    {
+      "id": "lava-bongkah",
+      "letter": "L",
+      "title": "Lava Bongkah",
+      "synonyms": [
+        "Block lava"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lava yang hancur akibat kekar-kekar tidak beraturan menjadi batuan berbongkah bersegi banyak.",
+      "reference": null
+    },
+    {
+      "id": "lava-bantal",
+      "letter": "L",
+      "title": "Lava Bantal",
+      "synonyms": [
+        "Pillow lava"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lava yang masuk ke dalam lingkungan berair akan membeku cepat membentuk struktur membulat seperti bantal.",
+      "reference": null
+    },
+    {
+      "id": "lahar-hujan",
+      "letter": "L",
+      "title": "Lahar Hujan (Sekunder)",
+      "synonyms": [
+        "Lahar dingin",
+        "Rain-triggered lahar"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "lahar",
+      "pinPos": {
+        "x": -6.4,
+        "y": 0.9,
+        "z": 4.8
+      },
+      "camPos": {
+        "x": -9.8,
+        "y": 5.4,
+        "z": 12.6
+      },
+      "targetPos": {
+        "x": -6.4,
+        "y": 0.4,
+        "z": 4.8
+      },
+      "definition": "Aliran material berupa campuran air hujan dan material lepas berbagai ukuran yang berasal dari kegiatan gunung api.",
+      "reference": null,
+      "normal": {
+        "x": -0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "lahar-letusan",
+      "letter": "L",
+      "title": "Lahar Letusan (Primer)",
+      "synonyms": [
+        "Primary lahar"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lahar yang terbentuk akibat letusan pada gunung api berdanau kawah. Sangat berbahaya karena dapat terjadi sewaktu-waktu bersamaan dengan letusan gunung api dan melanda permukiman di sepanjang lembah sungai.",
+      "reference": null
+    },
+    {
+      "id": "lokasi-bencana-gerakan-tanah",
+      "letter": "L",
+      "title": "Lokasi Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lokasi yang terlanda bencana gerakan tanah yang berisi informasi administratif (kampung/dusun, desa/kelurahan, kecamatan, kabupaten/kota, dan provinsi).",
+      "reference": null
+    },
+    {
+      "id": "longsoran-berurutan",
+      "letter": "L",
+      "title": "Longsoran Berurutan",
+      "synonyms": [
+        "Successive slips"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Deretan dari sejumlah longsoran rotasional dangkal yang terjadi secara berurutan pada lereng retak-retak.",
+      "reference": null
+    },
+    {
+      "id": "loess",
+      "letter": "L",
+      "title": "Loess",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Endapan lanau dengan butiran seragam yang terbentuk oleh pengaruh angin.",
+      "reference": null
+    },
+    {
+      "id": "monitoring-gunung-api",
+      "letter": "M",
+      "title": "Monitoring Gunung Api",
+      "synonyms": [
+        "Pemantauan gunung api",
+        "Pengamatan gunung api"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Upaya pengamatan aktivitas gunung api melalui metode pengamatan baik secara visual maupun instrumental.",
+      "reference": null
+    },
+    {
+      "id": "mitigasi-bencana-gunung-api",
+      "letter": "M",
+      "title": "Mitigasi Bencana Gunung Api",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Serangkaian upaya untuk mengurangi risiko bencana, baik melalui pembangunan fisik maupun penyadaran dan peningkatan kemampuan menghadapi ancaman bencana erupsi gunung api.",
+      "reference": null
+    },
+    {
+      "id": "mud-pool",
+      "letter": "M",
+      "title": "Mud Pool",
+      "synonyms": [
+        "Mudpot",
+        "Mud volcano"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Salah satu bentuk mata air panas atau fumarol yang mengandung air serta menghasilkan bualan air di kolam yang didominasi oleh lumpur dan lempung.",
+      "reference": "https://openei.org/wiki/Mudpots,_Mud_Pools,_or_Mud_Volcanoes"
+    },
+    {
+      "id": "multi-gas",
+      "letter": "M",
+      "title": "Multi-component Gas Analyzer System (Multi-GAS)",
+      "synonyms": [
+        "Multi-GAS"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Instrumen pengukuran in-situ gas vulkanik, seperti CO2, SO2, dan H2S yang dilengkapi dengan sensor tekanan dan kelembaban.",
+      "reference": "Di Napoli R, Aiuppa A, Allard P. (2014) First Multi-GAS based characterisation of the Boiling Lake volcanic gas. Ann. Geophys. 56(5):S0559."
+    },
+    {
+      "id": "manggala-gunung-api",
+      "letter": "M",
+      "title": "Manggala Gunung Api",
+      "synonyms": [],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Satuan stratigrafi gunung api yang mencakup sebaran batuan/endapan hasil letusan gunung api yang mempunyai lebih dari satu kaldera dan lebih dari satu Bregada Gunung Api, lazim dipetakan dalam skala 1:100.000 atau lebih besar.",
+      "reference": "Sandi Stratigrafi Indonesia (1996) - https://www.iagi.or.id/wp-content/uploads/2012/04/Sandi-Stratigrafi-Indonesia-1996.pdf"
+    },
+    {
+      "id": "muck",
+      "letter": "M",
+      "title": "Muck",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lapisan tipis campuran tanah berair dengan material organik.",
+      "reference": null
+    },
+    {
+      "id": "mitigasi-bencana-gerakan-tanah",
+      "letter": "M",
+      "title": "Mitigasi Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Serangkaian upaya untuk mengurangi risiko bencana gerakan tanah, baik melalui pembangunan fisik maupun penyadaran dan peningkatan kemampuan menghadapi ancaman bencana gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "melange",
+      "letter": "M",
+      "title": "Melange",
+      "synonyms": [
+        "Bancuh"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Massa batuan produk geotektonik yang terdiri dari campuran blok batuan kuat dengan ukuran bervariasi, terwujud dalam matriks tanah yang lemah.",
+      "reference": null
+    },
+    {
+      "id": "material-pindahan",
+      "letter": "M",
+      "title": "Material Pindahan",
+      "synonyms": [
+        "Displaced material"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Material yang berpindah dari tempat asalnya oleh gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "mata-air",
+      "letter": "M",
+      "title": "Mata Air",
+      "synonyms": [
+        "Spring"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pelepasan air tanah yang tampak di permukaan.",
+      "reference": null
+    },
+    {
+      "id": "nab-psd",
+      "letter": "N",
+      "title": "Nilai Ambang Batas Paparan Singkat (PSD)",
+      "synonyms": [
+        "STEL"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kadar zat kimia di udara tempat kerja yang tidak boleh dilampaui agar tenaga kerja yang terpapar pada periode singkat (tidak lebih dari 15 menit) masih dapat menerimanya tanpa iritasi atau kerusakan jaringan tubuh.",
+      "reference": null
+    },
+    {
+      "id": "nab-ktd",
+      "letter": "N",
+      "title": "Nilai Ambang Batas Kadar Tertinggi Diperkenankan (KTD)",
+      "synonyms": [
+        "Ceiling limit"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kadar zat kimia di udara yang tidak boleh dilampaui meskipun dalam waktu sekejap.",
+      "reference": null
+    },
+    {
+      "id": "nilai-ambang-batas",
+      "letter": "N",
+      "title": "Nilai Ambang Batas (NAB)",
+      "synonyms": [
+        "Threshold Limit Value"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Standar faktor bahaya di tempat kerja sebagai pedoman pengendalian agar tenaga kerja masih dapat menghadapinya tanpa gangguan kesehatan untuk waktu tidak lebih dari 8 jam sehari atau 40 jam seminggu.",
+      "reference": null
+    },
+    {
+      "id": "objek-bencana-gunung-api",
+      "letter": "O",
+      "title": "Objek Bencana Gunung Api",
+      "synonyms": [
+        "Elemen terpapar"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Manusia, harta benda, dan lingkungannya dalam kawasan rawan bencana gunung api.",
+      "reference": null
+    },
+    {
+      "id": "outgassing",
+      "letter": "O",
+      "title": "Outgassing",
+      "synonyms": [],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lepasnya gas-gas vulkanik ke atmosfer.",
+      "reference": "Cassidy, M., Manga, M., Cashman, K. et al. Controls on explosive-effusive volcanic eruption styles. Nat Commun 9, 2839 (2018)."
+    },
+    {
+      "id": "objek-bencana-gerakan-tanah",
+      "letter": "O",
+      "title": "Objek Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Manusia, harta benda dan lingkungannya dalam kawasan rawan bencana gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "obsidian",
+      "letter": "O",
+      "title": "Obsidian",
+      "synonyms": [
+        "Gelas vulkanik"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gelas vulkanik alami yang terbentuk ketika lava felsik berkadar silika tinggi yang dikeluarkan dari gunung api mendingin sangat cepat dengan pertumbuhan kristal yang minimal.",
+      "reference": "Ericson, J.E. et al. (1975) Chemical and physical properties of obsidian: a naturally occurring glass. Journal of Non-Crystalline Solids, 17(1): 129–142."
+    },
+    {
+      "id": "preparasi",
+      "letter": "P",
+      "title": "Preparasi",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kegiatan persiapan yang dilakukan sebelum pelaksanaan pemeriksaan lapangan maupun laboratorium.",
+      "reference": null
+    },
+    {
+      "id": "presisi",
+      "letter": "P",
+      "title": "Presisi",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tingkat kedekatan nilai hasil ukuran/hitungan satu terhadap yang lainnya.",
+      "reference": null
+    },
+    {
+      "id": "potensi-risiko-bencana",
+      "letter": "P",
+      "title": "Potensi Risiko Bencana",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kemungkinan terjadinya kerugian yang ditimbulkan akibat bencana pada suatu wilayah dalam kurun waktu tertentu berupa kematian, luka, sakit, jiwa terancam, hilangnya rasa aman, mengungsi, kerusakan harta dan gangguan kegiatan masyarakat.",
+      "reference": null
+    },
+    {
+      "id": "peta-risiko-bencana-gunung-api",
+      "letter": "P",
+      "title": "Peta Risiko Bencana Gunung Api",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Peta yang menunjukkan tingkat risiko suatu objek bencana terhadap ancaman erupsi gunung api.",
+      "reference": null
+    },
+    {
+      "id": "pengurangan-risiko-bencana-gunung-api",
+      "letter": "P",
+      "title": "Pengurangan Risiko Bencana Gunung Api",
+      "synonyms": [
+        "PRB Gunung Api"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Suatu upaya mengurangi risiko bencana erupsi gunung api di dalam kawasan rawan bencana.",
+      "reference": null
+    },
+    {
+      "id": "pyroclastic-surge",
+      "letter": "P",
+      "title": "Pyroclastic Surge",
+      "synonyms": [
+        "Piroklastik surge"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Suatu campuran dari bahan padat dan gas, mempunyai rapat massa rendah dan bergerak dengan kecepatan tinggi secara turbulen di atas permukaan.",
+      "reference": null
+    },
+    {
+      "id": "pengamat-gunung-api",
+      "letter": "P",
+      "title": "Pengamat Gunung Api",
+      "synonyms": [
+        "Petugas Pos PGA"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pelaksana teknis yang mempunyai tugas dan tanggung jawab melakukan pengamatan kegiatan gunung api secara menerus di pos pengamatan gunung api dan memberikan pelayanan jasa terbatas di wilayah masing-masing.",
+      "reference": null
+    },
+    {
+      "id": "polarisasi-hv",
+      "letter": "P",
+      "title": "Polarisasi HV",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe polarisasi radar yang mengirim sinyal horizontal dan menerima sinyal vertikal.",
+      "reference": "Giuli D. (1986): Polarization diversity in RADAR. IEEE, 74(2), 245-269."
+    },
+    {
+      "id": "polarisasi-vh",
+      "letter": "P",
+      "title": "Polarisasi VH",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe polarisasi radar yang mengirim sinyal vertikal dan menerima sinyal horizontal.",
+      "reference": "Giuli D. (1986): Polarization diversity in RADAR. IEEE, 74(2), 245-269."
+    },
+    {
+      "id": "polarisasi-hh",
+      "letter": "P",
+      "title": "Polarisasi HH",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe polarisasi radar yang mengirim dan menerima sinyal horizontal.",
+      "reference": "Giuli D. (1986): Polarization diversity in RADAR. IEEE, 74(2), 245-269."
+    },
+    {
+      "id": "rover",
+      "letter": "R",
+      "title": "Rover",
+      "synonyms": [
+        "Titik ukur bergerak"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Titik ukur pemantauan deformasi yang dianggap berubah posisinya.",
+      "reference": null
+    },
+    {
+      "id": "reflektor",
+      "letter": "R",
+      "title": "Reflektor",
+      "synonyms": [
+        "Prisma reflektor"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Cermin prisma untuk memantulkan sinar pengukuran jarak (EDM/Total Station).",
+      "reference": null
+    },
+    {
+      "id": "rhyolite",
+      "letter": "R",
+      "title": "Rhyolite (Riolit)",
+      "synonyms": [
+        "Riolit"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Batuan beku luar yang bersifat asam dengan kandungan SiO2 sekitar 65 – 75%.",
+      "reference": null
+    },
+    {
+      "id": "referens",
+      "letter": "R",
+      "title": "Referens",
+      "synonyms": [
+        "Titik ikat tetap"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Titik ukur yang dianggap tetap sebagai acuan pemantauan deformasi.",
+      "reference": null
+    },
+    {
+      "id": "resolusi-temporal",
+      "letter": "R",
+      "title": "Resolusi Temporal",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Frekuensi perekaman ulang kembali ke daerah yang sama pada rentang waktu tertentu (dinyatakan dalam jam atau hari).",
+      "reference": "Oktaviani, A. dan Yarjohan (2016): Perbandingan resolusi spasial, temporal, dan radiometrik serta kendalanya, Jurnal Enggano 1(2): 74 – 79."
+    },
+    {
+      "id": "resolusi-spasial",
+      "letter": "R",
+      "title": "Resolusi Spasial",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Ukuran terkecil obyek di lapangan yang dapat terekam pada data digital maupun pada citra (dinyatakan dalam piksel).",
+      "reference": "Oktaviani, A. dan Yarjohan (2016): Perbandingan resolusi spasial, temporal, dan radiometrik serta kendalanya, Jurnal Enggano 1(2): 74 – 79."
+    },
+    {
+      "id": "resolusi-radiometrik",
+      "letter": "R",
+      "title": "Resolusi Radiometrik",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kemampuan sensor dalam mencatat respon spektral objek dan mengubahnya menjadi angka digital (Digital Number) yang dinyatakan dalam bit.",
+      "reference": "Oktaviani, A. dan Yarjohan (2016): Perbandingan resolusi spasial, temporal, dan radiometrik serta kendalanya, Jurnal Enggano 1(2): 74 – 79."
+    },
+    {
+      "id": "robohan",
+      "letter": "R",
+      "title": "Robohan",
+      "synonyms": [
+        "Topple"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gerakan material roboh yang biasanya terjadi pada lereng batuan sangat terjal sampai tegak yang mempunyai bidang-bidang ketidakmenerusan relatif vertikal.",
+      "reference": null
+    },
+    {
+      "id": "risiko-bencana-gerakan-tanah",
+      "letter": "R",
+      "title": "Risiko Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Potensi kerugian yang disebabkan oleh ancaman bahaya gerakan tanah pada suatu wilayah dan kurun waktu tertentu.",
+      "reference": null
+    },
+    {
+      "id": "rekomendasi-teknis-penanggulangan",
+      "letter": "R",
+      "title": "Rekomendasi Teknis Penanggulangan",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Saran dan upaya mengurangi, meniadakan, dan merehabilitasi korban maupun lokasi bencana gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "seismograf",
+      "letter": "S",
+      "title": "Seismograf",
+      "synonyms": [
+        "Seismometer",
+        "Seismogram"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Alat pencatat gempa, sedangkan hasil rekaman seismograf disebut seismogram.",
+      "reference": null
+    },
+    {
+      "id": "seismologi-gunung-api",
+      "letter": "S",
+      "title": "Seismologi Gunung Api",
+      "synonyms": [
+        "Volcano Seismology"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Ilmu yang mempelajari gempa yang terkait dengan aktivitas gunung api.",
+      "reference": null
+    },
+    {
+      "id": "sop-tingkat-aktivitas-gunung-api",
+      "letter": "S",
+      "title": "SOP Tingkat Aktivitas Gunung Api",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Standar prosedur kerja dalam menentukan tingkat kegiatan gunung api beserta alur penyampaian informasinya.",
+      "reference": null
+    },
+    {
+      "id": "sistem-peringatan-dini-gunung-api",
+      "letter": "S",
+      "title": "Sistem Peringatan Dini Gunung Api",
+      "synonyms": [
+        "Volcano Early Warning System"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Serangkaian kegiatan pemberian peringatan sesegera mungkin kepada masyarakat melalui pemerintah daerah tentang kemungkinan terjadinya bencana gunung api oleh Badan Geologi, Kementerian ESDM.",
+      "reference": null
+    },
+    {
+      "id": "sipat-datar",
+      "letter": "S",
+      "title": "Sipat Datar",
+      "synonyms": [
+        "Levelling"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Pengukuran beda tinggi/jarak dengan menggunakan prinsip pembacaan rambu ukur.",
+      "reference": null
+    },
+    {
+      "id": "siklus-vulkanik",
+      "letter": "S",
+      "title": "Siklus Vulkanik",
+      "synonyms": [
+        "Volcanic cycle"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Istilah umum untuk menggambarkan periode kenaikan aktivitas gunung api.",
+      "reference": null
+    },
+    {
+      "id": "sejarah-letusan",
+      "letter": "S",
+      "title": "Sejarah Letusan",
+      "synonyms": [
+        "Eruption history"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kejadian erupsi yang pernah tercatat oleh manusia.",
+      "reference": null
+    },
+    {
+      "id": "sampel",
+      "letter": "S",
+      "title": "Sampel (Conto)",
+      "synonyms": [
+        "Conto"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Contoh (gas, cairan, atau padatan) yang diambil dari lapangan untuk dianalisis di laboratorium.",
+      "reference": null
+    },
+    {
+      "id": "surface-scattering",
+      "letter": "S",
+      "title": "Surface Scattering",
+      "synonyms": [
+        "Hamburan permukaan"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan tunggal yang terjadi dari permukaan datar sehingga tidak ada pemantul lain.",
+      "reference": "Panjaitan, J. L. M. (2018): Analisis Morfologi Kawah Gunung Agung dan Tutupan Produk Vulkanik dengan Data Sentinel-1A, Institut Teknologi Bandung."
+    },
+    {
+      "id": "sun-synchronous-polar-orbit",
+      "letter": "S",
+      "title": "Sun-Synchronous Polar Orbit",
+      "synonyms": [
+        "Orbit polar sinkron matahari"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Satelit memiliki orbit polar dengan arah orbit utara-selatan dan kedudukan satelit hampir tetap terhadap matahari.",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "sensor-aktif",
+      "letter": "S",
+      "title": "Sensor Aktif",
+      "synonyms": [
+        "Active sensor"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sensor penginderaan jauh yang menghasilkan sumber energinya sendiri (contoh: radar/SAR).",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "sensor-pasif",
+      "letter": "S",
+      "title": "Sensor Pasif",
+      "synonyms": [
+        "Passive sensor"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Sensor dengan sumber energi berasal dari luar sensor, seperti penggunaan energi matahari atau sumber panas alami lainnya.",
+      "reference": "Saepuloh, A. (2019): Prinsip dan Aplikasi Penginderaan Jauh Geologi Gunung Api, ITB Press."
+    },
+    {
+      "id": "tipe-saint-vincent",
+      "letter": "T",
+      "title": "Tipe Saint-Vincent",
+      "synonyms": [
+        "Erupsi Tipe Saint-Vincent"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tipe erupsi eksplosif pada gunung api berdanau kawah dimana bahan semburan jatuh kembali ke kawah dan mengarahkan awan panas menerjang ke hampir semua arah tubuh gunung api.",
+      "reference": null
+    },
+    {
+      "id": "tipe-gunung-api",
+      "letter": "T",
+      "title": "Tipe Gunung Api (Tipe A, B, C)",
+      "synonyms": [
+        "Klasifikasi gunung api Indonesia"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Klasifikasi gunung api di Indonesia berdasarkan sejarah erupsi: Tipe-A (pernah erupsi magmatik sesudah 1600 M, 79 gunung), Tipe-B (belum erupsi magmatik lagi sesudah 1600 M namun masih bergejala solfatara, 29 gunung), dan Tipe-C (erupsi tidak tercatat dalam sejarah namun ada lapangan fumarola/solfatara lemah, 21 gunung).",
+      "reference": null
+    },
+    {
+      "id": "total-station",
+      "letter": "T",
+      "title": "Total Station",
+      "synonyms": [],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Peralatan survei optik-elektronik untuk mengukur jarak miring, jarak datar, dan sudut secara terpadu.",
+      "reference": null
+    },
+    {
+      "id": "tsunami-gunung-api",
+      "letter": "T",
+      "title": "Tsunami Gunung Api",
+      "synonyms": [
+        "Volcanic tsunami"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "tsunami",
+      "pinPos": {
+        "x": 9.4,
+        "y": 2.1,
+        "z": 1.8
+      },
+      "camPos": {
+        "x": 16.0,
+        "y": 6.0,
+        "z": 10.6
+      },
+      "targetPos": {
+        "x": 9.4,
+        "y": 0.9,
+        "z": 1.6
+      },
+      "definition": "Gelombang pasang air laut dan danau yang terjadi akibat masuknya material hasil erupsi gunung api (atau runtuhan tubuh gunung api) ke dalam air laut atau danau.",
+      "reference": null,
+      "normal": {
+        "x": 0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "titik-ukur",
+      "letter": "T",
+      "title": "Titik Ukur (Benchmark)",
+      "synonyms": [
+        "Benchmark"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tugu atau pilar fisik yang menjadi titik ikat referensi pengukuran di lapangan.",
+      "reference": null
+    },
+    {
+      "id": "tingkat-aktivitas-gunung-api",
+      "letter": "T",
+      "title": "Tingkat Aktivitas Gunung Api",
+      "synonyms": [
+        "Status gunung api"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tingkat aktivitas yang mencerminkan potensi ancaman erupsi gunung api yang diklasifikasikan dari tingkat rendah ke tinggi, yaitu Normal (Level I), Waspada (Level II), Siaga (Level III), dan Awas (Level IV).",
+      "reference": null
+    },
+    {
+      "id": "tingkat-aktivitas-normal",
+      "letter": "T",
+      "title": "Tingkat Aktivitas Normal (Level I)",
+      "synonyms": [
+        "Status Normal"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Berdasarkan pengamatan visual dan/atau instrumental teramati fluktuasi, tetapi tidak memperlihatkan peningkatan kegiatan. Ancaman bahaya berupa gas beracun tetap dapat terjadi di pusat erupsi.",
+      "reference": null
+    },
+    {
+      "id": "tingkat-aktivitas-waspada",
+      "letter": "T",
+      "title": "Tingkat Aktivitas Waspada (Level II)",
+      "synonyms": [
+        "Status Waspada"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Mulai teramati atau terekam gejala peningkatan aktivitas gunung api. Pada beberapa gunung api dapat terjadi erupsi yang menimbulkan ancaman bahaya di sekitar pusat erupsi.",
+      "reference": null
+    },
+    {
+      "id": "tingkat-aktivitas-siaga",
+      "letter": "T",
+      "title": "Tingkat Aktivitas Siaga (Level III)",
+      "synonyms": [
+        "Status Siaga"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Teramati peningkatan kegiatan yang semakin nyata atau dapat berupa erupsi yang mengancam daerah sekitar pusat erupsi, tetapi belum mengancam permukiman di sekitar gunung api.",
+      "reference": null
+    },
+    {
+      "id": "tingkat-aktivitas-awas",
+      "letter": "T",
+      "title": "Tingkat Aktivitas Awas (Level IV)",
+      "synonyms": [
+        "Status Awas"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Peningkatan kegiatan yang semakin nyata atau erupsi yang dapat mengancam permukiman di sekitar gunung api sehingga memerlukan tindakan evakuasi segera.",
+      "reference": null
+    },
+    {
+      "id": "ujung-kaki-bidang-longsor",
+      "letter": "U",
+      "title": "Ujung Kaki Bidang Longsor",
+      "synonyms": [
+        "Toe of surface of rupture"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "ujung-kaki-longsor",
+      "pinPos": {
+        "x": 5.8,
+        "y": 1.5,
+        "z": 2.4
+      },
+      "camPos": {
+        "x": 11.4,
+        "y": 4.8,
+        "z": 9.6
+      },
+      "targetPos": {
+        "x": 5.7,
+        "y": 1.1,
+        "z": 2.3
+      },
+      "definition": "Perpotongan antara bagian terbawah dari bidang longsor dan permukaan tanah asli.",
+      "reference": null,
+      "normal": {
+        "x": 0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    },
+    {
+      "id": "ujung-kaki",
+      "letter": "U",
+      "title": "Ujung Kaki (Longsoran)",
+      "synonyms": [
+        "Toe"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Batas bagian terbawah dari material yang bergerak pada kejadian gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "ujung-bawah",
+      "letter": "U",
+      "title": "Ujung Bawah (Longsoran)",
+      "synonyms": [
+        "Tip"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Titik pada bagian kaki longsoran yang letaknya paling jauh dari puncak longsoran.",
+      "reference": null
+    },
+    {
+      "id": "vulkanologi",
+      "letter": "V",
+      "title": "Vulkanologi",
+      "synonyms": [
+        "Volcanology"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Ilmu yang mempelajari gunung api, lava, magma, serta fenomena geologi, geofisika, dan geokimia terkait (vulkanisme).",
+      "reference": "Robert Decker and Barbara Decker, Volcanoes, 4th ed., W. H. Freeman, 2005, ISBN 0-7167-8929-9"
+    },
+    {
+      "id": "vulkanik-swarm",
+      "letter": "V",
+      "title": "Vulkanik Swarm",
+      "synonyms": [
+        "Volcanic earthquake swarm"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Rentetan kejadian gempa vulkanik yang terjadi secara beruntun dalam waktu singkat.",
+      "reference": null
+    },
+    {
+      "id": "vesikel",
+      "letter": "V",
+      "title": "Vesikel",
+      "synonyms": [
+        "Vesicle"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Rongga gelembung yang membeku dalam batuan vulkanik, terbentuk saat magma membeku di sekitar gelembung gas.",
+      "reference": null
+    },
+    {
+      "id": "vent",
+      "letter": "V",
+      "title": "Vent (Kepundan)",
+      "synonyms": [
+        "Lubang kepundan"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Lubang atau kepundan di permukaan gunung api dimana material vulkanik tererupsikan.",
+      "reference": null
+    },
+    {
+      "id": "vakum",
+      "letter": "V",
+      "title": "Vakum",
+      "synonyms": [
+        "Vacuum"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Kondisi hampa udara.",
+      "reference": null
+    },
+    {
+      "id": "vei",
+      "letter": "V",
+      "title": "VEI (Volcanic Explosivity Index)",
+      "synonyms": [
+        "Indeks Eksplosivitas Gunung Api"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Ukuran relatif daya ledak erupsi gunung api berskala logaritmik 0 hingga 8 berdasarkan volume material piroklastik, ketinggian kolom erupsi, dan durasi letusan (Skala 0 efusif <100 m³ hingga Skala 8 mega-kolosal/supervolcano >1.000 km³).",
+      "reference": "Newhall, Christopher G.; Self, Stephen (1982). \"The Volcanic Explosivity Index (VEI)\". Journal of Geophysical Research. 87 (C2): 1231–1238."
+    },
+    {
+      "id": "volume-diffusion-scattering",
+      "letter": "V",
+      "title": "Volume Diffusion Scattering",
+      "synonyms": [
+        "Hamburan volume"
+      ],
+      "category": "PEMANTAUAN_INDERJA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Hamburan yang berkaitan dengan hamburan acak total (misalnya pada kanopi vegetasi rapat), dimana gelombang yang terhambur sepenuhnya tidak terpolarisasi.",
+      "reference": "Panjaitan, J. L. M. (2018): Analisis Morfologi Kawah Gunung Agung dan Tutupan Produk Vulkanik dengan Data Sentinel-1A, Institut Teknologi Bandung."
+    },
+    {
+      "id": "volcanic-degassing",
+      "letter": "V",
+      "title": "Volcanic Degassing",
+      "synonyms": [],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Proses pemisahan gas-gas vulkanik dari larutan magma yang diawali dengan nukleasi gelembung, pertumbuhan gelembung gas, dan penggabungan gelembung gas.",
+      "reference": "Cassidy, M., Manga, M., Cashman, K. et al. Controls on explosive-effusive volcanic eruption styles. Nat Commun 9, 2839 (2018)."
+    },
+    {
+      "id": "vulkanisme",
+      "letter": "V",
+      "title": "Vulkanisme",
+      "synonyms": [
+        "Volcanism"
+      ],
+      "category": "ERUPSI_VULKANIK",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Fenomena naiknya dan meletusnya batuan cair (magma) ke permukaan Bumi melalui celah ventilasi akibat arus konveksi termal mantel dan pergerakan tektonik lempeng.",
+      "reference": "The Lunar and Planetary Institute (2006) Cooling Planets: What is volcanism?"
+    },
+    {
+      "id": "warm-ground",
+      "letter": "W",
+      "title": "Warm Ground (Tanah Hangat)",
+      "synonyms": [
+        "Tanah hangat"
+      ],
+      "category": "HIDROGEOKIMIA",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Tanah di lingkungan gunung api yang mempunyai temperatur cukup tinggi (umumnya mencapai 30–40°C) akibat adanya gas-gas vulkanik dan uap air bertemperatur tinggi yang naik ke permukaan.",
+      "reference": null
+    },
+    {
+      "id": "waktu-kejadian-bencana-gerakan-tanah",
+      "letter": "W",
+      "title": "Waktu Kejadian Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "GERAKAN_TANAH",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Catatan kronologis kejadian gerakan tanah yang berisi informasi jam, hari, tanggal, bulan, dan tahun kejadian.",
+      "reference": null
+    },
+    {
+      "id": "waktu-tiba-gelombang-s",
+      "letter": "W",
+      "title": "Waktu Tiba Gelombang S",
+      "synonyms": [
+        "S-wave arrival time"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Waktu yang ditempuh gelombang-S (sekunder/transversal) untuk menjalar dari pusat gempa bumi ke stasiun seismograf.",
+      "reference": null
+    },
+    {
+      "id": "waktu-tiba-gelombang-p",
+      "letter": "W",
+      "title": "Waktu Tiba Gelombang P",
+      "synonyms": [
+        "P-wave arrival time"
+      ],
+      "category": "GEMPA_TSUNAMI",
+      "visualType": "DICTIONARY",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Waktu yang ditempuh gelombang-P (primer/kompresi) untuk menjalar dari pusat gempa bumi ke stasiun seismograf.",
+      "reference": null
+    },
+    {
+      "id": "zona-risiko-bencana-gerakan-tanah",
+      "letter": "Z",
+      "title": "Zona Risiko Bencana Gerakan Tanah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Suatu kawasan objek bencana dengan tingkatan risiko tertentu (Rendah, Menengah, Tinggi) akibat dampak kejadian gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "zona-risiko-gerakan-tanah-rendah",
+      "letter": "Z",
+      "title": "Zona Risiko Bencana Gerakan Tanah Rendah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah yang mempunyai tingkat risiko rendah terhadap kejadian gerakan tanah atau tingkat kerugian yang rendah jika terjadi gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "zona-risiko-gerakan-tanah-menengah",
+      "letter": "Z",
+      "title": "Zona Risiko Bencana Gerakan Tanah Menengah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah yang secara umum mempunyai tingkat risiko menengah terhadap bencana gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "zona-risiko-gerakan-tanah-tinggi",
+      "letter": "Z",
+      "title": "Zona Risiko Bencana Gerakan Tanah Tinggi",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah yang secara umum mempunyai risiko dan/atau kerugian yang tinggi baik jiwa maupun harta benda terhadap bencana gerakan tanah.",
+      "reference": null
+    },
+    {
+      "id": "zona-kerentanan-gerakan-tanah",
+      "letter": "Z",
+      "title": "Zona Kerentanan Gerakan Tanah",
+      "synonyms": [
+        "ZKGT"
+      ],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Suatu zona yang mempunyai kesamaan kerentanan relatif untuk terjadi gerakan tanah yang diklasifikasikan menjadi empat: sangat rendah, rendah, menengah, dan tinggi.",
+      "reference": null
+    },
+    {
+      "id": "zona-kerentanan-gerakan-tanah-sangat-rendah",
+      "letter": "Z",
+      "title": "Zona Kerentanan Gerakan Tanah Sangat Rendah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah yang memiliki kemungkinan terjadinya gerakan tanah sangat rendah; kejadian gerakan tanah sangat jarang.",
+      "reference": null
+    },
+    {
+      "id": "zona-kerentanan-gerakan-tanah-rendah",
+      "letter": "Z",
+      "title": "Zona Kerentanan Gerakan Tanah Rendah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Daerah yang memiliki kemungkinan terjadinya gerakan tanah rendah; gerakan tanah ukuran kecil dapat terjadi terutama pada tebing lembah sungai.",
+      "reference": null
+    },
+    {
+      "id": "zona-kerentanan-gerakan-tanah-menengah",
+      "letter": "Z",
+      "title": "Zona Kerentanan Gerakan Tanah Menengah",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Gerakan tanah dapat terjadi terutama pada daerah yang berbatasan dengan lembah sungai, gawir, tebing jalan atau jika lereng mengalami gangguan; gerakan tanah lama dapat aktif kembali akibat curah hujan tinggi.",
+      "reference": null
+    },
+    {
+      "id": "zona-kerentanan-gerakan-tanah-tinggi",
+      "letter": "Z",
+      "title": "Zona Kerentanan Gerakan Tanah Tinggi",
+      "synonyms": [],
+      "category": "STATUS_ZONASI",
+      "visualType": "INTERACTIVE_SCALE",
+      "is3DFeatured": false,
+      "zoneId": null,
+      "definition": "Merupakan zona yang tidak stabil. Gerakan tanah dapat terjadi sewaktu-waktu dalam ukuran kecil maupun besar; gerakan tanah lama dapat aktif kembali akibat curah hujan tinggi dalam waktu lama dan erosi lateral sungai.",
+      "reference": null
+    },
+    {
+      "id": "zona-ambles",
+      "letter": "Z",
+      "title": "Zona Ambles",
+      "synonyms": [
+        "Subsidence zone"
+      ],
+      "category": "GERAKAN_TANAH",
+      "visualType": "3D_PIN",
+      "is3DFeatured": true,
+      "zoneId": "likuefaksi",
+      "pinPos": {
+        "x": -8.5,
+        "y": 1.4,
+        "z": 3.5
+      },
+      "camPos": {
+        "x": -13.6,
+        "y": 5.4,
+        "z": 11.8
+      },
+      "targetPos": {
+        "x": -8.5,
+        "y": 0.5,
+        "z": 3.5
+      },
+      "definition": "Area yang turun oleh akibat material yang berpindah, dimana kedudukannya menjadi di bawah permukaan tanah asli.",
+      "reference": null,
+      "normal": {
+        "x": -0.7,
+        "y": 0.5,
+        "z": 0.5
+      }
+    }
+  ]
+}

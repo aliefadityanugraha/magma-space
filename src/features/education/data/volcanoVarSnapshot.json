@@ -1,0 +1,324 @@
+[
+  {
+    "gunung_api": {
+      "code": "SMR",
+      "nama": "Semeru",
+      "deskripsi": "Terletak di Kab/Kota Malang, Lumajang, Probolinggo, Pasuruan, Jawa Timur dengan posisi geografis di Latitude -8.108°LU, Longitude 112.92°BT dan memiliki ketinggian 3676.0 mdpl",
+      "status": 3,
+      "koordinat": { "latitude": -8.108, "longitude": 112.92 },
+      "elevation": 3676.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612050600",
+      "tanggal": "2026-12-05",
+      "dibuat_oleh": "Liswanto, A.P.",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih hingga kelabu dengan intensitas sedang hingga tebal tinggi sekitar 500-1000 meter dari puncak.",
+        "lainnya": "Teramati letusan dan potensi awan panas guguran di sektor tenggara.",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga hujan, angin lemah hingga sedang ke arah selatan dan barat daya. Suhu udara sekitar 22.0-28.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "22 kali gempa Letusan/Erupsi dengan amplitudo 11.0-25.0 mm, dan lama gempa 94.0-147.0 detik.",
+          "2 kali gempa Hembusan dengan amplitudo 3.0-9.0 mm dan lama gempa 42.0-46.0 detik.",
+          "4 kali gempa Guguran dengan amplitudo 3.0-12.0 mm dan lama gempa 45.0-82.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Tidak melakukan aktivitas apapun di sektor tenggara di sepanjang Besuk Kobokan, sejauh 13 km dari puncak (pusat erupsi). Di luar jarak tersebut, masyarakat tidak melakukan aktivitas pada jarak 500 meter dari tepi sungai (sempadan sungai) karena berpotensi terlanda perluasan awan panas hingga jarak 17 km dari puncak dan aliran lahar.\n2. Tidak beraktivitas dalam radius 5 km dari kawah/puncak Gunung Api Semeru karena rawan terhadap bahaya lontaran batu (pijar).\n3. Mewaspadai potensi awan panas, guguran lava, dan lahar di sepanjang aliran sungai/lembah yang berhulu di puncak Gunung Api Semeru."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "MER",
+      "nama": "Merapi",
+      "deskripsi": "Terletak di Kab/Kota Boyolali, Daerah Istimewa Yogyakarta dan Jawa Tengah dengan posisi geografis di Latitude -7.542°LU, Longitude 110.442°BT dan memiliki ketinggian 2968.0 mdpl",
+      "status": 3,
+      "koordinat": { "latitude": -7.542, "longitude": 110.442 },
+      "elevation": 2968.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612050600",
+      "tanggal": "2026-12-05",
+      "dibuat_oleh": "Yulianto",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah berwarna putih dengan intensitas tipis tinggi sekitar 50-100 meter dari puncak.",
+        "lainnya": "Teramati 3 kali guguran lava ke arah Barat Daya (Kali Sat/Putih dan Kali Bebeng) dengan jarak luncur maksimum 1500 meter.",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga berawan, angin tenang ke arah timur. Suhu udara sekitar 23.9-27.4°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "6 kali gempa Hybrid/Fase Banyak dengan amplitudo 2.0-29.0 mm dan lama gempa 7.8-20.3 detik.",
+          "2 kali gempa Vulkanik Dangkal dengan amplitudo 2.0-14.0 mm dan lama gempa 5.8-13.6 detik.",
+          "10 kali gempa Guguran dengan amplitudo 2.0-22.0 mm dan lama gempa 28.1-125.7 detik.",
+          "3 kali gempa Hembusan dengan amplitudo 19.0-31.0 mm dan lama gempa 51.9-72.5 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Potensi bahaya saat ini berupa guguran lava dan awan panas pada sektor selatan-barat daya meliputi Sungai Boyong sejauh maksimal 5 km, Sungai Bedog, Krasak, Bebeng sejauh maksimal 7 km. Lontaran material vulkanik bila terjadi letusan eksplosif dapat menjangkau radius 3 km dari puncak.\n2. Data pemantauan menunjukkan suplai magma masih berlangsung yang dapat memicu terjadinya awan panas guguran di dalam daerah potensi bahaya.\n3. Masyarakat agar mewaspadai bahaya lahar dan awan panas guguran (APG) terutama saat terjadi hujan di seputar Gunung Merapi."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "LWK",
+      "nama": "Lewotobi Laki-laki",
+      "deskripsi": "Terletak di Kab/Kota Larantuka, Nusa Tenggara Timur dengan posisi geografis di Latitude -8.5389°LU, Longitude 122.7682°BT dan memiliki ketinggian 1584.0 mdpl",
+      "status": 3,
+      "koordinat": { "latitude": -8.5389, "longitude": 122.7682 },
+      "elevation": 1584.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Emanuel Rofinus Bere, A.Md.Kom.",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih dengan intensitas sedang hingga tebal tinggi sekitar 50-200 meter dari puncak.",
+        "lainnya": "Nihil",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga hujan, angin lemah ke arah utara dan barat laut. Suhu udara sekitar 24.3-33.3°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "23 kali Tremor Non-Harmonik dengan amplitudo 2.2-4.4 mm dan lama gempa 60.0-150.0 detik.",
+          "3 kali gempa Low Frequency dengan amplitudo 7.4-22.2 mm dan lama gempa 26.0-30.0 detik.",
+          "5 kali gempa Vulkanik Dalam dengan amplitudo 2.2-22.2 mm dan lama gempa 11.0-25.0 detik.",
+          "1 kali gempa Hembusan dengan amplitudo 7.4 mm dan lama gempa 37.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat di sekitar G. Lewotobi Laki-laki dan pengunjung/wisatawan tidak melakukan aktivitas apapun dalam radius 4 km dari pusat erupsi.\n2. Masyarakat di sekitar G. Lewotobi Laki-laki mewaspadai potensi banjir lahar hujan pada sungai-sungai yang berhulu di puncak jika terjadi hujan dengan intensitas tinggi.\n3. Masyarakat yang terdampak hujan abu memakai masker/penutup hidung-mulut untuk menghindari bahaya abu vulkanik pada sistem pernapasan."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "DUK",
+      "nama": "Dukono",
+      "deskripsi": "Terletak di Kab/Kota Galela, Maluku Utara dengan posisi geografis di Latitude 1.693°LU, Longitude 127.894°BT dan memiliki ketinggian 1087.0 mdpl",
+      "status": 2,
+      "koordinat": { "latitude": 1.693, "longitude": 127.894 },
+      "elevation": 1087.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Sarjan Roboke",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas. Teramati asap kawah utama berwarna putih dan kelabu dengan intensitas tebal tinggi sekitar 500-1000 meter dari puncak.",
+        "lainnya": "Nihil",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga berawan, angin lemah ke arah timur laut. Suhu udara sekitar 26.0-30.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "1 kali gempa Letusan/Erupsi dengan amplitudo 6.0 mm dan lama gempa 38.5 detik.",
+          "3 kali gempa Low Frequency dengan amplitudo 3.0-5.0 mm dan lama gempa 26.7-31.1 detik.",
+          "1 kali gempa Tremor Menerus dengan amplitudo 1.0-4.0 mm, dominan 2.0 mm."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat di sekitar G. Dukono dan pengunjung/wisatawan agar tidak beraktivitas, mendaki, dan mendekati Kawah Malupang Warirang di dalam radius 4 km.\n2. Mengingat letusan dengan abu vulkanik secara periodik terjadi dan sebaran abu mengikuti arah angin, masyarakat diimbau selalu menyediakan masker/penutup hidung dan mulut."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "BRO",
+      "nama": "Bromo",
+      "deskripsi": "Terletak di Kab/Kota Probolinggo, Jawa Timur dengan posisi geografis di Latitude -7.942°LU, Longitude 112.95°BT dan memiliki ketinggian 2329.0 mdpl",
+      "status": 2,
+      "koordinat": { "latitude": -7.942, "longitude": 112.95 },
+      "elevation": 2329.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Budi Marwanto",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-II. Teramati asap kawah utama berwarna putih dengan intensitas tipis hingga sedang tinggi sekitar 400 meter dari puncak.",
+        "lainnya": "Nihil",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga mendung, angin lemah ke arah barat dan barat laut. Suhu udara sekitar 13.0-24.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "1 kali gempa Tremor Menerus dengan amplitudo 0.5-1.0 mm, dominan 0.5 mm.",
+          "2 kali gempa Low Frequency dengan amplitudo 1.0 mm dan lama gempa 9.0-15.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat di sekitar G. Bromo dan pengunjung/wisatawan/pendaki tidak memasuki kawasan dalam radius 1 km dari kawah aktif G. Bromo.\n2. Masyarakat, pedagang, wisatawan, dan pengelola wisata agar mewaspadai terjadinya letusan freatik yang bersifat tiba-tiba tanpa didahului gejala vulkanik yang jelas."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "KRA",
+      "nama": "Anak Krakatau",
+      "deskripsi": "Terletak di Kab/Kota Lampung Selatan, Lampung dengan posisi geografis di Latitude -6.102°LU, Longitude 105.423°BT dan memiliki ketinggian 157.0 mdpl",
+      "status": 2,
+      "koordinat": { "latitude": -6.102, "longitude": 105.423 },
+      "elevation": 157.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Amri Puji Hidayatul Muslikhin",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tipis tinggi sekitar 20-50 meter dari puncak.",
+        "lainnya": "Nihil",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga berawan, angin lemah hingga sedang ke arah utara dan timur laut. Suhu udara sekitar 26.7-32.5°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "1 kali gempa Low Frequency dengan amplitudo 8.0 mm dan lama gempa 11.0 detik.",
+          "1 kali gempa Hybrid/Fase Banyak dengan amplitudo 25.0 mm dan lama gempa 8.0 detik.",
+          "1 kali gempa Tremor Menerus dengan amplitudo 1.0-9.0 mm, dominan 3.0 mm.",
+          "1 kali gempa Vulkanik Dangkal dengan amplitudo 32.0 mm dan lama gempa 10.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat di sekitar Gunungapi Anak Krakatau dan pengunjung/wisatawan/pendaki tidak diperbolehkan memasuki dan melakukan kegiatan di dalam wilayah radius 2 km dari pusat erupsi.\n2. Meningkatkan kewaspadaan terhadap ancaman bahaya lontaran batu pijar dan hujan abu lebat dalam radius 2 km dari pusat erupsi.\n3. Masyarakat di wilayah pantai Provinsi Banten dan Lampung harap tenang dan selalu mengikuti arahan BPBD setempat."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "KAR",
+      "nama": "Karangetang",
+      "deskripsi": "Terletak di Kab/Kota Kepulauan Sitaro, Sulawesi Utara dengan posisi geografis di Latitude 2.78°LU, Longitude 125.406°BT dan memiliki ketinggian 1784.0 mdpl",
+      "status": 2,
+      "koordinat": { "latitude": 2.78, "longitude": 125.406 },
+      "elevation": 1784.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Nadhif Dhaifullah",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tebal tinggi sekitar 50-800 meter dari puncak.",
+        "lainnya": "Terdengar suara gemuruh hingga dentuman dari arah kawah; mewaspadai guguran lava dan awan panas guguran serta potensi lahar hujan.",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga hujan, angin lemah hingga sedang ke arah utara dan barat laut. Suhu udara sekitar 20.8-24.8°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "37 kali gempa Guguran dengan amplitudo 3.0-18.0 mm dan lama gempa 23.0-109.0 detik.",
+          "1 kali gempa Awan Panas Guguran dengan amplitudo 4.0 mm dan lama gempa 52.0 detik.",
+          "1 kali gempa Vulkanik Dalam dengan amplitudo 50.0 mm dan lama gempa 14.0 detik.",
+          "14 kali Tremor Non-Harmonik dengan amplitudo 3.0-33.0 mm dan lama gempa 51.0-697.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat dan pengunjung/wisatawan agar tidak beraktivitas di dalam zona prakiraan bahaya radius 2.5 km dari puncak Kawah Utama.\n2. Mewaspadai guguran lava dan awan panas guguran yang dapat terjadi sewaktu-waktu terutama ke sektor selatan, tenggara, barat, dan barat daya.\n3. Masyarakat di bantaran sungai berhulu puncak agar meningkatkan kesiapsiagaan dari potensi ancaman lahar hujan."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "IJE",
+      "nama": "Ijen",
+      "deskripsi": "Terletak di Kab/Kota Banyuwangi, Jawa Timur dengan posisi geografis di Latitude -8.058°LU, Longitude 114.242°BT dan memiliki ketinggian 2386.0 mdpl",
+      "status": 1,
+      "koordinat": { "latitude": -8.058, "longitude": 114.242 },
+      "elevation": 2386.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Ahmad Subhan Nur Fajidi, A.Md.",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas hingga tertutup Kabut 0-III. Teramati asap kawah utama berwarna putih dengan intensitas tipis tinggi sekitar 50-100 meter dari puncak.",
+        "lainnya": "Waspadai potensi longsor pada dinding kawah dan gas beracun.",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga mendung, angin lemah hingga sedang ke arah timur dan barat. Suhu udara sekitar 20.0-32.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "10 kali gempa Vulkanik Dangkal dengan amplitudo 3.0-36.0 mm dan lama gempa 8.0-16.0 detik.",
+          "2 kali gempa Vulkanik Dalam dengan amplitudo 4.0 mm dan lama gempa 10.0 detik.",
+          "1 kali gempa Tremor Menerus dengan amplitudo 0.5-1.0 mm, dominan 0.5 mm."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat dan pengunjung/wisatawan tidak turun dan mendekati dasar Kawah G. Ijen.\n2. Tidak bermalam/berkemah di kawasan kawah G. Ijen dalam radius 500 m.\n3. Mewaspadai potensi gas beracun CO2 di sekitar kawah dan sepanjang aliran Sungai Banyupait-Banyuputih."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "KLD",
+      "nama": "Kelud",
+      "deskripsi": "Terletak di Kab/Kota Kediri, Jawa Timur dengan posisi geografis di Latitude -7.93°LU, Longitude 112.308°BT dan memiliki ketinggian 1731.0 mdpl",
+      "status": 1,
+      "koordinat": { "latitude": -7.93, "longitude": 112.308 },
+      "elevation": 1731.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "202612042400",
+      "tanggal": "2026-12-04",
+      "dibuat_oleh": "Budi Prianto",
+      "visual": {
+        "deskripsi": "Gunung api terlihat jelas. Asap kawah nihil.",
+        "lainnya": "Nihil",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca cerah hingga mendung, angin lemah ke arah tenggara dan selatan. Suhu udara sekitar 20.0-31.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "5 kali gempa Tektonik Jauh dengan amplitudo 1.5-10.5 mm dan lama gempa 70.0-310.0 detik."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Masyarakat dan pengunjung/wisatawan tidak mendekati kawah G. Kelud dalam radius 1 km.\n2. Masyarakat dan penambang tetap mewaspadai potensi lahar di sepanjang aliran sungai yang berhulu di puncak G. Kelud."
+    }
+  },
+  {
+    "gunung_api": {
+      "code": "SIM4",
+      "nama": "Simulasi Erupsi Awas (Edukasi)",
+      "deskripsi": "Skenario Edukasi Level IV (Awas) untuk memahami perilaku erupsi eksplosif, awan panas guguran, hujan abu tebal, dan lahar hujan pada gunung api tipe strato di Indonesia dengan ketinggian 3200.0 mdpl",
+      "status": 4,
+      "koordinat": { "latitude": -7.542, "longitude": 110.442 },
+      "elevation": 3200.0
+    },
+    "laporan_terakhir": {
+      "noticenumber": "SIMULASI-LV4",
+      "tanggal": "2026-12-05",
+      "dibuat_oleh": "Modul Edukasi GEOPULSE",
+      "visual": {
+        "deskripsi": "Terjadi erupsi eksplosif disertai kolom abu kelabu-hitam pekat tinggi 1500-2500 meter dari puncak dan luncuran awan panas guguran menuruni lembah.",
+        "lainnya": "Sinar api kawah dan guguran lava pijar teramati menerus dari puncak.",
+        "foto": null
+      },
+      "klimatologi": {
+        "deskripsi": "Cuaca mendung disertai hujan deras di puncak, angin kencang ke arah barat laut. Suhu udara sekitar 19.0-24.0°C."
+      },
+      "gempa": {
+        "deskripsi": [
+          "45 kali gempa Letusan/Erupsi dengan amplitudo 35.0-55.0 mm dan lama gempa 120.0-240.0 detik.",
+          "18 kali gempa Awan Panas Guguran dengan amplitudo 28.0-44.0 mm.",
+          "1 kali gempa Tremor Menerus dengan amplitudo dominan 18.0 mm (overscale).",
+          "32 kali gempa Vulkanik Dangkal dan Vulkanik Dalam beruntun."
+        ],
+        "grafik": ""
+      },
+      "rekomendasi": "1. Segera evakuasi seluruh warga yang berada di dalam Kawasan Rawan Bencana III (KRB III) dan radius 8 km dari puncak kawah menuju titik pengungsian resmi.\n2. Jauhi seluruh lembah dan bantaran sungai yang berhulu di puncak karena ancaman langsung awan panas guguran dan banjir lahar hujan.\n3. Gunakan masker N95, kacamata pelindung, dan ikuti seluruh arahan petugas BPBD serta PVMBG."
+    }
+  }
+]

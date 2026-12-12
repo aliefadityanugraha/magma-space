@@ -12,7 +12,9 @@ const activeLayout = computed(() =>
 </script>
 
 <template>
-  <component :is="activeLayout">
-    <RouterView />
-  </component>
+  <div class="flex min-h-screen w-full flex-col">
+    <component :is="activeLayout">
+      <RouterView />
+    </component>
+  </div>
 </template>

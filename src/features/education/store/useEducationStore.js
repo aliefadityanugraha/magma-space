@@ -1,14 +1,157 @@
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { defineStore } from 'pinia'
+import glossaryData from '../data/glossaryTerms.json'
+
+const ALL_LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.split('')
 
 export const useEducationStore = defineStore('education', () => {
-  const mitigationGuides = ref([])
-  const scenarios = ref([])
-  const emergencyBagItems = ref([])
+  const glossaryTerms = ref(Array.isArray(glossaryData?.terms) ? glossaryData.terms : [])
+
+  // State pencarian terpadu, filter tab ('ALL' | '3D'), akordeon A–Z, dan istilah aktif
+  const searchQuery = ref('')
+  const filterMode = ref('ALL') // 'ALL' | '3D'
+  const expandedLetter = ref('A')
+  const activeTermId = ref(null)
+
+  // Sinyal fokus kamera 3D (hanya dipicu untuk istilah `is3DFeatured === true`)
+  const focusRequest = ref(null)
+  let focusNonce = 0
+
+  /** Istilah yang memiliki visualisasi objek fisik 3D (`is3DFeatured === true`). */
+  const featured3DTerms = computed(() =>
+    glossaryTerms.value.filter(
+      (term) => term?.is3DFeatured === true && term.zoneId && term.camPos && term.targetPos,
+    ),
+  )
+
+  /** Daftar istilah tersaring sesuai tab ('ALL' / '3D') dan input pencarian real-time. */
+  const filteredTerms = computed(() => {
+    const q = String(searchQuery.value || '').trim().toLowerCase()
+    const base = filterMode.value === '3D' ? featured3DTerms.value : glossaryTerms.value
+
+    if (!q) return base
+    return base.filter((term) => {
+      if (!term) return false
+      const inTitle = term.title?.toLowerCase().includes(q)
+      const inDef = term.definition?.toLowerCase().includes(q)
+      const inSynonyms = Array.isArray(term.synonyms)
+        ? term.synonyms.some((syn) => String(syn || '').toLowerCase().includes(q))
+        : false
+      return Boolean(inTitle || inDef || inSynonyms)
+    })
+  })
+
+  /** Daftar datar terurut abjad untuk navigasi Cepat (← Sebelumnya / Berikutnya →). */
+  const sortedFilteredTerms = computed(() =>
+    [...filteredTerms.value].sort((a, b) =>
+      String(a?.title || '').localeCompare(String(b?.title || ''), 'id'),
+    ),
+  )
+
+  /** Pengelompokan istilah tersaring berdasarkan huruf A–Z untuk akordeon sidebar kiri. */
+  const groupedTerms = computed(() => {
+    const groups = {}
+    ALL_LETTERS.forEach((letter) => {
+      groups[letter] = []
+    })
+
+    sortedFilteredTerms.value.forEach((term) => {
+      const letter = String(term?.letter || term?.title?.[0] || '')
+        .toUpperCase()
+        .trim()
+      if (groups[letter]) {
+        groups[letter].push(term)
+      }
+    })
+
+    return groups
+  })
+
+  /** Objek istilah yang sedang aktif (bisa istilah 3D maupun istilah kamus teks). */
+  const activeTerm = computed(() => {
+    if (!activeTermId.value) return null
+    return glossaryTerms.value.find((t) => t?.id === activeTermId.value) || null
+  })
+
+  /** Mengecek apakah istilah memiliki visualisasi 3D 1:1. */
+  function has3DVisual(term) {
+    return Boolean(term?.is3DFeatured === true && term.zoneId && term.camPos && term.targetPos)
+  }
+
+  /**
+   * Memilih istilah:
+   * - Selalu membuka detail di Sidebar Kanan (`activeTermId`).
+   * - Jika `has3DVisual(term)`, memicu kamera GSAP fly-in ke objek 3D-nya.
+   * - Jika istilah teks biasa, kamera 3D tetap di posisinya (tidak mengarah ke objek keliru).
+   */
+  function selectTerm(term) {
+    if (!term) return
+    activeTermId.value = term.id
+
+    if (has3DVisual(term)) {
+      focusNonce += 1
+      focusRequest.value = {
+        termId: term.id,
+        zoneId: term.zoneId,
+        camPos: term.camPos,
+        targetPos: term.targetPos,
+        nonce: focusNonce,
+      }
+    }
+  }
+
+  /** Berpindah ke istilah sebelumnya/berikutnya dalam daftar terurut saat ini. */
+  function stepActiveTerm(delta) {
+    const list = sortedFilteredTerms.value
+    if (!list.length) return
+    const currentIdx = list.findIndex((t) => t.id === activeTermId.value)
+    const nextIdx =
+      currentIdx < 0 ? 0 : (((currentIdx + delta) % list.length) + list.length) % list.length
+    const nextTerm = list[nextIdx]
+    if (nextTerm) {
+      expandedLetter.value = String(nextTerm.letter || nextTerm.title?.[0] || 'A').toUpperCase()
+      selectTerm(nextTerm)
+    }
+  }
+
+  function clearActiveTerm() {
+    activeTermId.value = null
+  }
+
+  function setSearchQuery(value) {
+    searchQuery.value = typeof value === 'string' ? value : ''
+  }
+
+  function setFilterMode(mode) {
+    filterMode.value = mode === '3D' ? '3D' : 'ALL'
+    const firstNonEmpty = ALL_LETTERS.find((l) => groupedTerms.value[l]?.length > 0)
+    if (firstNonEmpty && !groupedTerms.value[expandedLetter.value]?.length) {
+      expandedLetter.value = firstNonEmpty
+    }
+  }
+
+  function setExpandedLetter(letter) {
+    expandedLetter.value = expandedLetter.value === letter ? '' : letter
+  }
 
   return {
-    mitigationGuides,
-    scenarios,
-    emergencyBagItems,
+    glossaryTerms,
+    searchQuery,
+    filterMode,
+    expandedLetter,
+    activeTermId,
+    focusRequest,
+    featured3DTerms,
+    filteredTerms,
+    sortedFilteredTerms,
+    groupedTerms,
+    activeTerm,
+    has3DVisual,
+    selectTerm,
+    stepActiveTerm,
+    clearActiveTerm,
+    setSearchQuery,
+    setFilterMode,
+    setExpandedLetter,
   }
 })

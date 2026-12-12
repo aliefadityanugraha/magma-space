@@ -1,0 +1,1965 @@
+import * as THREE from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { BLOOM_LAYER } from './createSceneManager'
+import {
+  createLavaCrackTexture,
+  createRoadTexture,
+  createRockNoiseTexture,
+  createSeededRandom,
+  createStrataTexture,
+  createTopographicGridTexture,
+  createWaterRippleTexture,
+} from './proceduralTextures'
+
+// =====================================================================
+// Utilitas matematika & material
+// =====================================================================
+
+const smoothstep = (edge0, edge1, x) => {
+  const t = Math.min(1, Math.max(0, (x - edge0) / (edge1 - edge0)))
+  return t * t * (3 - 2 * t)
+}
+const lerp = (a, b, t) => a + (b - a) * t
+
+function hash2D(x, z) {
+  const s = Math.sin(x * 12.9898 + z * 78.233) * 43758.5453
+  return s - Math.floor(s)
+}
+
+/**
+ * MeshStandardMaterial bergaya stylized (flatShading tajam).
+ */
+function stylizedMat(color, extra = {}) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    flatShading: true,
+    roughness: 0.86,
+    metalness: 0.04,
+    ...extra,
+  })
+}
+
+/**
+ * Memasukkan objek (beserta seluruh anaknya) ke layer bloom agar berpendar.
+ */
+function markBloom(object) {
+  object.traverse((child) => child.layers.enable(BLOOM_LAYER))
+  return object
+}
+
+function withShadows(mesh, cast = true, receive = true) {
+  mesh.castShadow = cast
+  mesh.receiveShadow = receive
+  return mesh
+}
+
+// =====================================================================
+// Jalur prosedural (lahar, jalan desa, lembah awan panas)
+// =====================================================================
+
+function createFlatCurve(points) {
+  return new THREE.CatmullRomCurve3(
+    points.map(([x, z]) => new THREE.Vector3(x, 0, z)),
+    false,
+    'centripetal',
+  )
+}
+
+const laharCurve = createFlatCurve([
+  [-3.7, 2.1],
+  [-4.7, 3.0],
+  [-5.7, 3.9],
+  [-6.5, 4.8],
+  [-6.9, 6.1],
+  [-6.75, 7.95],
+])
+const roadCurve = createFlatCurve([
+  [-11.95, -0.5],
+  [-9.6, -0.15],
+  [-7.6, -0.75],
+  [-5.9, -1.5],
+  [-4.4, -2.5],
+])
+const pyroCurve = createFlatCurve([
+  [-0.45, -0.55],
+  [-1.6, 0.45],
+  [-2.8, 1.55],
+  [-3.9, 2.55],
+  [-5.0, 3.4],
+  [-5.8, 4.05],
+])
+
+const LAHAR_SAMPLES = laharCurve.getSpacedPoints(48)
+const ROAD_SAMPLES = roadCurve.getSpacedPoints(40)
+const PYRO_SAMPLES = pyroCurve.getSpacedPoints(40)
+
+function distanceToPolyline(x, z, samples) {
+  let min = Infinity
+  for (let i = 0; i < samples.length - 1; i++) {
+    const a = samples[i]
+    const b = samples[i + 1]
+    const abx = b.x - a.x
+    const abz = b.z - a.z
+    const lenSq = abx * abx + abz * abz || 1
+    const t = Math.max(0, Math.min(1, ((x - a.x) * abx + (z - a.z) * abz) / lenSq))
+    const d = Math.hypot(x - (a.x + abx * t), z - (a.z + abz * t))
+    if (d < min) min = d
+  }
+  return min
+}
+
+// =====================================================================
+// Fungsi elevasi terrain (deterministik)
+// =====================================================================
+
+/**
+ * Elevasi permukaan diorama pada `(x, z)` (x: -12..12, z: -8..8).
+ * Dipakai bersama oleh mesh terrain, dinding strata, jalan, lahar, rumah, pohon, dan animasi
+ * sehingga seluruh objek selalu menempel tepat di permukaan tanah.
+ *
+ * @param {number} x
+ * @param {number} z
+ * @returns {number}
+ */
+export function getTerrainHeight(x, z) {
+  const vx = x
+  const vz = z + 1
+  const r = Math.hypot(vx, vz)
+  const angle = Math.atan2(vz, vx)
+
+  // Kerucut gunung api utama (puncak di x: 0, z: -1)
+  let y = 0.25 + 7.75 * Math.exp(-(r * r) / 17.5)
+
+  // Kawah cekung
+  if (r < 1.15) {
+    y -= Math.cos((r / 1.15) * (Math.PI / 2)) * 1.45
+  }
+
+  // Alur jurang & igir radial tajam (radial gullies / ridges)
+  const gullyAmp = smoothstep(1.3, 2.3, r) * (1 - smoothstep(4.6, 6.8, r)) * 0.38
+  const gully = Math.sin(angle * 14 + r * 1.8)
+  y += gullyAmp * (gully > 0 ? gully * 0.45 : gully)
+
+  // Lembah utama jalur awan panas menuju lereng kiri-depan (-4, 3)
+  const ux = -4
+  const uz = 4
+  const proj = Math.max(0, Math.min(1, (vx * ux + vz * uz) / (ux * ux + uz * uz)))
+  if (proj > 0.08 && proj < 1.05) {
+    const distToValley = Math.hypot(vx - proj * ux, vz - proj * uz)
+    y -= Math.exp(-(distToValley * distToValley) / 1.15) * Math.sin(proj * Math.PI) * 1.35
+  }
+
+  // Tekstur punggungan halus
+  const slopeMask = Math.min(1, Math.max(0, (y - 0.5) / 3.5))
+  y += Math.sin(x * 1.3) * Math.cos(z * 1.3) * 0.35 * (0.25 + slopeMask * 0.75)
+
+  // Bukit lereng kanan (lokasi longsoran)
+  const lx = x - 5.2
+  const lz = z - 0.5
+  y += 2.55 * Math.exp(-(lx * lx) / 3.2 - (lz * lz) / 6.5)
+
+  // Tebing runtuhan bertingkat (terraced crown scarp) berbentuk tapal kuda
+  const scarpE = Math.hypot((x - 5.2) / 1.7, (z - 1.35) / 1.3)
+  if (scarpE < 1 && y > 0.45) {
+    const step = 0.46
+    const base = Math.floor(y / step) * step
+    const stepped = base + (y - base) * 0.2
+    const w = 1 - smoothstep(0.65, 1.0, scarpE)
+    y = lerp(y, stepped - 0.2 * w, w)
+  }
+
+  // Gundukan material longsoran di kaki lereng
+  y += 0.5 * Math.exp(-((x - 5.4) ** 2 + (z - 3.0) ** 2) / 0.55)
+
+  // Dataran rendah kiri (pemukiman & likuefaksi)
+  if (x < -4.5) {
+    const flatBlend = Math.min(1, (-4.5 - x) / 3.2) * 0.82
+    const gentlePlain = 0.2 + Math.sin(x * 0.6) * Math.cos(z * 0.6) * 0.06
+    y = y * (1 - flatBlend) + gentlePlain * flatBlend
+  }
+
+  // Kanal sungai lahar
+  if (x < -3.2 && z > 1.6) {
+    const d = distanceToPolyline(x, z, LAHAR_SAMPLES)
+    if (d < 0.9) y -= (1 - smoothstep(0.25, 0.9, d)) * 0.16
+  }
+
+  // Dasar laut menurun di sisi kanan hingga y = -1.2
+  if (x > 6.6) {
+    const seaT = Math.min(1, (x - 6.6) / 5.4)
+    const smoothSea = seaT * seaT * (3 - 2 * seaT)
+    y = y * (1 - smoothSea) + -1.2 * smoothSea
+  }
+
+  return y
+}
+
+/**
+ * Pita (ribbon) yang mengikuti kontur terrain di sepanjang kurva — untuk jalan & lahar.
+ */
+function buildRibbonGeometry(curve, samples, width, yOffset, vScale = 1) {
+  const points = curve.getSpacedPoints(samples)
+  const positions = []
+  const uvs = []
+  const indices = []
+  let distance = 0
+
+  for (let i = 0; i <= samples; i++) {
+    const p = points[i]
+    const tangent = curve.getTangentAt(i / samples)
+    const len = Math.hypot(tangent.x, tangent.z) || 1
+    const nx = -tangent.z / len
+    const nz = tangent.x / len
+    if (i > 0) distance += p.distanceTo(points[i - 1])
+
+    for (const side of [-1, 1]) {
+      const x = p.x + nx * width * 0.5 * side
+      const z = p.z + nz * width * 0.5 * side
+      positions.push(x, getTerrainHeight(x, z) + yOffset, z)
+      uvs.push(side < 0 ? 0 : 1, distance * vScale)
+    }
+  }
+
+  for (let i = 0; i < samples; i++) {
+    const a = i * 2
+    const b = a + 1
+    const c = a + 2
+    const d = a + 3
+    indices.push(a, b, c, b, d, c)
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+  geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+  geometry.setIndex(indices)
+  geometry.computeVertexNormals()
+  return geometry
+}
+
+// =====================================================================
+// 1. Terrain resolusi tinggi & dinding penampang strata
+// =====================================================================
+
+function buildTerrain(textures) {
+  const geometry = new THREE.PlaneGeometry(24, 16, 160, 112)
+  geometry.rotateX(-Math.PI / 2)
+
+  const pos = geometry.attributes.position
+  const colors = []
+  const c = {
+    scorched: new THREE.Color(0x292524),
+    craterRim: new THREE.Color(0x94a3b8),
+    upperRock: new THREE.Color(0x475569),
+    forestDark: new THREE.Color(0x14532d),
+    forestBright: new THREE.Color(0x16a34a),
+    wetSoil: new THREE.Color(0x713f12),
+    wetSoilDark: new THREE.Color(0x451a03),
+    debris: new THREE.Color(0x78350f),
+    mudBank: new THREE.Color(0x3f2a1d),
+    sand: new THREE.Color(0xd9a043),
+    seaFloor: new THREE.Color(0x1e293b),
+  }
+
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i)
+    const z = pos.getZ(i)
+    const y = getTerrainHeight(x, z)
+    pos.setY(i, y)
+
+    const r = Math.hypot(x, z + 1)
+    const angle = Math.atan2(z + 1, x)
+    const scarpE = Math.hypot((x - 5.2) / 1.7, (z - 1.35) / 1.3)
+    const isScarp = scarpE < 0.98 && y > 0.55
+    const isMound = Math.hypot(x - 5.4, z - 3.0) < 0.85 && y > 0.3
+    const laharDist = x < -3.2 && z > 1.6 ? distanceToPolyline(x, z, LAHAR_SAMPLES) : 99
+    const col = new THREE.Color()
+
+    if (r < 0.95) {
+      col.copy(c.scorched)
+    } else if (y > 6.2) {
+      col.copy(c.upperRock).lerp(c.craterRim, Math.min(1, (y - 6.2) / 1.2))
+    } else if (y > 3.0) {
+      col.copy(c.forestDark).lerp(c.upperRock, smoothstep(3.0, 5.0, y))
+    } else if (isScarp) {
+      col.copy(c.wetSoil).lerp(c.wetSoilDark, hash2D(x, z))
+    } else if (isMound) {
+      col.copy(c.debris)
+    } else if (laharDist < 0.75) {
+      col.copy(c.mudBank)
+    } else if (x > 6.2 && y <= 0.5 && y >= -0.35) {
+      col.copy(c.sand)
+    } else if (y < -0.35) {
+      col.copy(c.seaFloor)
+    } else {
+      col.copy(c.forestBright).lerp(c.forestDark, Math.min(1, Math.max(0, (y - 0.15) / 2.6)))
+    }
+
+    // Pertegas bayangan jurang radial pada lereng gunung
+    if (r > 1.3 && r < 6.8 && Math.sin(angle * 14 + r * 1.8) < -0.55) {
+      col.multiplyScalar(0.8)
+    }
+    col.multiplyScalar(0.93 + hash2D(x, z) * 0.12)
+    colors.push(col.r, col.g, col.b)
+  }
+
+  geometry.setAttribute('color', new THREE.Float32BufferAttribute(colors, 3))
+  geometry.computeVertexNormals()
+
+  const mesh = new THREE.Mesh(
+    geometry,
+    new THREE.MeshStandardMaterial({
+      vertexColors: true,
+      roughness: 0.88,
+      metalness: 0.02,
+      bumpMap: textures.rockNoise,
+      bumpScale: 1.2,
+    }),
+  )
+  return withShadows(mesh)
+}
+
+function buildStrataWalls(textures) {
+  const group = new THREE.Group()
+  const bottomY = -4.5
+
+  const strataMat = (color) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      map: textures.strata,
+      bumpMap: textures.strata,
+      bumpScale: 2,
+      roughness: 0.92,
+      side: THREE.DoubleSide,
+    })
+  const materials = [strataMat(0x5c260a), strataMat(0x71330c), strataMat(0x111827)]
+
+  const layerRange = (topY, layer) => {
+    const soilBottom = Math.min(topY - 0.25, -0.65)
+    if (layer === 0) return [topY, soilBottom]
+    if (layer === 1) return [soilBottom, -2.3]
+    return [-2.3, bottomY]
+  }
+
+  function buildStrip(samples, getPoint, length, layer) {
+    const positions = []
+    const uvs = []
+    const indices = []
+
+    for (let s = 0; s <= samples; s++) {
+      const t = s / samples
+      const { x, z } = getPoint(t)
+      const [top, bottom] = layerRange(getTerrainHeight(x, z), layer)
+      const u = (t * length) / 3.2
+      positions.push(x, top, z, x, bottom, z)
+      uvs.push(u, top / 3.2, u, bottom / 3.2)
+    }
+    for (let s = 0; s < samples; s++) {
+      const a = s * 2
+      indices.push(a, a + 1, a + 2, a + 2, a + 1, a + 3)
+    }
+
+    const geometry = new THREE.BufferGeometry()
+    geometry.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3))
+    geometry.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2))
+    geometry.setIndex(indices)
+    geometry.computeVertexNormals()
+    return withShadows(new THREE.Mesh(geometry, materials[layer]), false, true)
+  }
+
+  const sides = [
+    { samples: 160, length: 24, getPoint: (t) => ({ x: -12 + t * 24, z: 8 }) },
+    { samples: 160, length: 24, getPoint: (t) => ({ x: 12 - t * 24, z: -8 }) },
+    { samples: 112, length: 16, getPoint: (t) => ({ x: -12, z: -8 + t * 16 }) },
+    { samples: 112, length: 16, getPoint: (t) => ({ x: 12, z: 8 - t * 16 }) },
+  ]
+  sides.forEach((side) => {
+    for (let layer = 0; layer < 3; layer++) {
+      group.add(buildStrip(side.samples, side.getPoint, side.length, layer))
+    }
+  })
+
+  const bottomCap = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), stylizedMat(0x0f172a))
+  bottomCap.rotation.x = Math.PI / 2
+  bottomCap.position.y = bottomY
+  group.add(bottomCap)
+
+  return group
+}
+
+// =====================================================================
+// 2. Gunung api: kubah lava retak, urat lava, bebatuan vulkanik
+// =====================================================================
+
+function buildVolcano(textures, rand) {
+  const group = new THREE.Group()
+  const instanced = []
+
+  const lavaMaterial = new THREE.MeshStandardMaterial({
+    color: 0xffffff,
+    map: textures.lavaCrack,
+    emissive: 0xffffff,
+    emissiveMap: textures.lavaCrack,
+    emissiveIntensity: 1.8,
+    roughness: 0.6,
+    metalness: 0.04,
+  })
+
+  const lavaDome = new THREE.Mesh(new THREE.IcosahedronGeometry(0.95, 3), lavaMaterial)
+  lavaDome.position.set(0, 6.7, -1)
+  lavaDome.scale.set(1.08, 0.72, 1.08)
+  group.add(markBloom(lavaDome))
+
+  // Serpihan kerak basal gelap di atas kubah
+  const crustMaterial = stylizedMat(0x1c1917, { roughness: 0.95 })
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + rand() * 0.4
+    const shard = new THREE.Mesh(new THREE.DodecahedronGeometry(0.2 + rand() * 0.08, 0), crustMaterial)
+    shard.position.set(Math.cos(a) * 0.55, 7.25 + rand() * 0.05, -1 + Math.sin(a) * 0.55)
+    shard.scale.set(1.2, 0.4, 0.9)
+    shard.rotation.y = rand() * Math.PI
+    group.add(withShadows(shard))
+  }
+
+  // Urat aliran lava tipis di bibir kawah
+  const veinMaterial = new THREE.MeshStandardMaterial({
+    color: 0x7c2d12,
+    emissive: 0xff5a00,
+    emissiveIntensity: 2.4,
+    roughness: 0.4,
+  })
+  for (let i = 0; i < 7; i++) {
+    const a = (i / 7) * Math.PI * 2 + 0.25 + rand() * 0.2
+    const points = []
+    for (let k = 0; k <= 7; k++) {
+      const rr = 1.02 + k * 0.24
+      const wiggle = Math.sin(k * 1.7 + i) * 0.08
+      const px = Math.cos(a) * rr - Math.sin(a) * wiggle
+      const pz = -1 + Math.sin(a) * rr + Math.cos(a) * wiggle
+      points.push(new THREE.Vector3(px, getTerrainHeight(px, pz) + 0.05, pz))
+    }
+    const vein = new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points), 28, 0.038, 5, false),
+      veinMaterial,
+    )
+    group.add(markBloom(vein))
+  }
+
+  // Bebatuan vulkanik besar tersebar di lereng atas (InstancedMesh)
+  const boulderCount = 28
+  const boulders = new THREE.InstancedMesh(
+    new THREE.DodecahedronGeometry(1, 0),
+    stylizedMat(0xffffff, { roughness: 0.95 }),
+    boulderCount,
+  )
+  const dummy = new THREE.Object3D()
+  const tones = [0x292524, 0x3b3532, 0x1c1917].map((hex) => new THREE.Color(hex))
+  for (let i = 0; i < boulderCount; i++) {
+    const rr = 1.75 + rand() * 2.2
+    const a = rand() * Math.PI * 2
+    const x = Math.cos(a) * rr
+    const z = -1 + Math.sin(a) * rr
+    const s = 0.1 + rand() * 0.24
+    dummy.position.set(x, getTerrainHeight(x, z) + s * 0.35, z)
+    dummy.rotation.set(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI)
+    dummy.scale.set(s * 1.2, s * 0.8, s)
+    dummy.updateMatrix()
+    boulders.setMatrixAt(i, dummy.matrix)
+    boulders.setColorAt(i, tones[i % tones.length])
+  }
+  boulders.computeBoundingSphere()
+  group.add(withShadows(boulders))
+  instanced.push(boulders)
+
+  return { group, lavaMaterial, veinMaterial, instanced }
+}
+
+// =====================================================================
+// 3. Kantong magma, pipa kepundan & urat dike di penampang depan (z = 8)
+// =====================================================================
+
+function buildMagmaCutaway(lavaMaterial) {
+  const group = new THREE.Group()
+
+  // Bayangan rongga gelap di sekeliling kantong magma
+  const cavity = new THREE.Mesh(new THREE.CircleGeometry(2.7, 48), stylizedMat(0x1c1917, { roughness: 1 }))
+  cavity.scale.set(1, 0.66, 1)
+  cavity.position.set(0, -2.5, 8.012)
+  group.add(cavity)
+
+  // Kantong magma setengah bola menonjol dengan kerak retak berpendar
+  const chamber = new THREE.Mesh(new THREE.SphereGeometry(1.95, 40, 24, 0, Math.PI), lavaMaterial)
+  chamber.scale.set(1.28, 0.8, 0.3)
+  chamber.position.set(0, -2.5, 8.02)
+  group.add(markBloom(chamber))
+
+  const conduitMaterial = new THREE.MeshStandardMaterial({
+    color: 0x9a3412,
+    emissive: 0xff6a00,
+    emissiveIntensity: 2.0,
+    roughness: 0.45,
+  })
+
+  const conduitCurve = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(0, -1.0, 8.05),
+    new THREE.Vector3(0.18, -0.55, 8.05),
+    new THREE.Vector3(-0.12, -0.1, 8.05),
+    new THREE.Vector3(0.06, getTerrainHeight(0.06, 8) - 0.08, 8.05),
+  ])
+  group.add(markBloom(new THREE.Mesh(new THREE.TubeGeometry(conduitCurve, 24, 0.13, 8), conduitMaterial)))
+
+  const dikes = [
+    [
+      [-1.9, -2.1],
+      [-2.5, -1.6],
+      [-3.1, -1.2],
+    ],
+    [
+      [2.0, -2.75],
+      [2.7, -2.6],
+      [3.5, -2.68],
+    ],
+  ]
+  dikes.forEach((path, index) => {
+    const curve = new THREE.CatmullRomCurve3(path.map(([x, y]) => new THREE.Vector3(x, y, 8.04)))
+    const tube = new THREE.Mesh(new THREE.TubeGeometry(curve, 16, index === 0 ? 0.06 : 0.055, 6), conduitMaterial)
+    group.add(markBloom(tube))
+  })
+
+  return { group, conduitMaterial }
+}
+
+// =====================================================================
+// 4. Awan panas guguran (65 instance), kolom erupsi, abu & bara api
+// =====================================================================
+
+function buildPyroclasticFlow(rand) {
+  const count = 65
+  const mesh = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(1, 1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95, metalness: 0, flatShading: true }),
+    count,
+  )
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  mesh.frustumCulled = false
+  mesh.castShadow = true
+
+  const seeds = Array.from({ length: count }, (_, i) => ({
+    offset: i / count + rand() * 0.01,
+    lateral: rand() - 0.5,
+    lift: rand() * 0.5,
+    spin: 0.4 + rand() * 1.1,
+    baseScale: 0.85 + rand() * 0.3,
+  }))
+
+  const warm = new THREE.Color(0xea580c)
+  const cream = new THREE.Color(0xb8b2a6)
+  const dark = new THREE.Color(0x3b3532)
+  const color = new THREE.Color()
+  const dummy = new THREE.Object3D()
+
+  for (let i = 0; i < count; i++) mesh.setColorAt(i, cream)
+
+  function update(elapsed, speedMult = 1) {
+    for (let i = 0; i < count; i++) {
+      const s = seeds[i]
+      const p = (s.offset + elapsed * (0.085 * speedMult)) % 1
+      const point = pyroCurve.getPointAt(p)
+      const tangent = pyroCurve.getTangentAt(p)
+      const len = Math.hypot(tangent.x, tangent.z) || 1
+      const spread = s.lateral * (0.4 + p * 1.1)
+      const x = point.x + (-tangent.z / len) * spread
+      const z = point.z + (tangent.x / len) * spread
+
+      // Mengembang makin besar saat menuruni lembah + fade di ujung agar tidak "pop"
+      const fade = smoothstep(0, 0.06, p) * (1 - smoothstep(0.9, 1, p))
+      const scale = Math.max(0.001, (0.32 + p * 0.95) * s.baseScale * fade)
+
+      dummy.position.set(x, getTerrainHeight(x, z) + scale * 0.55 + s.lift * p, z)
+      dummy.rotation.set(elapsed * s.spin + s.offset * 10, elapsed * s.spin * 0.7, s.offset * 4)
+      dummy.scale.set(scale * 1.1, scale * 0.85, scale)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+
+      // Oranye hangat di hulu -> krem -> abu-abu pekat di hilir
+      if (p < 0.35) color.copy(warm).lerp(cream, p / 0.35)
+      else color.copy(cream).lerp(dark, (p - 0.35) / 0.65)
+      mesh.setColorAt(i, color)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.instanceColor.needsUpdate = true
+  }
+
+  update(0)
+  return { mesh, update }
+}
+
+function buildAshColumn(rand) {
+  const count = 26
+  const mesh = new THREE.InstancedMesh(
+    new THREE.IcosahedronGeometry(1, 1),
+    new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.96, flatShading: true }),
+    count,
+  )
+  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage)
+  mesh.frustumCulled = false
+  mesh.castShadow = true
+
+  const start = new THREE.Vector3(0, 7.5, -1)
+  const control = new THREE.Vector3(0.6, 10.4, -1.1)
+  const end = new THREE.Vector3(3.8, 11.8, -1.3)
+  const plume = new THREE.QuadraticBezierCurve3(start, control, end)
+
+  const seeds = Array.from({ length: count }, (_, i) => ({
+    offset: i / count + rand() * 0.02,
+    jx: (rand() - 0.5) * 0.7,
+    jz: (rand() - 0.5) * 0.7,
+    spin: 0.2 + rand() * 0.5,
+  }))
+  const low = new THREE.Color(0x334155)
+  const high = new THREE.Color(0x64748b)
+  const color = new THREE.Color()
+  const dummy = new THREE.Object3D()
+
+  for (let i = 0; i < count; i++) mesh.setColorAt(i, low)
+
+  function update(elapsed, simState = null) {
+    const hScale = simState ? simState.ashColumnHeight : 1
+    const density = simState ? simState.ashDensity : 1
+    const angle = simState ? simState.windDirectionAngle : -0.05
+    const dx = Math.cos(angle)
+    const dz = Math.sin(angle)
+
+    if (simState) {
+      control.set(dx * 0.75, 7.5 + 2.85 * hScale, -1 + dz * 0.75)
+      end.set(dx * (2.0 + 2.1 * hScale), 7.5 + 4.25 * hScale, -1 + dz * (2.0 + 2.1 * hScale))
+    }
+
+    const sizeMult = simState ? 0.35 + density * 0.65 : 1
+    for (let i = 0; i < count; i++) {
+      const s = seeds[i]
+      const p = (s.offset + elapsed * (simState ? 0.045 + density * 0.035 : 0.05)) % 1
+      const point = plume.getPoint(p)
+      const fade = smoothstep(0, 0.08, p) * (1 - smoothstep(0.88, 1, p))
+      const scale = Math.max(0.001, (0.45 + p * 1.35) * fade * sizeMult)
+
+      dummy.position.set(point.x + s.jx * (0.3 + p), point.y, point.z + s.jz * (0.3 + p))
+      dummy.rotation.set(elapsed * s.spin, s.offset * 6, elapsed * s.spin * 0.5)
+      dummy.scale.setScalar(scale)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+
+      color.copy(low).lerp(high, p)
+      mesh.setColorAt(i, color)
+    }
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.instanceColor.needsUpdate = true
+  }
+
+  update(0)
+  return { mesh, update }
+}
+
+function buildAshParticles() {
+  const count = 220
+  const positions = new Float32Array(count * 3)
+  const velocities = new Float32Array(count * 3)
+
+  const respawn = (i, initial) => {
+    positions[i * 3] = 1.6 + Math.random() * 2.4
+    positions[i * 3 + 1] = initial ? 3.5 + Math.random() * 8 : 9.4 + Math.random() * 2.2
+    positions[i * 3 + 2] = -2.4 + Math.random() * 2.6
+    velocities[i * 3] = 0.45 + Math.random() * 0.55
+    velocities[i * 3 + 1] = -(0.3 + Math.random() * 0.45)
+    velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.15
+  }
+  for (let i = 0; i < count; i++) respawn(i, true)
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const points = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({ color: 0x334155, size: 0.09, transparent: true, opacity: 0.75, depthWrite: false }),
+  )
+  points.frustumCulled = false
+
+  function update(dt, simState = null) {
+    const angle = simState ? simState.windDirectionAngle : 0
+    const windDx = Math.cos(angle)
+    const windDz = Math.sin(angle)
+    const hScale = simState ? simState.ashColumnHeight : 1
+
+    if (simState) {
+      points.visible = simState.ashDensity > 0.28
+      points.material.opacity = 0.25 + simState.ashDensity * 0.6
+    }
+
+    for (let i = 0; i < count; i++) {
+      if (simState) {
+        const speed = 0.6 + simState.ashDensity * 0.75
+        positions[i * 3] += windDx * speed * dt
+        positions[i * 3 + 1] += velocities[i * 3 + 1] * dt
+        positions[i * 3 + 2] += windDz * speed * dt
+        const distFromVent = Math.hypot(positions[i * 3], positions[i * 3 + 2] + 1)
+        if (positions[i * 3 + 1] < 2.2 || distFromVent > 9.5) {
+          const spread = 1.0 + Math.random() * 2.2
+          positions[i * 3] = windDx * spread + (Math.random() - 0.5) * 1.6
+          positions[i * 3 + 1] = 7.8 + hScale * 2.8 + Math.random() * 1.6
+          positions[i * 3 + 2] = -1 + windDz * spread + (Math.random() - 0.5) * 1.6
+        }
+      } else {
+        positions[i * 3] += velocities[i * 3] * dt
+        positions[i * 3 + 1] += velocities[i * 3 + 1] * dt
+        positions[i * 3 + 2] += velocities[i * 3 + 2] * dt
+        if (positions[i * 3 + 1] < 3.2 || positions[i * 3] > 10.5) respawn(i, false)
+      }
+    }
+    geometry.attributes.position.needsUpdate = true
+  }
+
+  return { points, update }
+}
+
+function buildEmbers() {
+  const count = 90
+  const positions = new Float32Array(count * 3)
+  const velocities = new Float32Array(count * 3)
+
+  const respawn = (i, initial) => {
+    positions[i * 3] = (Math.random() - 0.5) * 1.1
+    positions[i * 3 + 1] = 7.0 + Math.random() * (initial ? 2.6 : 0.3)
+    positions[i * 3 + 2] = -1 + (Math.random() - 0.5) * 1.1
+    velocities[i * 3] = 0.15 + Math.random() * 0.35
+    velocities[i * 3 + 1] = 0.9 + Math.random() * 1.2
+    velocities[i * 3 + 2] = (Math.random() - 0.5) * 0.3
+  }
+  for (let i = 0; i < count; i++) respawn(i, true)
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const points = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      color: new THREE.Color(4.0, 1.5, 0.3),
+      size: 0.12,
+      transparent: true,
+      opacity: 0.95,
+      blending: THREE.AdditiveBlending,
+      depthWrite: false,
+    }),
+  )
+  points.frustumCulled = false
+  markBloom(points)
+
+  function update(dt, intensity = 1) {
+    const speedY = 0.8 + intensity * 0.9
+    const maxHeight = 9.0 + intensity * 2.2
+    for (let i = 0; i < count; i++) {
+      positions[i * 3] += velocities[i * 3] * dt * (0.7 + intensity * 0.5)
+      positions[i * 3 + 1] += velocities[i * 3 + 1] * dt * speedY
+      positions[i * 3 + 2] += velocities[i * 3 + 2] * dt * (0.7 + intensity * 0.5)
+      if (positions[i * 3 + 1] > maxHeight) respawn(i, false)
+    }
+    geometry.attributes.position.needsUpdate = true
+  }
+
+  return { points, update }
+}
+
+// =====================================================================
+// 5. Lahar hujan berkilau + bongkahan batu & kayu hanyut
+// =====================================================================
+
+function buildLahar(textures, rand) {
+  const group = new THREE.Group()
+
+  const bank = new THREE.Mesh(
+    buildRibbonGeometry(laharCurve, 110, 1.35, 0.035, 0.6),
+    new THREE.MeshStandardMaterial({
+      color: 0x422d1e,
+      roughness: 0.7,
+      metalness: 0.02,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1,
+    }),
+  )
+  group.add(withShadows(bank, false, true))
+
+  const mud = new THREE.Mesh(
+    buildRibbonGeometry(laharCurve, 110, 0.85, 0.075, 0.45),
+    new THREE.MeshStandardMaterial({
+      color: 0x2b1b11,
+      roughness: 0.25,
+      metalness: 0.12,
+      bumpMap: textures.laharRipple,
+      bumpScale: 1.4,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+  )
+  group.add(withShadows(mud, false, true))
+
+  const boulderGeometry = new THREE.DodecahedronGeometry(1, 0)
+  const boulderMaterial = stylizedMat(0x292524, { roughness: 0.9 })
+  const logGeometry = new THREE.CylinderGeometry(0.05, 0.06, 0.75, 7)
+  const logMaterial = stylizedMat(0x78350f)
+
+  const debris = Array.from({ length: 7 }, (_, i) => {
+    const isLog = i >= 4
+    const mesh = new THREE.Mesh(isLog ? logGeometry : boulderGeometry, isLog ? logMaterial : boulderMaterial)
+    group.add(withShadows(mesh))
+    return { mesh, isLog, phase: i / 7 + rand() * 0.04, size: isLog ? 1 : 0.14 + rand() * 0.1 }
+  })
+
+  function update(elapsed, dt) {
+    textures.laharRipple.offset.y -= dt * 0.35
+
+    debris.forEach((d) => {
+      const p = (d.phase + elapsed * 0.028) % 1
+      const point = laharCurve.getPointAt(p)
+      const tangent = laharCurve.getTangentAt(p)
+      const fade = smoothstep(0, 0.06, p) * (1 - smoothstep(0.92, 1, p))
+      d.mesh.position.set(point.x, getTerrainHeight(point.x, point.z) + 0.12, point.z)
+      d.mesh.scale.setScalar(Math.max(0.001, d.size * fade))
+
+      if (d.isLog) {
+        d.mesh.rotation.set(Math.sin(elapsed + d.phase * 9) * 0.15, Math.atan2(tangent.x, tangent.z), Math.PI / 2)
+      } else {
+        d.mesh.rotation.set(elapsed * 1.4 + d.phase * 6, d.phase * 3, elapsed * 0.9)
+      }
+    })
+  }
+
+  return { group, update }
+}
+
+// =====================================================================
+// 6. Pemukiman Indonesia detail, jalan desa, tiang listrik & pos PVMBG
+// =====================================================================
+
+function createHouseKit() {
+  return {
+    geo: {
+      foundation: new THREE.BoxGeometry(1.02, 0.08, 1.3),
+      wall: new THREE.BoxGeometry(0.92, 0.6, 0.84),
+      roof: new THREE.ConeGeometry(0.82, 0.52, 4),
+      vent: new THREE.BoxGeometry(0.11, 0.2, 0.11),
+      porchRoof: new THREE.BoxGeometry(1.02, 0.04, 0.46),
+      post: new THREE.CylinderGeometry(0.025, 0.025, 0.56, 6),
+      doorFrame: new THREE.BoxGeometry(0.27, 0.4, 0.02),
+      door: new THREE.BoxGeometry(0.2, 0.34, 0.02),
+      windowFrame: new THREE.BoxGeometry(0.28, 0.22, 0.02),
+      glass: new THREE.BoxGeometry(0.21, 0.15, 0.02),
+    },
+    mat: {
+      foundation: stylizedMat(0x64748b),
+      wall: stylizedMat(0xd6cfc2, { roughness: 0.8 }),
+      vent: stylizedMat(0x44403c),
+      post: stylizedMat(0x5c260a),
+      frame: stylizedMat(0x3b1503),
+      door: stylizedMat(0x92400e),
+      glass: stylizedMat(0x0284c7, { emissive: 0x0369a1, emissiveIntensity: 0.28, roughness: 0.15, metalness: 0.3 }),
+    },
+    roofs: [0xb91c1c, 0x9a3412, 0x7c2d12, 0x334155, 0x0f766e].map((hex) => stylizedMat(hex, { roughness: 0.65 })),
+  }
+}
+
+/**
+ * Rumah warga bergaya Indonesia: pondasi, dinding, atap limas, ventilasi atap, teras bertiang,
+ * serta pintu & jendela dengan kusen kontras.
+ *
+ * @param {ReturnType<typeof createHouseKit>} kit - Geometri & material bersama.
+ * @param {THREE.Material} roofMaterial - Material atap (terakota / seng).
+ * @param {number} [scale=1]
+ * @returns {THREE.Group}
+ */
+export function createIndonesianHouse(kit, roofMaterial, scale = 1) {
+  const house = new THREE.Group()
+  const add = (geometry, material, x, y, z, ry = 0, rx = 0) => {
+    const mesh = new THREE.Mesh(geometry, material)
+    mesh.position.set(x, y, z)
+    mesh.rotation.set(rx, ry, 0)
+    house.add(withShadows(mesh))
+  }
+
+  add(kit.geo.foundation, kit.mat.foundation, 0, 0.04, 0.12)
+  add(kit.geo.wall, kit.mat.wall, 0, 0.38, 0)
+  add(kit.geo.roof, roofMaterial, 0, 0.93, 0, Math.PI / 4)
+  add(kit.geo.vent, kit.mat.vent, 0.2, 1.06, -0.12)
+
+  // Teras depan
+  add(kit.geo.porchRoof, roofMaterial, 0, 0.64, 0.62, 0, 0.22)
+  add(kit.geo.post, kit.mat.post, -0.4, 0.36, 0.74)
+  add(kit.geo.post, kit.mat.post, 0.4, 0.36, 0.74)
+
+  // Pintu & jendela dengan kusen kontras
+  add(kit.geo.doorFrame, kit.mat.frame, 0.14, 0.27, 0.426)
+  add(kit.geo.door, kit.mat.door, 0.14, 0.255, 0.438)
+  add(kit.geo.windowFrame, kit.mat.frame, -0.24, 0.44, 0.426)
+  add(kit.geo.glass, kit.mat.glass, -0.24, 0.44, 0.438)
+  add(kit.geo.windowFrame, kit.mat.frame, 0.466, 0.44, 0, Math.PI / 2)
+  add(kit.geo.glass, kit.mat.glass, 0.478, 0.44, 0, Math.PI / 2)
+
+  house.scale.setScalar(scale)
+  return house
+}
+
+const STABLE_HOUSES = [
+  { x: -11.0, z: -1.6, rotY: 0, roof: 0, scale: 1 },
+  { x: -10.1, z: 1.1, rotY: Math.PI, roof: 3, scale: 0.95 },
+  { x: -8.5, z: -1.8, rotY: 0.08, roof: 1, scale: 1 },
+  { x: -7.1, z: 0.55, rotY: Math.PI - 0.25, roof: 2, scale: 0.92 },
+  { x: -5.7, z: -2.85, rotY: 0.35, roof: 4, scale: 0.9 },
+]
+const TILTED_HOUSES = [
+  { x: -9.35, z: 3.05, rotY: 0.15, roof: 2, tiltX: 0.04 },
+  { x: -8.25, z: 3.95, rotY: -0.2, roof: 0, tiltX: -0.08 },
+  { x: -7.55, z: 2.65, rotY: 0.32, roof: 1, tiltX: 0.06 },
+]
+const PVMBG_POST = { x: 2.7, z: 4.5 }
+
+function buildVillage(kit, textures) {
+  const group = new THREE.Group()
+
+  // Jalan desa beraspal menuju kaki gunung
+  const road = new THREE.Mesh(
+    buildRibbonGeometry(roadCurve, 90, 0.72, 0.05, 1 / 2.4),
+    new THREE.MeshStandardMaterial({
+      map: textures.road,
+      roughness: 0.9,
+      polygonOffset: true,
+      polygonOffsetFactor: -2,
+      polygonOffsetUnits: -2,
+    }),
+  )
+  group.add(withShadows(road, false, true))
+
+  STABLE_HOUSES.forEach((spec) => {
+    const house = createIndonesianHouse(kit, kit.roofs[spec.roof], spec.scale)
+    house.position.set(spec.x, getTerrainHeight(spec.x, spec.z) - 0.02, spec.z)
+    house.rotation.y = spec.rotY
+    group.add(house)
+  })
+
+  // Pos Pengamatan Gunung Api (PVMBG) + antena & lampu suar
+  const post = createIndonesianHouse(kit, stylizedMat(0xdc2626, { roughness: 0.6 }), 0.95)
+  post.position.set(PVMBG_POST.x, getTerrainHeight(PVMBG_POST.x, PVMBG_POST.z) - 0.02, PVMBG_POST.z)
+  post.rotation.y = -0.5
+  const mast = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 1.3, 6), stylizedMat(0x334155))
+  mast.position.set(0.32, 1.3, -0.2)
+  post.add(withShadows(mast))
+  const beaconMaterial = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    emissive: 0xef4444,
+    emissiveIntensity: 2.2,
+  })
+  const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), beaconMaterial)
+  beacon.position.set(0.32, 1.98, -0.2)
+  post.add(markBloom(beacon))
+  group.add(post)
+
+  // Tiang listrik kecil dengan kabel melengkung di sepanjang jalan
+  const poleMaterial = stylizedMat(0x475569)
+  const cableMaterial = stylizedMat(0x1e293b, { roughness: 0.6 })
+  const poleGeometry = new THREE.CylinderGeometry(0.03, 0.035, 1.35, 6)
+  const armGeometry = new THREE.BoxGeometry(0.42, 0.035, 0.035)
+  const anchors = []
+
+  ;[0.06, 0.27, 0.48, 0.69, 0.9].forEach((u) => {
+    const point = roadCurve.getPointAt(u)
+    const tangent = roadCurve.getTangentAt(u)
+    const len = Math.hypot(tangent.x, tangent.z) || 1
+    const nx = -tangent.z / len
+    const nz = tangent.x / len
+    const px = point.x + nx * 0.55
+    const pz = point.z + nz * 0.55
+    const baseY = getTerrainHeight(px, pz) - 0.02
+
+    const pole = new THREE.Group()
+    pole.position.set(px, baseY, pz)
+    pole.rotation.y = Math.atan2(tangent.x, tangent.z)
+    const shaft = new THREE.Mesh(poleGeometry, poleMaterial)
+    shaft.position.y = 0.675
+    pole.add(withShadows(shaft))
+    const arm = new THREE.Mesh(armGeometry, poleMaterial)
+    arm.position.y = 1.28
+    pole.add(withShadows(arm))
+    group.add(pole)
+
+    anchors.push([
+      new THREE.Vector3(px + nx * 0.19, baseY + 1.3, pz + nz * 0.19),
+      new THREE.Vector3(px - nx * 0.19, baseY + 1.3, pz - nz * 0.19),
+    ])
+  })
+
+  for (let i = 0; i < anchors.length - 1; i++) {
+    for (let side = 0; side < 2; side++) {
+      const a = anchors[i][side]
+      const b = anchors[i + 1][side]
+      const mid = a.clone().lerp(b, 0.5)
+      mid.y -= 0.22
+      const cable = new THREE.Mesh(
+        new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, b), 14, 0.008, 4),
+        cableMaterial,
+      )
+      group.add(cable)
+    }
+  }
+
+  return { group, beaconMaterial }
+}
+
+// =====================================================================
+// 7. Zona likuefaksi: tanah berlumpur, retakan, sand boils & rumah miring
+// =====================================================================
+
+function buildLiquefaction(kit, textures, rand) {
+  const group = new THREE.Group()
+  const shakeGroup = new THREE.Group()
+  group.add(shakeGroup)
+
+  const cx = -8.5
+  const cz = 3.5
+  const patchTop = getTerrainHeight(cx, cz) + 0.05
+
+  const patch = new THREE.Mesh(
+    new THREE.CylinderGeometry(2.55, 2.65, 0.08, 32),
+    new THREE.MeshStandardMaterial({ color: 0x6b6258, roughness: 0.92, bumpMap: textures.rockNoise, bumpScale: 1 }),
+  )
+  patch.position.set(cx, patchTop - 0.04, cz)
+  shakeGroup.add(withShadows(patch, false, true))
+
+  // Retakan tanah gelap
+  const crackMaterial = stylizedMat(0x1c1917, { roughness: 1 })
+  for (let i = 0; i < 10; i++) {
+    const length = 0.4 + rand() * 0.6
+    const radius = 0.3 + rand() * 1.8
+    const a = rand() * Math.PI * 2
+    const crack = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.02, length), crackMaterial)
+    crack.position.set(cx + Math.cos(a) * radius, patchTop + 0.012, cz + Math.sin(a) * radius)
+    crack.rotation.y = rand() * Math.PI
+    shakeGroup.add(crack)
+  }
+
+  // Gundukan semburan pasir (sand boils)
+  const wetMaterial = stylizedMat(0x3b3532, { roughness: 0.4 })
+  const sandMaterial = stylizedMat(0xa8a29e)
+  ;[
+    [-8.7, 2.6],
+    [-7.4, 3.75],
+    [-9.4, 4.1],
+    [-8.0, 3.2],
+  ].forEach(([x, z]) => {
+    const ring = new THREE.Mesh(new THREE.CircleGeometry(0.4, 20), wetMaterial)
+    ring.rotation.x = -Math.PI / 2
+    ring.position.set(x, patchTop + 0.008, z)
+    shakeGroup.add(ring)
+
+    const boil = new THREE.Mesh(new THREE.ConeGeometry(0.26, 0.14, 14), sandMaterial)
+    boil.position.set(x, patchTop + 0.07, z)
+    shakeGroup.add(withShadows(boil))
+  })
+
+  // 3 rumah miring (rotation.z = 0.14) yang amblas ke tanah jenuh air
+  const tiltedHouses = TILTED_HOUSES.map((spec) => {
+    const house = createIndonesianHouse(kit, kit.roofs[spec.roof], 0.96)
+    const baseY = patchTop - 0.1
+    house.position.set(spec.x, baseY, spec.z)
+    house.rotation.set(spec.tiltX, spec.rotY, 0.14)
+    house.userData = { baseY, baseRotZ: 0.14 }
+    shakeGroup.add(house)
+    return house
+  })
+
+  // Lapisan pasir jenuh air terlihat di potongan depan
+  const saturatedLayer = new THREE.Mesh(
+    new THREE.BoxGeometry(4.4, 1.0, 0.06),
+    new THREE.MeshStandardMaterial({
+      color: 0x0ea5e9,
+      emissive: 0x0369a1,
+      emissiveIntensity: 0.3,
+      roughness: 0.3,
+      bumpMap: textures.oceanRipple,
+      bumpScale: 1,
+    }),
+  )
+  saturatedLayer.position.set(cx, -0.85, 8.03)
+  group.add(saturatedLayer)
+
+  function update(elapsed, isActive) {
+    if (isActive) {
+      shakeGroup.position.set(
+        Math.sin(elapsed * 31) * 0.035,
+        Math.abs(Math.sin(elapsed * 23)) * 0.012,
+        Math.cos(elapsed * 27) * 0.03,
+      )
+      tiltedHouses.forEach((house, i) => {
+        house.rotation.z = house.userData.baseRotZ + Math.sin(elapsed * 19 + i) * 0.035
+        house.position.y = house.userData.baseY - (Math.sin(elapsed * 7 + i) * 0.5 + 0.5) * 0.03
+      })
+    } else {
+      shakeGroup.position.multiplyScalar(0.8)
+      tiltedHouses.forEach((house) => {
+        house.rotation.z = lerp(house.rotation.z, house.userData.baseRotZ, 0.2)
+        house.position.y = lerp(house.position.y, house.userData.baseY, 0.2)
+      })
+    }
+  }
+
+  return { group, update }
+}
+
+// =====================================================================
+// 8. Mahkota longsoran: retakan tapal kuda & gundukan material runtuhan
+// =====================================================================
+
+function buildLandslide(rand) {
+  const group = new THREE.Group()
+
+  // Retakan mahkota (crown crack) mengikuti tepi atas tebing bertingkat
+  const crackPoints = []
+  for (let k = 0; k <= 10; k++) {
+    const a = Math.PI * (0.1 + (k / 10) * 0.8)
+    const x = 5.2 + 1.66 * Math.cos(a)
+    const z = 1.35 - 1.27 * Math.sin(a)
+    crackPoints.push(new THREE.Vector3(x, getTerrainHeight(x, z) + 0.05, z))
+  }
+  group.add(
+    new THREE.Mesh(
+      new THREE.TubeGeometry(new THREE.CatmullRomCurve3(crackPoints), 40, 0.05, 5),
+      stylizedMat(0xbe123c, { roughness: 0.8 }),
+    ),
+  )
+
+  // 12 bongkahan tanah & batu runtuh di kaki lereng
+  const count = 12
+  const chunks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), stylizedMat(0xffffff), count)
+  const dummy = new THREE.Object3D()
+  const tones = [0x713f12, 0x44403c, 0x5c260a].map((hex) => new THREE.Color(hex))
+  for (let i = 0; i < count; i++) {
+    const a = rand() * Math.PI * 2
+    const rr = rand() * 0.95
+    const x = 5.4 + Math.cos(a) * rr
+    const z = 3.0 + Math.sin(a) * rr * 0.8 - (i < 3 ? 1.0 : 0)
+    const s = 0.16 + rand() * 0.18
+    dummy.position.set(x, getTerrainHeight(x, z) + s * 0.45, z)
+    dummy.rotation.set(rand() * Math.PI, rand() * Math.PI, rand() * Math.PI)
+    dummy.scale.set(s * 1.15, s * 0.85, s)
+    dummy.updateMatrix()
+    chunks.setMatrixAt(i, dummy.matrix)
+    chunks.setColorAt(i, tones[i % tones.length])
+  }
+  chunks.computeBoundingSphere()
+  group.add(withShadows(chunks))
+
+  return { group, instanced: [chunks] }
+}
+
+// =====================================================================
+// 9. Vegetasi berlapis (2 varian pohon) dengan InstancedMesh
+// =====================================================================
+
+function coloredPart(geometry, hex, offset) {
+  geometry.translate(offset[0], offset[1], offset[2])
+  let part = geometry
+  if (geometry.index) {
+    part = geometry.toNonIndexed()
+    geometry.dispose()
+  }
+  const color = new THREE.Color(hex)
+  const colors = new Float32Array(part.attributes.position.count * 3)
+  for (let i = 0; i < colors.length; i += 3) {
+    colors[i] = color.r
+    colors[i + 1] = color.g
+    colors[i + 2] = color.b
+  }
+  part.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  return part
+}
+
+function createTreeGeometries() {
+  const tropical = mergeGeometries([
+    coloredPart(new THREE.CylinderGeometry(0.07, 0.11, 0.7, 7), 0x5c260a, [0, 0.35, 0]),
+    coloredPart(new THREE.IcosahedronGeometry(0.42, 1), 0x0f4c29, [0, 0.95, 0]),
+    coloredPart(new THREE.IcosahedronGeometry(0.34, 1), 0x14532d, [0.16, 1.25, 0.06]),
+    coloredPart(new THREE.IcosahedronGeometry(0.27, 1), 0x15803d, [-0.08, 1.5, -0.05]),
+  ])
+  const pine = mergeGeometries([
+    coloredPart(new THREE.CylinderGeometry(0.06, 0.09, 0.5, 6), 0x5c260a, [0, 0.25, 0]),
+    coloredPart(new THREE.ConeGeometry(0.46, 0.8, 7), 0x0b3b20, [0, 0.78, 0]),
+    coloredPart(new THREE.ConeGeometry(0.36, 0.66, 7), 0x14532d, [0, 1.12, 0]),
+    coloredPart(new THREE.ConeGeometry(0.24, 0.5, 7), 0x166534, [0, 1.42, 0]),
+  ])
+  return { tropical, pine }
+}
+
+function collectTreeSpots(rand) {
+  const blockers = [
+    ...STABLE_HOUSES.map((h) => ({ x: h.x, z: h.z, r: 1.05 })),
+    ...TILTED_HOUSES.map((h) => ({ x: h.x, z: h.z, r: 1.05 })),
+    { x: PVMBG_POST.x, z: PVMBG_POST.z, r: 1.15 },
+    { x: -8.5, z: 3.5, r: 2.65 },
+    { x: 5.2, z: 1.35, r: 2.0 },
+    { x: 5.4, z: 3.0, r: 1.0 },
+  ]
+
+  const spots = []
+  let attempts = 0
+  while (spots.length < 54 && attempts < 2400) {
+    attempts++
+    const x = -11.6 + rand() * 17.9
+    const z = -7.6 + rand() * 15.2
+    const y = getTerrainHeight(x, z)
+    if (y < 0.12 || y > 3.7) continue
+    if (blockers.some((b) => Math.hypot(x - b.x, z - b.z) < b.r)) continue
+    if (distanceToPolyline(x, z, ROAD_SAMPLES) < 0.75) continue
+    if (distanceToPolyline(x, z, LAHAR_SAMPLES) < 0.9) continue
+    if (distanceToPolyline(x, z, PYRO_SAMPLES) < 1.0) continue
+    if (spots.some((s) => Math.hypot(x - s.x, z - s.z) < 0.62)) continue
+
+    spots.push({
+      x,
+      y: y - 0.04,
+      z,
+      variant: y > 1.7 || (y > 1.0 && rand() > 0.5) ? 'pine' : 'tropical',
+      scale: 0.78 + rand() * 0.45,
+      rot: [0, rand() * Math.PI * 2, 0],
+    })
+  }
+
+  // Pohon di puncak bukit longsor + pohon miring / rebah di atas tumpukan longsoran
+  const manual = [
+    { x: 4.6, z: -0.6, variant: 'pine', scale: 0.85, rot: [0, 0.4, 0] },
+    { x: 5.5, z: -0.75, variant: 'tropical', scale: 0.85, rot: [0, 1.2, 0] },
+    { x: 6.1, z: -0.1, variant: 'pine', scale: 0.8, rot: [0, 2.1, 0] },
+    { x: 4.6, z: 1.9, variant: 'pine', scale: 0.82, rot: [0.45, 0.2, -0.3] },
+    { x: 5.0, z: 2.85, variant: 'tropical', scale: 0.8, rot: [1.25, 0.4, 0.2] },
+    { x: 5.8, z: 3.2, variant: 'pine', scale: 0.78, rot: [1.0, -0.8, -0.3] },
+  ].map((spot) => ({ ...spot, y: getTerrainHeight(spot.x, spot.z) - 0.05 }))
+
+  return [...spots, ...manual]
+}
+
+function buildForest(rand) {
+  const group = new THREE.Group()
+  const spots = collectTreeSpots(rand)
+  const geometries = createTreeGeometries()
+  const material = new THREE.MeshStandardMaterial({ vertexColors: true, flatShading: true, roughness: 0.85 })
+  const instanced = []
+  const dummy = new THREE.Object3D()
+  const tint = new THREE.Color()
+
+  ;['tropical', 'pine'].forEach((variant) => {
+    const list = spots.filter((s) => s.variant === variant)
+    if (!list.length) {
+      geometries[variant].dispose()
+      return
+    }
+    const mesh = new THREE.InstancedMesh(geometries[variant], material, list.length)
+    list.forEach((spot, i) => {
+      dummy.position.set(spot.x, spot.y, spot.z)
+      dummy.rotation.set(spot.rot[0], spot.rot[1], spot.rot[2])
+      dummy.scale.setScalar(spot.scale)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(i, dummy.matrix)
+      const shade = 0.85 + rand() * 0.27
+      tint.setRGB(shade, shade * (0.96 + rand() * 0.08), shade * 0.95)
+      mesh.setColorAt(i, tint)
+    })
+    mesh.computeBoundingSphere()
+    group.add(withShadows(mesh))
+    instanced.push(mesh)
+  })
+
+  return { group, instanced, treeCount: spots.length }
+}
+
+// =====================================================================
+// 10. Zona subduksi: lempeng melengkung, panah tektonik, hiposenter & gelombang seismik
+// =====================================================================
+
+function createArrow(color) {
+  const arrow = new THREE.Group()
+  const material = new THREE.MeshStandardMaterial({ color, emissive: color, emissiveIntensity: 1.7, roughness: 0.4 })
+  const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 0.9, 10), material)
+  shaft.position.y = 0.45
+  const head = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.32, 14), material)
+  head.position.y = 1.06
+  arrow.add(shaft, head)
+  return markBloom(arrow)
+}
+
+function buildSubductionZone(textures) {
+  const group = new THREE.Group()
+  const extrude = { depth: 1.9, bevelEnabled: false, curveSegments: 24 }
+
+  const continental = new THREE.Shape()
+  continental.moveTo(4.6, -1.35)
+  continental.lineTo(9.25, -1.62)
+  continental.quadraticCurveTo(8.25, -1.95, 7.35, -3.1)
+  continental.lineTo(6.55, -4.45)
+  continental.lineTo(4.6, -4.45)
+  continental.closePath()
+
+  const oceanic = new THREE.Shape()
+  oceanic.moveTo(11.98, -1.42)
+  oceanic.lineTo(9.6, -1.6)
+  oceanic.quadraticCurveTo(8.35, -1.85, 7.4, -3.05)
+  oceanic.lineTo(6.6, -4.45)
+  oceanic.lineTo(7.45, -4.45)
+  oceanic.quadraticCurveTo(8.75, -2.75, 11.98, -2.3)
+  oceanic.closePath()
+
+  const plateMaterial = (color) =>
+    new THREE.MeshStandardMaterial({
+      color,
+      map: textures.strata,
+      bumpMap: textures.strata,
+      bumpScale: 1.5,
+      roughness: 0.85,
+    })
+
+  const continentalMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(continental, extrude), plateMaterial(0x78716c))
+  continentalMesh.position.z = 6.15
+  group.add(continentalMesh)
+
+  const oceanicMesh = new THREE.Mesh(new THREE.ExtrudeGeometry(oceanic, extrude), plateMaterial(0x1e293b))
+  oceanicMesh.position.z = 6.15
+  group.add(oceanicMesh)
+
+  // Bidang sesar megathrust bercahaya
+  const faultMaterial = new THREE.MeshStandardMaterial({
+    color: 0xfacc15,
+    emissive: 0xf59e0b,
+    emissiveIntensity: 2.2,
+    roughness: 0.4,
+  })
+  const faultCurve = new THREE.CatmullRomCurve3(
+    [
+      [11.9, -1.43],
+      [10.2, -1.55],
+      [9.0, -1.72],
+      [8.1, -2.25],
+      [7.4, -3.05],
+      [6.65, -4.4],
+    ].map(([x, y]) => new THREE.Vector3(x, y, 8.07)),
+  )
+  group.add(markBloom(new THREE.Mesh(new THREE.TubeGeometry(faultCurve, 48, 0.05, 6), faultMaterial)))
+
+  // Panah arah pergerakan lempeng (rotasi z: atan2(-dx, dy))
+  const placeArrow = (color, x, y, dx, dy) => {
+    const arrow = createArrow(color)
+    arrow.position.set(x, y, 8.14)
+    arrow.rotation.z = Math.atan2(-dx, dy)
+    group.add(arrow)
+  }
+  placeArrow(0x22d3ee, 11.1, -1.95, -1, -0.12)
+  placeArrow(0x22d3ee, 8.0, -3.0, -0.6, -0.8)
+  placeArrow(0xf59e0b, 4.9, -2.3, 1, 0)
+
+  // Hiposenter berdenyut & 3 cincin gelombang seismik konsentris
+  const hypocenterMaterial = new THREE.MeshStandardMaterial({
+    color: 0xef4444,
+    emissive: 0xdc2626,
+    emissiveIntensity: 2.0,
+  })
+  const hypocenter = new THREE.Mesh(new THREE.SphereGeometry(0.22, 16, 12), hypocenterMaterial)
+  hypocenter.position.set(8.2, -2.45, 8.12)
+  group.add(markBloom(hypocenter))
+
+  const rings = [0xfef08a, 0xf97316, 0xef4444].map((color, index) => {
+    const ring = new THREE.Mesh(
+      new THREE.RingGeometry(0.45, 0.56, 40),
+      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85, depthWrite: false }),
+    )
+    ring.position.set(8.2, -2.45, 8.16 + index * 0.01)
+    ring.userData.phase = index / 3
+    group.add(markBloom(ring))
+    return ring
+  })
+
+  function update(elapsed) {
+    const pulse = 1 + Math.sin(elapsed * 6) * 0.18
+    hypocenter.scale.setScalar(pulse)
+    hypocenterMaterial.emissiveIntensity = 1.8 + Math.sin(elapsed * 6) * 0.6
+    faultMaterial.emissiveIntensity = 2.0 + Math.sin(elapsed * 2.2) * 0.4
+
+    rings.forEach((ring) => {
+      const cycle = (elapsed * 0.65 + ring.userData.phase) % 1
+      ring.scale.setScalar(0.8 + cycle * 2.8)
+      ring.material.opacity = Math.max(0, (1 - cycle) * 0.9)
+    })
+  }
+
+  return { group, update }
+}
+
+// =====================================================================
+// 11. Laut & dinding gelombang tsunami berlapis dengan buih
+// =====================================================================
+
+function createWaveGeometry() {
+  const shape = new THREE.Shape()
+  shape.moveTo(1.5, 0)
+  shape.lineTo(1.5, 0.1)
+  shape.quadraticCurveTo(0.9, 0.42, 0.35, 1.45)
+  shape.quadraticCurveTo(0.0, 1.92, -0.55, 1.78)
+  shape.quadraticCurveTo(-0.88, 1.58, -0.64, 1.26)
+  shape.quadraticCurveTo(-0.26, 1.14, -0.32, 0.72)
+  shape.quadraticCurveTo(-0.46, 0.24, -1.45, 0)
+  shape.closePath()
+
+  const geometry = new THREE.ExtrudeGeometry(shape, {
+    depth: 14,
+    bevelEnabled: true,
+    bevelThickness: 0.08,
+    bevelSize: 0.06,
+    bevelSegments: 2,
+    curveSegments: 18,
+  })
+  geometry.translate(0, 0, -7)
+
+  // Gradasi biru laut dalam -> toska -> puncak terang
+  const deep = new THREE.Color(0x0c4a6e)
+  const mid = new THREE.Color(0x0369a1)
+  const crest = new THREE.Color(0x0ea5e9)
+  const pos = geometry.attributes.position
+  const colors = new Float32Array(pos.count * 3)
+  const col = new THREE.Color()
+  for (let i = 0; i < pos.count; i++) {
+    const t = Math.min(1, Math.max(0, pos.getY(i) / 1.9))
+    if (t < 0.6) col.copy(deep).lerp(mid, t / 0.6)
+    else col.copy(mid).lerp(crest, (t - 0.6) / 0.4)
+    colors[i * 3] = col.r
+    colors[i * 3 + 1] = col.g
+    colors[i * 3 + 2] = col.b
+  }
+  geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3))
+  return geometry
+}
+
+function buildOceanAndTsunami(textures, rand) {
+  const group = new THREE.Group()
+  const instanced = []
+
+  const water = new THREE.Mesh(
+    new THREE.BoxGeometry(5.36, 1.22, 15.96),
+    new THREE.MeshStandardMaterial({
+      color: 0x0369a1,
+      roughness: 0.12,
+      metalness: 0.05,
+      transparent: true,
+      opacity: 0.9,
+      bumpMap: textures.oceanRipple,
+      bumpScale: 0.6,
+    }),
+  )
+  water.position.set(9.32, -0.59, 0)
+  group.add(withShadows(water, false, true))
+
+  const waveGeometry = createWaveGeometry()
+  const waveMaterial = new THREE.MeshStandardMaterial({
+    vertexColors: true,
+    roughness: 0.15,
+    metalness: 0.05,
+    transparent: true,
+    opacity: 0.94,
+  })
+  const foamGeometry = new THREE.IcosahedronGeometry(1, 0)
+  const foamMaterial = stylizedMat(0xf8fafc, { roughness: 0.6 })
+
+  function createWave(foamCount) {
+    const wave = new THREE.Group()
+    wave.add(withShadows(new THREE.Mesh(waveGeometry, waveMaterial)))
+
+    // Buih putih di bibir ombak (foamy crest) + whitewater di kaki gelombang
+    const foam = new THREE.InstancedMesh(foamGeometry, foamMaterial, foamCount)
+    const dummy = new THREE.Object3D()
+    for (let i = 0; i < foamCount; i++) {
+      const isCrest = i < foamCount * 0.78
+      const x = isCrest ? lerp(-0.78, -0.02, rand()) : -1.5 + rand() * 0.8
+      const y = isCrest ? 1.5 + rand() * 0.45 : 0.02 + rand() * 0.16
+      const s = isCrest ? 0.06 + rand() * 0.13 : 0.08 + rand() * 0.12
+      dummy.position.set(x, y, -6.9 + rand() * 13.8)
+      dummy.rotation.set(rand() * Math.PI, rand() * Math.PI, 0)
+      dummy.scale.set(s, s * 0.7, s)
+      dummy.updateMatrix()
+      foam.setMatrixAt(i, dummy.matrix)
+    }
+    foam.computeBoundingSphere()
+    wave.add(foam)
+    instanced.push(foam)
+    return wave
+  }
+
+  const mainWave = createWave(120)
+  const secondaryWave = createWave(60)
+  group.add(mainWave, secondaryWave)
+
+  function update(elapsed, dt) {
+    textures.oceanRipple.offset.x += dt * 0.02
+    textures.oceanRipple.offset.y += dt * 0.04
+
+    // Gelombang utama: muncul kecil di laut lepas, menjulang, lalu pecah di dekat pantai
+    const c1 = (elapsed * 0.11) % 1
+    const h1 = 0.03 + 0.97 * Math.pow(Math.sin(c1 * Math.PI), 0.7)
+    mainWave.position.set(10.35 - c1 * 2.2, -0.06, 0.5)
+    mainWave.scale.set(1, h1, 1)
+
+    // Gelombang susulan di belakangnya
+    const c2 = (c1 + 0.48) % 1
+    const h2 = 0.62 * (0.03 + 0.97 * Math.pow(Math.sin(c2 * Math.PI), 0.7))
+    secondaryWave.position.set(10.9 - c2 * 2.0, -0.06, 0.5)
+    secondaryWave.scale.set(0.7, h2, 0.92)
+  }
+
+  return { group, update, instanced }
+}
+
+// =====================================================================
+// 12. Cincin & cahaya sorot fenomena aktif
+// =====================================================================
+
+function buildTopographicFloor(topoTexture) {
+  const floor = new THREE.Mesh(
+    new THREE.PlaneGeometry(80, 80),
+    new THREE.MeshBasicMaterial({
+      map: topoTexture,
+      transparent: true,
+      depthWrite: false,
+    }),
+  )
+  floor.rotation.x = -Math.PI / 2
+  floor.position.y = -4.8
+  return floor
+}
+
+function buildAmbientDustMotes(rand) {
+  const count = 50
+  const basePositions = new Float32Array(count * 3)
+  const positions = new Float32Array(count * 3)
+  const phases = new Float32Array(count)
+
+  for (let i = 0; i < count; i++) {
+    const angle = rand() * Math.PI * 2
+    const radius = 5 + rand() * 14
+    const x = Math.cos(angle) * radius
+    const y = 0.5 + rand() * 9.5
+    const z = Math.sin(angle) * radius * 0.78
+    basePositions[i * 3] = x
+    basePositions[i * 3 + 1] = y
+    basePositions[i * 3 + 2] = z
+    positions[i * 3] = x
+    positions[i * 3 + 1] = y
+    positions[i * 3 + 2] = z
+    phases[i] = rand() * Math.PI * 2
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  const points = new THREE.Points(
+    geometry,
+    new THREE.PointsMaterial({
+      color: 0xfef3c7,
+      size: 0.08,
+      transparent: true,
+      opacity: 0.55,
+      depthWrite: false,
+    }),
+  )
+
+  function update(elapsedTime) {
+    const attr = geometry.attributes.position
+    for (let i = 0; i < count; i++) {
+      const p = phases[i]
+      attr.setY(i, basePositions[i * 3 + 1] + Math.sin(elapsedTime * 0.8 + p) * 0.35)
+      attr.setX(i, basePositions[i * 3] + Math.cos(elapsedTime * 0.45 + p) * 0.18)
+    }
+    attr.needsUpdate = true
+  }
+
+  return { points, update }
+}
+
+function buildFumarole() {
+  const group = new THREE.Group()
+  const fx = 1.9
+  const fz = -0.2
+  const fy = getTerrainHeight(fx, fz)
+
+  // Celah lubang fumarola berkerak belerang kekuningan di lereng atas kanan
+  const ventRim = new THREE.Mesh(
+    new THREE.ConeGeometry(0.28, 0.16, 7),
+    stylizedMat(0xca8a04, { roughness: 0.9 }),
+  )
+  ventRim.position.set(fx, fy + 0.04, fz)
+  group.add(ventRim)
+
+  // Kepulan uap air putih tipis yang naik berulang
+  const puffMat = new THREE.MeshStandardMaterial({
+    color: 0xf8fafc,
+    roughness: 0.95,
+    transparent: true,
+    opacity: 0.72,
+    flatShading: true,
+  })
+  const puffGeo = new THREE.IcosahedronGeometry(0.16, 1)
+  const puffs = Array.from({ length: 7 }, (_, idx) => {
+    const mesh = new THREE.Mesh(puffGeo, puffMat)
+    group.add(mesh)
+    return { mesh, phase: idx / 7 }
+  })
+
+  function update(elapsedTime) {
+    puffs.forEach(({ mesh, phase }) => {
+      const t = (elapsedTime * 0.42 + phase) % 1
+      mesh.position.set(
+        fx + Math.sin(elapsedTime * 1.4 + phase * 6) * 0.12 + t * 0.35,
+        fy + 0.15 + t * 1.35,
+        fz + Math.cos(elapsedTime * 1.1 + phase * 5) * 0.08,
+      )
+      const s = 0.6 + t * 1.65
+      mesh.scale.setScalar(s)
+    })
+  }
+
+  return { group, update }
+}
+
+function buildDangerRadiusRing() {
+  const segments = 96
+  const positions = new Float32Array((segments + 1) * 2 * 3)
+  const indices = []
+  for (let i = 0; i < segments; i++) {
+    const a = i * 2
+    indices.push(a, a + 1, a + 2, a + 1, a + 3, a + 2)
+  }
+
+  const geometry = new THREE.BufferGeometry()
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3))
+  geometry.setIndex(indices)
+
+  const material = new THREE.MeshBasicMaterial({
+    color: 0xf97316,
+    transparent: true,
+    opacity: 0.72,
+    side: THREE.DoubleSide,
+    depthWrite: false,
+  })
+  const ring = new THREE.Mesh(geometry, material)
+  ring.renderOrder = 15
+  ring.visible = false
+
+  let currentRadius = 0
+
+  function rebuildGeometry(radiusUnits) {
+    const inner = Math.max(0.8, radiusUnits - 0.14)
+    const outer = radiusUnits + 0.14
+    const pos = geometry.attributes.position
+
+    for (let i = 0; i <= segments; i++) {
+      const a = (i / segments) * Math.PI * 2
+      const cos = Math.cos(a)
+      const sin = Math.sin(a)
+
+      const ix = Math.max(-11.7, Math.min(11.7, cos * inner))
+      const iz = Math.max(-7.7, Math.min(7.7, -1 + sin * inner))
+      const ox = Math.max(-11.7, Math.min(11.7, cos * outer))
+      const oz = Math.max(-7.7, Math.min(7.7, -1 + sin * outer))
+
+      pos.setXYZ(i * 2, ix, getTerrainHeight(ix, iz) + 0.18, iz)
+      pos.setXYZ(i * 2 + 1, ox, getTerrainHeight(ox, oz) + 0.18, oz)
+    }
+    pos.needsUpdate = true
+    geometry.computeBoundingSphere()
+  }
+
+  function setState(simState) {
+    if (!simState) {
+      ring.visible = false
+      return
+    }
+    const km = Math.max(0.5, Math.min(10, simState.dangerRadiusKm || 1))
+    const radiusUnits = 1.45 + ((km - 0.5) / 9.5) * 4.75
+    if (Math.abs(radiusUnits - currentRadius) > 0.02) {
+      currentRadius = radiusUnits
+      rebuildGeometry(radiusUnits)
+    }
+    material.color.setHex(simState.themeHex ?? 0xf97316)
+    ring.visible = true
+  }
+
+  function update(elapsed) {
+    if (!ring.visible) return
+    material.opacity = 0.52 + Math.sin(elapsed * 3.4) * 0.24
+  }
+
+  return { mesh: ring, setState, update }
+}
+
+function buildHighlight(anchors) {
+  const group = new THREE.Group()
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(0.9, 1.0, 64),
+    new THREE.MeshBasicMaterial({
+      color: new THREE.Color(2.4, 1.7, 0.45),
+      transparent: true,
+      opacity: 0,
+      side: THREE.DoubleSide,
+      depthWrite: false,
+      depthTest: false,
+      fog: false,
+    }),
+  )
+  ring.renderOrder = 20
+  ring.visible = false
+  group.add(markBloom(ring))
+
+  const light = new THREE.PointLight(0xfff1c2, 0, 7, 1.6)
+  group.add(light)
+
+  let activeAnchor = null
+
+  function setHighlight(termId) {
+    activeAnchor = termId ? anchors[termId] || null : null
+    if (!activeAnchor) return
+
+    const { position, vertical } = activeAnchor
+    ring.position.copy(position)
+    ring.rotation.set(vertical ? 0 : -Math.PI / 2, 0, 0)
+    ring.visible = true
+    light.position.copy(position).add(vertical ? new THREE.Vector3(0, 0.6, 1.6) : new THREE.Vector3(0, 1.8, 0.6))
+  }
+
+  function update(elapsed, dt) {
+    const k = Math.min(1, dt * 5)
+    const targetOpacity = activeAnchor ? 0.85 : 0
+    ring.material.opacity = lerp(ring.material.opacity, targetOpacity, k)
+    light.intensity = lerp(light.intensity, activeAnchor ? 16 : 0, k)
+
+    if (activeAnchor) {
+      ring.scale.setScalar(activeAnchor.radius * (1 + Math.sin(elapsed * 3) * 0.06))
+    } else if (ring.material.opacity < 0.01) {
+      ring.visible = false
+    }
+  }
+
+  return { group, setHighlight, update }
+}
+
+// =====================================================================
+// Builder master
+// =====================================================================
+
+/**
+ * Membangun maket geologi 3D studio berkualitas tinggi secara prosedural (`24 x 16` unit).
+ *
+ * @returns {{
+ *   group: THREE.Group,
+ *   markers: Record<string, THREE.Vector3>,
+ *   treeCount: number,
+ *   update: (elapsedTime: number, activeTermId?: string | null) => void,
+ *   setHighlight: (termId: string | null) => void,
+ *   dispose: () => void
+ * }}
+ */
+export function buildGeologyDiorama() {
+  const rand = createSeededRandom(20261211)
+  const textures = {
+    strata: createStrataTexture(7),
+    lavaCrack: createLavaCrackTexture(11),
+    laharRipple: createWaterRippleTexture(),
+    oceanRipple: createWaterRippleTexture(),
+    road: createRoadTexture(5),
+    rockNoise: createRockNoiseTexture(3),
+    topoGrid: createTopographicGridTexture(),
+  }
+  textures.rockNoise.repeat.set(10, 7)
+  textures.oceanRipple.repeat.set(3, 9)
+  textures.lavaCrack.repeat.set(2, 1)
+
+  const group = new THREE.Group()
+  const kit = createHouseKit()
+
+  const terrain = buildTerrain(textures)
+  const strata = buildStrataWalls(textures)
+  const volcano = buildVolcano(textures, rand)
+  const magma = buildMagmaCutaway(volcano.lavaMaterial)
+  const pyro = buildPyroclasticFlow(rand)
+  const ashColumn = buildAshColumn(rand)
+  const ashParticles = buildAshParticles()
+  const embers = buildEmbers()
+  const lahar = buildLahar(textures, rand)
+  const village = buildVillage(kit, textures)
+  const liquefaction = buildLiquefaction(kit, textures, rand)
+  const landslide = buildLandslide(rand)
+  const forest = buildForest(rand)
+  const subduction = buildSubductionZone(textures)
+  const ocean = buildOceanAndTsunami(textures, rand)
+  const fumarole = buildFumarole()
+  const topoFloor = buildTopographicFloor(textures.topoGrid)
+  const dustMotes = buildAmbientDustMotes(rand)
+  const dangerRing = buildDangerRadiusRing()
+
+  group.add(
+    topoFloor,
+    dustMotes.points,
+    terrain,
+    strata,
+    volcano.group,
+    magma.group,
+    fumarole.group,
+    pyro.mesh,
+    ashColumn.mesh,
+    ashParticles.points,
+    embers.points,
+    lahar.group,
+    village.group,
+    liquefaction.group,
+    landslide.group,
+    forest.group,
+    subduction.group,
+    ocean.group,
+    dangerRing.mesh,
+  )
+
+  const pyroFocus = pyroCurve.getPointAt(0.55)
+  const laharFocus = laharCurve.getPointAt(0.62)
+  const groundY = (x, z) => getTerrainHeight(x, z)
+
+  // Posisi pin default 1:1 sesuai 12 `zoneId` objek fisik di `glossaryTerms.json`
+  const markers = {
+    'kubah-lava': new THREE.Vector3(0, 7.55, -1),
+    conduit: new THREE.Vector3(0, 2.4, 6.2),
+    dike: new THREE.Vector3(-1.8, -0.8, 7.9),
+    fumarola: new THREE.Vector3(1.9, groundY(1.9, -0.2) + 0.85, -0.2),
+    'hujan-abu': new THREE.Vector3(3.0, 9.1, -1.0),
+    'awan-panas': new THREE.Vector3(pyroFocus.x, groundY(pyroFocus.x, pyroFocus.z) + 1.4, pyroFocus.z),
+    lahar: new THREE.Vector3(laharFocus.x, groundY(laharFocus.x, laharFocus.z) + 0.7, laharFocus.z),
+    'area-sumber': new THREE.Vector3(5.1, groundY(5.1, 0.3) + 0.5, 0.3),
+    'bidang-longsor': new THREE.Vector3(5.4, groundY(5.4, 1.2) + 0.4, 1.2),
+    'ujung-kaki-longsor': new THREE.Vector3(5.8, groundY(5.8, 2.4) + 0.4, 2.4),
+    likuefaksi: new THREE.Vector3(-8.5, groundY(-8.5, 3.5) + 1.2, 3.5),
+    tsunami: new THREE.Vector3(9.4, 2.1, 1.8),
+  }
+
+  // Titik pusat sorotan (cincin + cahaya hangat) 1:1 untuk setiap objek fisik 3D
+  const highlight = buildHighlight({
+    'kubah-lava': { position: new THREE.Vector3(0, 7.15, -1), radius: 1.45, vertical: false },
+    conduit: { position: new THREE.Vector3(0, 2.0, 5.8), radius: 1.15, vertical: true },
+    dike: { position: new THREE.Vector3(-1.7, -0.9, 8.1), radius: 1.1, vertical: true },
+    fumarola: { position: new THREE.Vector3(1.9, groundY(1.9, -0.2) + 0.15, -0.2), radius: 0.75, vertical: false },
+    'hujan-abu': { position: new THREE.Vector3(2.8, 8.8, -1.0), radius: 1.7, vertical: false },
+    'awan-panas': {
+      position: new THREE.Vector3(pyroFocus.x, groundY(pyroFocus.x, pyroFocus.z) + 0.18, pyroFocus.z),
+      radius: 1.75,
+      vertical: false,
+    },
+    lahar: {
+      position: new THREE.Vector3(laharFocus.x, groundY(laharFocus.x, laharFocus.z) + 0.14, laharFocus.z),
+      radius: 1.35,
+      vertical: false,
+    },
+    'area-sumber': { position: new THREE.Vector3(5.1, groundY(5.1, 0.4) + 0.15, 0.4), radius: 1.15, vertical: false },
+    'bidang-longsor': { position: new THREE.Vector3(5.3, groundY(5.3, 1.2) + 0.15, 1.2), radius: 1.25, vertical: false },
+    'ujung-kaki-longsor': { position: new THREE.Vector3(5.7, groundY(5.7, 2.3) + 0.15, 2.3), radius: 1.2, vertical: false },
+    likuefaksi: { position: new THREE.Vector3(-8.5, groundY(-8.5, 3.5) + 0.1, 3.5), radius: 2.75, vertical: false },
+    tsunami: { position: new THREE.Vector3(9.4, 0.12, 1.8), radius: 2.3, vertical: false },
+  })
+  group.add(highlight.group)
+
+  let lastElapsed = 0
+  let currentSimState = null
+
+  /**
+   * Menerapkan parameter simulasi aktivitas gunung api secara reaktif ke diorama 3D.
+   * Jika dipanggil dengan `null`, diorama kembali ke mode default (Glosarium).
+   *
+   * @param {object | null} simState
+   */
+  function applySimulationState(simState) {
+    currentSimState = simState || null
+    if (!currentSimState) {
+      pyro.mesh.visible = true
+      lahar.group.visible = true
+      embers.points.visible = true
+      ashParticles.points.visible = true
+      dangerRing.setState(null)
+      group.position.set(0, 0, 0)
+      return
+    }
+
+    pyro.mesh.visible = Boolean(currentSimState.activeHazards?.hasPyroclasticFlow)
+    lahar.group.visible = Boolean(currentSimState.activeHazards?.hasLaharRisk)
+    embers.points.visible = (currentSimState.statusLevel || 1) >= 2
+    dangerRing.setState(currentSimState)
+  }
+
+  /**
+   * Memperbarui seluruh animasi prosedural setiap frame.
+   *
+   * @param {number} elapsedTime - Total waktu animasi (detik).
+   * @param {string | null} [activeZoneId=null] - `zoneId` aktif (memicu getaran zona likuefaksi).
+   */
+  function update(elapsedTime, activeZoneId = null) {
+    const dt = Math.min(Math.max(elapsedTime - lastElapsed, 0), 0.05)
+    lastElapsed = elapsedTime
+
+    const glow = Math.sin(elapsedTime * 2.6)
+    const magmaScale = currentSimState ? currentSimState.magmaGlowIntensity : 1.8
+    volcano.lavaMaterial.emissiveIntensity = magmaScale + glow * (0.22 * magmaScale)
+    volcano.veinMaterial.emissiveIntensity = magmaScale * 1.3 + glow * (0.28 * magmaScale)
+    magma.conduitMaterial.emissiveIntensity = magmaScale * 1.1 + glow * (0.24 * magmaScale)
+    village.beaconMaterial.emissiveIntensity = Math.sin(elapsedTime * 4) > 0 ? 2.6 : 0.4
+
+    // Getaran seismik mikro saat gempa vulkanik/tremor aktif pada simulasi
+    if (currentSimState?.activeHazards?.hasSeismicTremor) {
+      const amp = currentSimState.statusLevel >= 4 ? 0.055 : 0.025
+      group.position.x = Math.sin(elapsedTime * 36) * amp
+      group.position.z = Math.cos(elapsedTime * 29) * amp * 0.75
+    } else if (group.position.x !== 0 || group.position.z !== 0) {
+      group.position.x = 0
+      group.position.z = 0
+    }
+
+    const level = currentSimState ? currentSimState.statusLevel || 1 : 3
+    const pyroSpeed = currentSimState ? (level >= 4 ? 1.55 : 1.15) : 1
+    const emberIntensity = currentSimState ? Math.max(0.5, (level - 1) * 0.75) : 1
+
+    fumarole.update(elapsedTime)
+    dustMotes.update(elapsedTime)
+    if (pyro.mesh.visible) pyro.update(elapsedTime, pyroSpeed)
+    ashColumn.update(elapsedTime, currentSimState)
+    if (ashParticles.points.visible) ashParticles.update(dt, currentSimState)
+    if (embers.points.visible) embers.update(dt, emberIntensity)
+    if (lahar.group.visible) lahar.update(elapsedTime, dt)
+    liquefaction.update(elapsedTime, activeZoneId === 'likuefaksi')
+    subduction.update(elapsedTime)
+    ocean.update(elapsedTime, dt)
+    dangerRing.update(elapsedTime)
+    highlight.update(elapsedTime, dt)
+  }
+
+  /**
+   * Membersihkan tekstur prosedural & InstancedMesh milik diorama.
+   * (Geometri & material dibersihkan oleh `createSceneManager().dispose()`.)
+   */
+  function dispose() {
+    Object.values(textures).forEach((texture) => texture.dispose())
+    ;[pyro.mesh, ashColumn.mesh, ...volcano.instanced, ...landslide.instanced, ...forest.instanced, ...ocean.instanced].forEach(
+      (mesh) => mesh.dispose(),
+    )
+  }
+
+  return {
+    group,
+    terrainMesh: terrain,
+    markers,
+    treeCount: forest.treeCount,
+    applySimulationState,
+    update,
+    setHighlight: highlight.setHighlight,
+    dispose,
+  }
+}

@@ -62,8 +62,7 @@ const searchMatches = computed(() => {
       (a) => a.name.toLowerCase().includes(q) || a.regency.toLowerCase().includes(q),
     ),
     volcanoes: store.volcanoes.filter(
-      (v) =>
-        v.ga_nama_gapi.toLowerCase().includes(q) || v.ga_kab_gapi.toLowerCase().includes(q),
+      (v) => v.ga_nama_gapi.toLowerCase().includes(q) || v.ga_kab_gapi.toLowerCase().includes(q),
     ),
   }
 })
@@ -181,7 +180,9 @@ onBeforeUnmount(() => {
         v-if="showDropdown"
         class="absolute left-0 right-0 top-11 bg-white border border-black/5 rounded-2xl shadow-float overflow-hidden z-50 max-h-72 overflow-y-auto thin-scroll"
       >
-        <template v-if="searchMatches.areas.length || searchMatches.volcanoes.length || nomResults.length">
+        <template
+          v-if="searchMatches.areas.length || searchMatches.volcanoes.length || nomResults.length"
+        >
           <button
             v-for="a in searchMatches.areas"
             :key="'nav-a-' + a.id"
@@ -219,14 +220,18 @@ onBeforeUnmount(() => {
               <strong class="text-ink block truncate">Gunung {{ v.ga_nama_gapi }}</strong>
               <div class="text-[11px] text-slatex truncate">{{ v.ga_prov_gapi }}</div>
             </div>
-            <span class="font-mono text-[10px] font-bold text-lvl3 shrink-0">L{{ v.ga_status }}</span>
+            <span class="font-mono text-[10px] font-bold text-lvl3 shrink-0"
+              >L{{ v.ga_status }}</span
+            >
           </button>
         </template>
         <div v-if="nomLoading" class="px-3 py-2 text-[11px] text-basalt font-medium bg-paper/60">
           Mencari wilayah...
         </div>
         <div
-          v-else-if="!searchMatches.areas.length && !searchMatches.volcanoes.length && !nomResults.length"
+          v-else-if="
+            !searchMatches.areas.length && !searchMatches.volcanoes.length && !nomResults.length
+          "
           class="p-3 text-xs text-slatex"
         >
           Tidak ditemukan "{{ searchQuery.trim() }}".
@@ -268,7 +273,6 @@ onBeforeUnmount(() => {
           Evakuasi ↗
         </button>
       </nav>
-
       <button
         type="button"
         title="Kontak Darurat & Sumber Data"

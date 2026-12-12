@@ -20,9 +20,7 @@ const freshnessLabel = computed(() => {
         minute: '2-digit',
       })
     : '-'
-  return store.dataSource === 'cache'
-    ? `Cache MAGMA API (${ts} WIB)`
-    : `Diperbarui Live ${ts} WIB`
+  return store.dataSource === 'cache' ? `Cache MAGMA API (${ts} WIB)` : `Diperbarui Live ${ts} WIB`
 })
 
 onMounted(() => {
