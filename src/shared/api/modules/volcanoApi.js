@@ -1,58 +1,50 @@
 import { createServiceClient } from '../core/httpClient'
 import { MAGMA_ENDPOINTS, MAGMA_VERSIONS } from '../endpoints/magmaEndpoints'
-import { adaptVolcanoItem, adaptVolcanoList } from '../adapters/magmaAdapter'
+import {
+  adaptVolcanoList,
+  adaptVenList,
+  adaptVonaList,
+  extractCollection,
+} from '../adapters/magmaAdapter'
 
-/**
- * Mengembalikan service client sesuai versi API (`'v1'`, `'v2'`, atau prefix kustom).
- *
- * @param {string} [version='v1'] - Kunci versi atau prefix path API.
- * @returns {ReturnType<typeof createServiceClient>} Client siap pakai.
- */
-function getClient(version = 'v1') {
+function getClient(version = 'v2') {
   return createServiceClient(MAGMA_VERSIONS[version] || version)
 }
 
 /**
- * Modul API gunung api (mendukung pemilihan versi `v1`/`v2` serta parameter dinamis `:id`).
+ * Modul API gunung api MAGMA OPEN API v2.
  */
 export const volcanoApi = {
-  /**
-   * Mengambil daftar gunung api.
-   *
-   * @param {object} [options={}] - Opsi request (`version`: `'v1' | 'v2'`, `params`, `headers`, `signal`).
-   * @returns {Promise<{ ok: boolean, status: number, message: string, data: Array<object> | null }>}
-   */
-  getList({ version = 'v1', ...config } = {}) {
+  /** GET /api/v2/volcano/list -> daftar seluruh gunung api */
+  getList({ version = 'v2', ...config } = {}) {
     return getClient(version).get(MAGMA_ENDPOINTS.VOLCANO.LIST, config, adaptVolcanoList)
   },
 
-  /**
-   * Mengambil detail satu gunung api berdasarkan ID.
-   *
-   * @param {string | number} id - ID atau kode gunung api.
-   * @param {object} [options={}] - Opsi request (`version`, `params`, `headers`, `signal`).
-   * @returns {Promise<{ ok: boolean, status: number, message: string, data: object | null }>}
-   */
-  getById(id, { version = 'v1', ...config } = {}) {
+  /** GET /api/v2/volcano/list (raw array untuk merge dengan VAR) */
+  getRawList({ version = 'v2', ...config } = {}) {
+    return getClient(version).get(MAGMA_ENDPOINTS.VOLCANO.LIST, config, extractCollection)
+  },
+
+  /** GET /api/v2/volcano/var -> laporan VAR terakhir tiap gunung api */
+  getVarList({ version = 'v2', ...config } = {}) {
+    return getClient(version).get(MAGMA_ENDPOINTS.VOLCANO.VAR, config, extractCollection)
+  },
+
+  /** GET /api/v2/volcano/ven?page=1 -> daftar letusan (VEN) */
+  getVenList({ version = 'v2', page = 1, ...config } = {}) {
     return getClient(version).get(
-      MAGMA_ENDPOINTS.VOLCANO.DETAIL,
-      { ...config, pathParams: { id } },
-      adaptVolcanoItem,
+      MAGMA_ENDPOINTS.VOLCANO.VEN,
+      { ...config, params: { page, ...(config.params || {}) } },
+      adaptVenList,
     )
   },
 
-  /**
-   * Mengambil daftar laporan aktivitas terbaru untuk satu gunung api.
-   *
-   * @param {string | number} id - ID atau kode gunung api.
-   * @param {object} [options={}] - Opsi request (`version`, `params`, `headers`, `signal`).
-   * @returns {Promise<{ ok: boolean, status: number, message: string, data: Array<object> | null }>}
-   */
-  getReports(id, { version = 'v1', ...config } = {}) {
+  /** GET /api/v2/volcano/vona?page=1 -> daftar VONA */
+  getVonaList({ version = 'v2', page = 1, ...config } = {}) {
     return getClient(version).get(
-      MAGMA_ENDPOINTS.VOLCANO.REPORTS,
-      { ...config, pathParams: { id } },
-      adaptVolcanoList,
+      MAGMA_ENDPOINTS.VOLCANO.VONA,
+      { ...config, params: { page, ...(config.params || {}) } },
+      adaptVonaList,
     )
   },
 }

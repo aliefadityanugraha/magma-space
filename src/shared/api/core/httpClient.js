@@ -127,10 +127,11 @@ export const httpClient = axios.create({
   },
 })
 
-// Sisipkan header Authorization: Bearer {token} secara otomatis pada setiap request
+// Sisipkan header Authorization: Bearer {token} secara otomatis pada setiap request non-publik
 httpClient.interceptors.request.use((config) => {
+  const isPublic = config.skipAuth || String(config.url || '').includes('/api/public')
   const session = getAuthSession()
-  if (session?.token && !config.headers?.Authorization) {
+  if (!isPublic && session?.token && !config.headers?.Authorization) {
     config.headers = {
       ...config.headers,
       Authorization: `${session.type || 'Bearer'} ${session.token}`,

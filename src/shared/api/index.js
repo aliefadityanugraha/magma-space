@@ -6,6 +6,18 @@ export { authApi } from './modules/authApi'
 export { volcanoApi } from './modules/volcanoApi'
 export { earthquakeApi } from './modules/earthquakeApi'
 export { landslideApi } from './modules/landslideApi'
+export { geohazardApi } from './modules/geohazardApi'
+export { reverseGeocodeId, searchLocationId } from './modules/nominatimApi'
+
+export {
+  WMS_PUBLIC_URL,
+  WMS_BOUNDS,
+  WMS_LAYERS,
+  WMS_LAYER_LABELS,
+  getWmsLegendUrl,
+  MAGMA_VERSIONS,
+  MAGMA_ENDPOINTS,
+} from './endpoints/magmaEndpoints'
 
 export {
   httpClient,
