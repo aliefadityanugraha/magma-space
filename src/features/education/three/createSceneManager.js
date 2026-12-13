@@ -8,7 +8,7 @@ import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js'
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import { ShaderPass } from 'three/examples/jsm/postprocessing/ShaderPass.js'
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js'
-import { DEFAULT_OVERVIEW_CAMERA } from './cameraDirector'
+import { DEFAULT_OVERVIEW_CAMERA, adjustForMobileViewport } from './cameraDirector'
 import { createContactShadowTexture } from './proceduralTextures'
 
 const STATUS_LED_HEX = {
@@ -198,9 +198,12 @@ export function createSceneManager(container) {
     return 42 + t * 24
   }
 
-  const { camPos, targetPos } = DEFAULT_OVERVIEW_CAMERA
+  const { cam: initCamPos, target: initTargetPos } = adjustForMobileViewport(
+    DEFAULT_OVERVIEW_CAMERA.camPos,
+    DEFAULT_OVERVIEW_CAMERA.targetPos,
+  )
   const camera = new THREE.PerspectiveCamera(computeResponsiveFov(width, height), width / height, 0.1, 220)
-  camera.position.set(camPos.x, camPos.y, camPos.z)
+  camera.position.set(initCamPos.x, initCamPos.y, initCamPos.z)
 
   // ===== Renderer sinematik =====
   const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
@@ -244,8 +247,8 @@ export function createSceneManager(container) {
   controls.dampingFactor = 0.06
   controls.maxPolarAngle = Math.PI / 2.05
   controls.minDistance = 6
-  controls.maxDistance = 54
-  controls.target.set(targetPos.x, targetPos.y, targetPos.z)
+  controls.maxDistance = 68
+  controls.target.set(initTargetPos.x, initTargetPos.y, initTargetPos.z)
   controls.autoRotate = true
   controls.autoRotateSpeed = 0.45
   controls.update()

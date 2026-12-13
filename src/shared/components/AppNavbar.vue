@@ -6,15 +6,17 @@ import { useInformationStore } from '@/features/information/store/useInformation
 const route = useRoute()
 const router = useRouter()
 const store = useInformationStore()
+const { canInstall, isIosSafari, isStandalone, promptInstall } = usePwaOfflineSync()
 
 const mobileMenuOpen = ref(false)
 const navWrapRef = ref(null)
 const openMenu = ref(null) // 'education' | 'evacuation' | null
 
 const EDUCATION_MENUS = [
-  { name: 'education-glossary', label: 'Glosarium Interaktif' },
-  { name: 'education-simulation', label: 'Simulasi Bencana' },
-  { name: 'education-bag', label: 'Tas Siaga Bencana' },
+  { name: 'education-glossary', label: 'Glosarium Interaktif', icon: 'menu_book' },
+  { name: 'education-simulation', label: 'Simulasi Bencana', icon: 'volcano' },
+  { name: 'education-bag', label: 'Tas Siaga Bencana', icon: 'backpack' },
+  { name: 'education-media', label: 'Video & Artikel Edukasi', icon: 'video_library' },
 ]
 
 const EVACUATION_MENUS = [
@@ -195,6 +197,15 @@ onBeforeUnmount(() => {
     <!-- Right: Emergency Contact + Mobile Menu -->
     <div class="relative flex items-center gap-1.5 shrink-0">
       <!-- Emergency Contact & Data Info Button (Responsive Desktop + Mobile) -->
+      <button
+        v-if="(canInstall || isIosSafari) && !isStandalone"
+        type="button"
+        class="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 cursor-pointer"
+        @click="promptInstall"
+      >
+        <EduIcon name="install_mobile" class="text-[16px]" />
+        <span>Pasang Aplikasi</span>
+      </button>
       <button
         type="button"
         title="Kontak Darurat 112 & Info Sumber Data"
