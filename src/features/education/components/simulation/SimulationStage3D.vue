@@ -866,15 +866,19 @@ function buildPinsForMode(mode, state) {
   const pins = []
 
   if (state.hasExplicitRadius && state.officialRadiusKm != null) {
-    const ringEdge = Math.min(7.8, Math.max(3.8, (Number(state.dangerRadiusKm) || 3) * 1.15))
+    const km = Math.max(0.5, Math.min(20, Number(state.officialRadiusKm) || Number(state.dangerRadiusKm) || 1))
+    const radiusUnits = 1.6 + ((km - 0.5) / 19.5) * 4.9
+    const angle = 0.48
+    const pinX = Math.max(-10.5, Math.min(10.5, Math.cos(angle) * radiusUnits))
+    const pinZ = Math.max(-6.8, Math.min(6.8, -1 + Math.sin(angle) * radiusUnits))
     pins.push({
       id: 'radius',
       evidenceId: 'radius',
       title: `Radius resmi ${state.officialRadiusKm} km`,
-      pinPos: { x: ringEdge, y: 0.9, z: 2.4 },
+      pinPos: { x: pinX, y: 1.05, z: pinZ },
       normal: { x: 0.7, y: 0.5, z: 0.5 },
-      camPos: { x: 9.5, y: 6.8, z: 11.5 },
-      targetPos: { x: 0, y: 1.2, z: 0 },
+      camPos: { x: 9.8, y: 8.6, z: 12.2 },
+      targetPos: { x: 0, y: 0.8, z: -0.8 },
     })
   }
 
@@ -1473,6 +1477,38 @@ function rebuildDynamicPins(mode, state) {
       e.stopPropagation()
       activePinId.value = pin.id
       focusEvidence(pin.evidenceId)
+      if (sceneManager?.camera && sceneManager?.controls && cameraDirectorMod?.flyToTarget) {
+        if (pin.camPos && pin.targetPos) {
+          cameraDirectorMod.flyToTarget(
+            sceneManager.camera,
+            sceneManager.controls,
+            pin.camPos,
+            pin.targetPos,
+            { duration: prefersReducedMotionLocal() ? 0.05 : 0.85 },
+          )
+          return
+        }
+        if (pin.pinPos) {
+          const targetPos = {
+            x: pin.pinPos.x,
+            y: Math.max(-0.8, pin.pinPos.y),
+            z: pin.pinPos.z,
+          }
+          const nx = pin.normal?.x ?? 0
+          const ny = Math.max(0.35, pin.normal?.y ?? 0.55)
+          const nz = pin.normal?.z ?? 0.85
+          const len = Math.hypot(nx, ny, nz) || 1
+          const dist = isCompactBp.value ? 8.6 : 7.6
+          const camPos = {
+            x: targetPos.x + (nx / len) * dist,
+            y: Math.max(1.1, targetPos.y + (ny / len) * dist + 1.2),
+            z: targetPos.z + (nz / len) * dist,
+          }
+          cameraDirectorMod.flyToTarget(sceneManager.camera, sceneManager.controls, camPos, targetPos, {
+            duration: prefersReducedMotionLocal() ? 0.05 : 0.8,
+          })
+        }
+      }
     }
     if (clickable) {
       badge.addEventListener('click', onBadgeClick)
@@ -1662,11 +1698,6 @@ onMounted(async () => {
   const initPreferredKey = activeMode.value === 'volcano' ? initCode : initId
   await hydrateDomain(activeMode.value, false, initPreferredKey)
 
-  // Tampilkan modal "Tentang simulasi ini" otomatis sekali saat kunjungan pertama ke Simulator
-  if (!hasSeenSimulationDisclaimer() && !activeRincianTab.value) {
-    showAboutModal.value = true
-  }
-
   if ((initCode || initId) && !isCompactViewport()) {
     showRightPanel.value = true
   }
@@ -1775,7 +1806,7 @@ onBeforeUnmount(() => {
     <!-- Lapisan 1: Kanvas 3D Penuh (di mobile menyisakan ruang atas navbar & ruang bawah BottomSheet) -->
     <div
       ref="containerRef"
-      class="absolute inset-x-0 top-[68px] bottom-0 lg:top-0"
+      class="absolute inset-0"
       :class="
         isCompactBp && !isMobileSheetDragging
           ? 'transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
@@ -1868,7 +1899,7 @@ onBeforeUnmount(() => {
     <!-- Lapisan 2B (Desktop md+) dipindahkan ke Lapisan 2D agar tidak pernah bertumpuk -->
 
     <!-- Lapisan 2B-M (Mobile <768px): Bilah Atas Ramping di bawah AppNavbar (Tanpa Mengulang Nama Gunung) -->
-    <div class="pointer-events-none absolute top-[72px] right-3 left-3 z-25 flex items-center justify-between gap-2 lg:hidden">
+    <div class="pointer-events-none absolute top-[78px] right-3 left-3 z-25 flex items-center justify-between gap-2 lg:hidden">
       <div class="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white/95 px-2.5 py-1.5 shadow-md backdrop-blur-md">
         <button
           type="button"
@@ -1908,7 +1939,7 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Lapisan 2C (Mobile <768px): Kompas, Putar Otomatis & Efek Hemat di Kanan Atas -->
-    <div class="absolute top-[130px] right-3 z-25 flex flex-col items-center gap-2 lg:hidden">
+    <div class="absolute top-[134px] right-3 z-25 flex flex-col items-center gap-2 lg:hidden">
       <CompassRose :azimuth-rad="cameraAzimuthRad" size="sm" @reset-north="handleFlyToNorth" />
       <button
         type="button"
@@ -2631,21 +2662,21 @@ onBeforeUnmount(() => {
           <EduIcon name="description" class="text-[16px]" />
           <span>{{ fullReportButtonLabel }}</span>
         </button>
-      </div>
 
-      <!-- Footer Sticky 2 Baris Utuh (Anti-Terpotong) -->
-      <div class="shrink-0 space-y-0.5 border-t border-slate-200/80 bg-slate-50/95 px-4 py-2 text-[10px] leading-snug text-slate-600">
-        <p class="whitespace-normal tabular-nums">
-          <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
-          <template v-if="activeMode === 'volcano' && activeVolcanoState.noticeNumber">
-            · <span class="font-mono">VAR #{{ activeVolcanoState.noticeNumber }}</span>
-          </template>
-          · {{ updatedWibLabel }}
-          <span v-if="currentCacheMeta.isFallback" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
-        </p>
-        <p class="whitespace-normal text-slate-500">
-          Aplikasi ini bukan kanal peringatan resmi PVMBG.
-        </p>
+        <!-- Footer Atribusi & Penafian (Ikut tergulir di bagian paling bawah konten) -->
+        <div class="mt-2 space-y-0.5 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-2 text-[10px] leading-snug text-slate-600">
+          <p class="whitespace-normal tabular-nums">
+            <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
+            <template v-if="activeMode === 'volcano' && activeVolcanoState.noticeNumber">
+              · <span class="font-mono">VAR #{{ activeVolcanoState.noticeNumber }}</span>
+            </template>
+            · {{ updatedWibLabel }}
+            <span v-if="currentCacheMeta.isFallback" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
+          </p>
+          <p class="whitespace-normal text-slate-500">
+            Aplikasi ini bukan kanal peringatan resmi PVMBG.
+          </p>
+        </div>
       </div>
     </aside>
 
@@ -3119,20 +3150,20 @@ onBeforeUnmount(() => {
             </div>
           </div>
         </template>
-      </div>
 
-      <!-- Footer Atribusi Wajib (Mobile Safe-Area, 2 Baris Anti-Terpotong) -->
-      <div class="shrink-0 space-y-0.5 border-t border-slate-200 bg-slate-50 px-3.5 py-2 text-[10px] leading-snug text-slate-600">
-        <p class="whitespace-normal tabular-nums">
-          <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
-          <template v-if="activeMode === 'volcano' && activeVolcanoState.noticeNumber">
-            · <span class="font-mono">VAR #{{ activeVolcanoState.noticeNumber }}</span>
-          </template>
-          · {{ updatedWibLabel }}
-        </p>
-        <p class="whitespace-normal text-slate-500">
-          Aplikasi ini bukan kanal peringatan resmi PVMBG.
-        </p>
+        <!-- Footer Atribusi Wajib (Ikut tergulir di bagian paling bawah konten) -->
+        <div class="mt-2 space-y-0.5 rounded-xl border border-slate-200/80 bg-slate-50 px-3 py-2 text-[10px] leading-snug text-slate-600">
+          <p class="whitespace-normal tabular-nums">
+            <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
+            <template v-if="activeMode === 'volcano' && activeVolcanoState.noticeNumber">
+              · <span class="font-mono">VAR #{{ activeVolcanoState.noticeNumber }}</span>
+            </template>
+            · {{ updatedWibLabel }}
+          </p>
+          <p class="whitespace-normal text-slate-500">
+            Aplikasi ini bukan kanal peringatan resmi PVMBG.
+          </p>
+        </div>
       </div>
     </BottomSheet>
 

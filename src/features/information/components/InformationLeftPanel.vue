@@ -105,19 +105,23 @@ function openTabFromRail(tabKey) {
   }
 }
 
-async function runNominatimSearch(q) {
+async function runNominatimSearch(q, { autoSelectFirst = false } = {}) {
   const clean = q.trim()
   if (clean.length < 3) {
     nomResults.value = []
     nomLoading.value = false
-    return
+    return []
   }
   const reqId = ++nomSeq
   nomLoading.value = true
   const list = await searchLocationId(clean)
-  if (reqId !== nomSeq) return
+  if (reqId !== nomSeq) return []
   nomResults.value = list
   nomLoading.value = false
+  if (autoSelectFirst && list.length > 0) {
+    pickNominatimArea(list[0])
+  }
+  return list
 }
 
 function onAreaSearchInput() {
@@ -139,8 +143,12 @@ function onAreaSearchEnter() {
   const clean = areaQuery.value.trim()
   if (clean.length < 3) return
   if (nomTimer) clearTimeout(nomTimer)
+  if (nomResults.value.length > 0) {
+    pickNominatimArea(nomResults.value[0])
+    return
+  }
   showAreaDrop.value = true
-  runNominatimSearch(clean)
+  runNominatimSearch(clean, { autoSelectFirst: true })
 }
 
 const route = useRoute()
@@ -150,9 +158,15 @@ watch(
   ([tab, q]) => {
     const cleanQ = String(Array.isArray(q) ? q[0] : q || '').trim()
     if (tab === 'desa' && cleanQ) {
+      store.setTrayMode('closed')
+      store.selectedEarthquake = null
+      store.selectedLandslide = null
+      store.leftSheetOpen = true
+      store.activePanelTab = 'desa'
+      mobileSheetSnap.value = 'half'
       areaQuery.value = cleanQ
-      showAreaDrop.value = true
-      runNominatimSearch(cleanQ)
+      showAreaDrop.value = false
+      runNominatimSearch(cleanQ, { autoSelectFirst: true })
     }
   },
   { immediate: true },
@@ -451,7 +465,7 @@ onBeforeUnmount(() => {
     v-if="!isCompactViewport && !store.leftSheetOpen"
     role="navigation"
     aria-label="Rel navigasi panel Jelajah"
-    class="hidden lg:flex absolute top-[108px] left-3 z-25 w-[60px] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-2xl shadow-float py-2 px-1 flex-col items-center gap-1 ps-panel-transition"
+    class="hidden lg:flex absolute top-[120px] left-3 z-25 w-[60px] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-2xl shadow-float py-2 px-1 flex-col items-center gap-1 ps-panel-transition"
   >
     <button
       v-for="tab in RAIL_TABS"
@@ -488,7 +502,7 @@ onBeforeUnmount(() => {
     type="button"
     aria-label="Kembali ke panel Jelajah"
     class="absolute top-[104px] md:top-[108px] left-3 z-25 h-10 px-3.5 rounded-xl bg-white/95 backdrop-blur border border-hairline hover:border-[#FEBC2C] shadow-float inline-flex items-center gap-2 text-xs font-semibold text-ink transition-all cursor-pointer"
-    @click="store.closeTray(); store.selectedEarthquake = null; store.selectedLandslide = null; mobileSheetSnap = 'half'"
+    @click="store.setTrayMode('closed'); store.selectedEarthquake = null; store.selectedLandslide = null; mobileSheetSnap = 'half'"
   >
     <span class="ms-icon !text-[18px] text-[#B45309]" aria-hidden="true">explore</span>
     <span>Jelajah</span>
@@ -501,7 +515,7 @@ onBeforeUnmount(() => {
     v-model="mobileSheetSnap"
     aria-label="Panel Jelajah"
     :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
-    :compact-height="isMobile ? '118px' : '116px'"
+    :compact-height="isMobile ? '142px' : '136px'"
     :half-height="isMobile ? '46dvh' : '44dvh'"
     :full-height="
       isMobile
@@ -512,7 +526,7 @@ onBeforeUnmount(() => {
     :class="
       isCompactViewport
         ? ''
-        : 'absolute top-[108px] left-3 z-30 w-[340px] h-[62%] min-h-[320px] max-h-[min(500px,calc(100%-255px))] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-3xl shadow-float flex flex-col overflow-hidden ps-panel-transition'
+        : 'absolute top-[120px] left-3 z-30 w-[340px] h-[62%] min-h-[320px] max-h-[min(500px,calc(100%-265px))] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-3xl shadow-float flex flex-col overflow-hidden ps-panel-transition'
     "
   >
     <!-- Top Tabs Bar + Collapse / Info Button -->
@@ -1223,21 +1237,22 @@ onBeforeUnmount(() => {
     </div>
 
     <!-- Mobile & Tablet Portrait Compact Attribution Footer (Pinned Across All 4 Tabs) -->
-    <div
-      v-if="isCompactViewport"
-      class="px-3.5 py-1.5 border-t border-hairline bg-paper/80 text-[10px] leading-snug text-slatex flex items-center justify-between gap-2 shrink-0"
-    >
-      <span class="truncate">
-        MAGMA Indonesia, PVMBG · {{ compactTimeText }} · Bukan kanal peringatan resmi PVMBG.
-      </span>
-      <button
-        type="button"
-        aria-label="Lihat detail sumber data dan kontak darurat"
-        class="text-basalt font-semibold shrink-0 cursor-pointer"
-        @click="store.openAboutModal()"
+    <template v-if="isCompactViewport" #footer>
+      <div
+        class="px-3.5 py-2 border-t border-hairline bg-paper/90 text-[10px] leading-tight text-slatex flex items-center justify-between gap-2 shrink-0"
       >
-        Info
-      </button>
-    </div>
+        <span class="whitespace-normal">
+          MAGMA Indonesia, PVMBG · {{ compactTimeText }} · Bukan kanal peringatan resmi PVMBG.
+        </span>
+        <button
+          type="button"
+          aria-label="Lihat detail sumber data dan kontak darurat"
+          class="text-basalt-dark font-semibold shrink-0 cursor-pointer"
+          @click="store.openAboutModal()"
+        >
+          Info
+        </button>
+      </div>
+    </template>
   </component>
 </template>

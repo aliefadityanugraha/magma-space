@@ -8,17 +8,17 @@ import gsap from 'gsap'
  */
 export const BAG_MODE_CAMERAS = {
   CLOSED: {
-    camPos: { x: 2.35, y: 1.45, z: 5.5 },
-    targetPos: { x: 0, y: 0.0, z: 0 },
+    camPos: { x: 2.4, y: 1.45, z: 5.8 },
+    targetPos: { x: 0, y: 0.05, z: 0 },
   },
   INTERIOR_POV: {
-    camPos: { x: 0, y: 0.8, z: 3.6 },
-    targetPos: { x: 0, y: -0.05, z: -0.1 },
+    camPos: { x: 0.15, y: 0.8, z: 3.9 },
+    targetPos: { x: 0.15, y: -0.05, z: -0.1 },
   },
   EXPLODED_VIEW: {
-    // Kompensasi target ke -X & jarak sedikit mundur agar 11 item & pin kiri tidak tertutup Sidebar Kiri
-    camPos: { x: -0.9, y: 2.0, z: 13.6 },
-    targetPos: { x: -1.1, y: 0.4, z: 0 },
+    // Jarak & target terpusat agar tas beserta seluruh 11 item dan badge terlihat utuh di antara panel kiri, kanan, atas, dan bawah
+    camPos: { x: 0.15, y: 1.5, z: 17.2 },
+    targetPos: { x: 0.15, y: 0.15, z: 0 },
   },
 }
 
@@ -40,35 +40,34 @@ export function killAllBagTweens(bagRig, camera, controls) {
   })
 }
 
-function isMobilePortrait() {
+function isCompactScreen() {
   if (typeof window === 'undefined') return false
-  const aspect = window.innerWidth / Math.max(window.innerHeight, 1)
-  return window.innerWidth < 768 && aspect < 0.85
+  return window.innerWidth < 1024
 }
 
 /**
- * Mengompensasi framing kamera pada layar portrait mobile (< 768px) agar lingkaran
- * 11 item Breakdown Isi tidak keluar dari tepi kiri/kanan layar HP dan terangkat di atas bottom sheet.
+ * Mengompensasi framing kamera pada layar mobile & tablet portrait (< 1024px) agar
+ * tas dan lingkaran 11 item Breakdown Isi pas di tengah serta terlihat utuh.
  */
 function getResponsiveBagPreset(mode) {
   const base = BAG_MODE_CAMERAS[mode] || BAG_MODE_CAMERAS.CLOSED
-  if (!isMobilePortrait()) return base
+  if (!isCompactScreen()) return base
 
   if (mode === 'EXPLODED_VIEW') {
     return {
-      camPos: { x: 0, y: 1.2, z: 19.2 },
-      targetPos: { x: 0, y: -1.1, z: 0 },
+      camPos: { x: 0, y: 1.1, z: 20.5 },
+      targetPos: { x: 0, y: -0.15, z: 0 },
     }
   }
   if (mode === 'INTERIOR_POV') {
     return {
-      camPos: { x: 0, y: 0.6, z: 5.4 },
-      targetPos: { x: 0, y: -0.9, z: -0.1 },
+      camPos: { x: 0, y: 0.65, z: 5.4 },
+      targetPos: { x: 0, y: -0.1, z: -0.1 },
     }
   }
   return {
-    camPos: { x: 2.8, y: 1.4, z: 7.8 },
-    targetPos: { x: 0, y: -0.9, z: 0 },
+    camPos: { x: 2.5, y: 1.35, z: 7.4 },
+    targetPos: { x: 0, y: -0.1, z: 0 },
   }
 }
 
@@ -199,7 +198,13 @@ export function animateSequentialPack(bagRig, camera, controls, onComplete) {
   // Pastikan semua barang mulai dari posisi melingkar sebelum terbang masuk satu per satu
   const total = bagRig.itemEntries.length
   bagRig.itemEntries.forEach((entry, idx) => {
-    const startDelay = 0.22 + idx * 0.13
+    entry.group.position.set(entry.explodedVec.x, entry.explodedVec.y, entry.explodedVec.z)
+    entry.group.scale.set(1, 1, 1)
+    entry.lineMat.opacity = 0.52
+    if (entry.frostedDiscMat) entry.frostedDiscMat.opacity = 0.72
+    bagRig.syncLeaderLine(entry)
+
+    const startDelay = 0.35 + idx * 0.14
 
     gsap.to(entry.group.position, {
       x: entry.insideVec.x,

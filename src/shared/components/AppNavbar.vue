@@ -74,9 +74,9 @@ onBeforeUnmount(() => {
   >
     <div
       class="pointer-events-auto mx-auto max-w-7xl border border-zinc-200/80 bg-white/95 font-sans text-zinc-900 shadow-md backdrop-blur-md transition-all"
-      :class="route.name === 'information' ? 'rounded-[26px]' : 'rounded-full'"
+      :class="route.name === 'information' ? 'rounded-[22px] sm:rounded-[26px]' : 'rounded-full'"
     >
-      <header class="flex items-center justify-between gap-3 px-3.5 py-2 sm:px-6">
+      <header class="flex items-center justify-between gap-2 px-3.5 py-2 sm:gap-3 sm:px-6">
       <!-- Left: Brand Logo -->
       <button
         type="button"
@@ -87,7 +87,7 @@ onBeforeUnmount(() => {
         <img
           src="/magma-space-logo.png"
           alt="MAGMA SPACE"
-          class="h-9 w-auto shrink-0 object-contain sm:h-10"
+          class="h-8 w-auto shrink-0 object-contain sm:h-10"
         />
       </button>
 
@@ -248,7 +248,7 @@ onBeforeUnmount(() => {
       <!-- Banner Informasi Terkini menyatu tanpa jarak tepat di bawah header navbar (/informasi) -->
       <StatusTickerBar
         v-if="route.name === 'information'"
-        class="rounded-b-[25px] border-t border-b-0 border-[#E7D8C9]/80 bg-[#F7EFE6]/95"
+        class="overflow-hidden rounded-b-[21px] border-t border-b-0 border-[#E7D8C9]/80 bg-[#F7EFE6]/95 sm:rounded-b-[25px]"
       />
     </div>
 
@@ -293,14 +293,23 @@ onBeforeUnmount(() => {
           v-for="item in EDUCATION_MENUS"
           :key="'m-' + item.name"
           type="button"
-          class="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-zinc-800 hover:bg-stone-50"
+          class="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left transition"
+          :class="
+            route.name === item.name
+              ? 'bg-[#FEBC2C]/20 font-semibold text-zinc-900'
+              : 'font-medium text-zinc-800 hover:bg-stone-50'
+          "
           @click="navigateTo(item.name)"
         >
           <span class="inline-flex items-center gap-2">
             <EduIcon :name="item.icon" class="text-[18px] text-[#D99600]" />
             <span>{{ item.label }}</span>
           </span>
-          <EduIcon name="chevron_right" class="text-[18px] text-stone-400" />
+          <EduIcon
+            :name="route.name === item.name ? 'check' : 'chevron_right'"
+            class="text-[18px]"
+            :class="route.name === item.name ? 'text-[#D99600]' : 'text-stone-400'"
+          />
         </button>
       </div>
 

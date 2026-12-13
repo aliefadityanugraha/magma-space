@@ -2197,8 +2197,8 @@ function buildDangerRadiusRing() {
   let currentRadius = 0
 
   function rebuildGeometry(radiusUnits) {
-    const inner = Math.max(0.8, radiusUnits - 0.14)
-    const outer = radiusUnits + 0.14
+    const inner = Math.max(0.8, radiusUnits - 0.2)
+    const outer = radiusUnits + 0.2
     const pos = geometry.attributes.position
 
     for (let i = 0; i <= segments; i++) {
@@ -2211,8 +2211,8 @@ function buildDangerRadiusRing() {
       const ox = Math.max(-11.7, Math.min(11.7, cos * outer))
       const oz = Math.max(-7.7, Math.min(7.7, -1 + sin * outer))
 
-      pos.setXYZ(i * 2, ix, getTerrainHeight(ix, iz) + 0.18, iz)
-      pos.setXYZ(i * 2 + 1, ox, getTerrainHeight(ox, oz) + 0.18, oz)
+      pos.setXYZ(i * 2, ix, getTerrainHeight(ix, iz) + 0.26, iz)
+      pos.setXYZ(i * 2 + 1, ox, getTerrainHeight(ox, oz) + 0.26, oz)
     }
     pos.needsUpdate = true
     geometry.computeBoundingSphere()
@@ -2223,8 +2223,8 @@ function buildDangerRadiusRing() {
       ring.visible = false
       return
     }
-    const km = Math.max(0.5, Math.min(10, simState.dangerRadiusKm || 1))
-    const radiusUnits = 1.45 + ((km - 0.5) / 9.5) * 4.75
+    const km = Math.max(0.5, Math.min(20, simState.dangerRadiusKm || 1))
+    const radiusUnits = 1.6 + ((km - 0.5) / 19.5) * 4.9
     if (Math.abs(radiusUnits - currentRadius) > 0.02) {
       currentRadius = radiusUnits
       rebuildGeometry(radiusUnits)
@@ -2235,7 +2235,7 @@ function buildDangerRadiusRing() {
 
   function update(elapsed) {
     if (!ring.visible) return
-    material.opacity = 0.52 + Math.sin(elapsed * 3.4) * 0.24
+    material.opacity = 0.68 + Math.sin(elapsed * 3.0) * 0.18
   }
 
   return { mesh: ring, setState, update }

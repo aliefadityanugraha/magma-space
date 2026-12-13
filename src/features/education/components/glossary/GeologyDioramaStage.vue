@@ -289,7 +289,7 @@ function createPinEntry(term, fallbackMarkerPos) {
 }
 
 function syncPinStates() {
-  const activeId = educationStore.activeTermId
+  const activeId = isRightVisible.value ? educationStore.activeTermId : null
   pinMap.forEach(({ button, dot }, termId) => {
     const isSelected = activeId === termId
     button.style.backgroundColor = isSelected ? '#FEBC2C' : ''
@@ -411,24 +411,11 @@ async function initScene3D() {
     })
     pinEntries = Array.from(pinMap.values())
 
-    // Default Spotlight saat halaman dibuka: Awan Panas Guguran (atau istilah 3D pertama)
+    // Saat halaman pertama kali dibuka (desktop maupun mobile), tidak ada badge/istilah yang aktif otomatis
     try {
-      const defaultTerm =
-        educationStore.featured3DTerms.find((t) => t.id === 'awan-panas-guguran') ||
-        educationStore.featured3DTerms[0]
-      if (!educationStore.activeTermId && defaultTerm) {
-        educationStore.selectTerm(defaultTerm, { triggerCamera: false })
-        diorama.setHighlight?.(defaultTerm.zoneId, defaultTerm.pinPos || null)
-        isRightVisible.value = !isCompactViewport()
-      } else if (educationStore.activeTerm) {
-        if (educationStore.has3DVisual(educationStore.activeTerm)) {
-          diorama.setHighlight?.(
-            educationStore.activeTerm.zoneId,
-            educationStore.activeTerm.pinPos || null,
-          )
-        }
-        isRightVisible.value = !isCompactViewport()
-      }
+      educationStore.clearActiveTerm()
+      isRightVisible.value = false
+      diorama.setHighlight?.(null)
       syncPinStates()
     } catch (pinErr) {
       console.warn('[GeologyDioramaStage] Peringatan sinkronisasi pin awal:', pinErr)
@@ -439,9 +426,10 @@ async function initScene3D() {
     sceneManager.start((delta) => {
       simTime += delta
       frameCount += 1
-      const activeZone = educationStore.has3DVisual(educationStore.activeTerm)
-        ? educationStore.activeTerm?.zoneId
-        : null
+      const activeZone =
+        isRightVisible.value && educationStore.has3DVisual(educationStore.activeTerm)
+          ? educationStore.activeTerm?.zoneId
+          : null
       diorama?.update(simTime, activeZone)
 
       if (sceneManager?.lights?.craterLight) {
@@ -457,7 +445,7 @@ async function initScene3D() {
             sceneManager.camera,
             diorama.terrainMesh,
             pinEntries,
-            educationStore.activeTermId,
+            isRightVisible.value ? educationStore.activeTermId : null,
             { dimInactive: true },
           )
         } catch {
@@ -516,7 +504,7 @@ onBeforeUnmount(() => {
     <div
       v-else
       ref="canvasContainerRef"
-      class="absolute inset-x-0 top-[68px] bottom-0 lg:top-0 touch-none cursor-grab active:cursor-grabbing"
+      class="absolute inset-0 touch-none cursor-grab active:cursor-grabbing"
       :class="
         isCompactBp && !isMobileSheetDragging
           ? 'transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
@@ -536,7 +524,7 @@ onBeforeUnmount(() => {
     <button
       type="button"
       aria-label="Buka Panel Glosarium Geologi"
-      class="absolute left-3 top-[72px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
+      class="absolute left-3 top-[78px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
       :class="
         (!isCompactBp && isLeftVisible)
           ? 'pointer-events-none scale-75 opacity-0'
@@ -552,7 +540,7 @@ onBeforeUnmount(() => {
     <!-- 2B. FLOATING CONTROL BAR MINIMALIS + TUR 3D TERPANDU (Mobile/Tablet Portrait: Kanan Atas | Desktop/Tablet Lanskap: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute right-3 top-[72px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-[78px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
     >
       <template v-if="!isTourActive">
         <button
