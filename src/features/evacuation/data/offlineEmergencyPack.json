@@ -1,0 +1,142 @@
+{
+  "emergencyContacts": [
+    {
+      "id": "call-112",
+      "name": "Layanan Darurat Nasional",
+      "number": "112",
+      "note": "Bebas pulsa 24 jam — koordinasi darurat terpadu",
+      "icon": "emergency"
+    },
+    {
+      "id": "call-bnpb",
+      "name": "Pusdalops BNPB",
+      "number": "117",
+      "note": "Badan Nasional Penanggulangan Bencana",
+      "icon": "shield"
+    },
+    {
+      "id": "call-basarnas",
+      "name": "Basarnas (SAR Nasional)",
+      "number": "115",
+      "note": "Pencarian dan pertolongan korban terjebak",
+      "icon": "health_and_safety"
+    },
+    {
+      "id": "call-ambulans",
+      "name": "Ambulans & Medis Darurat",
+      "number": "119",
+      "note": "Public Safety Center (PSC) Kemenkes",
+      "icon": "medical_services"
+    },
+    {
+      "id": "call-bpbd",
+      "name": "BPBD Kabupaten / Kota",
+      "number": "0274-868504",
+      "note": "Posko Siaga BPBD (contoh wilayah DIY/Sleman)",
+      "icon": "support_agent"
+    }
+  ],
+  "assemblyPoints": [
+    {
+      "id": "tk-barak-glagaharjo",
+      "name": "Barak Pengungsian Glagaharjo",
+      "lat": -7.6592,
+      "lng": 110.4648,
+      "capacityStatus": "available",
+      "accessNote": "Jalur aspal lebar, aman untuk truk evakuasi & ambulans, tersedia listrik cadangan.",
+      "verifiedBy": "Relawan BPBD Sleman",
+      "updatedAt": "2026-12-12T12:00:00+07:00"
+    },
+    {
+      "id": "tk-lapangan-pakem",
+      "name": "Titik Kumpul Lapangan Pakem",
+      "lat": -7.6665,
+      "lng": 110.4182,
+      "capacityStatus": "available",
+      "accessNote": "Area terbuka di luar KRB III, dekat Puskesmas Pakem dan posko logistik.",
+      "verifiedBy": "Petugas BPBD",
+      "updatedAt": "2026-12-12T11:30:00+07:00"
+    },
+    {
+      "id": "tk-balai-cangkringan",
+      "name": "Balai Desa Wukirsari Cangkringan",
+      "lat": -7.6741,
+      "lng": 110.4435,
+      "capacityStatus": "limited",
+      "accessNote": "Kapasitas tersisa ~35%, akses roda 4 lancar via Jl. Cangkringan.",
+      "verifiedBy": "Relawan PMI",
+      "updatedAt": "2026-12-12T10:45:00+07:00"
+    },
+    {
+      "id": "tk-pendopo-pronojowo",
+      "name": "Posko Evakuasi Pronojiwo (Semeru)",
+      "lat": -8.2135,
+      "lng": 112.9462,
+      "capacityStatus": "available",
+      "accessNote": "Titik kumpul selatan Semeru, tersedia dapur umum & pos kesehatan.",
+      "verifiedBy": "BPBD Lumajang",
+      "updatedAt": "2026-12-12T09:15:00+07:00"
+    }
+  ],
+  "publicZoneAggregates": [
+    {
+      "id": "agg-kepuharjo",
+      "zoneName": "Zona Desa Kepuharjo (Agregat)",
+      "centerLat": -7.6195,
+      "centerLng": 110.4485,
+      "radiusMeters": 1400,
+      "needCount": 14,
+      "priority": "high"
+    },
+    {
+      "id": "agg-argomulyo",
+      "zoneName": "Zona Desa Argomulyo (Agregat)",
+      "centerLat": -7.648,
+      "centerLng": 110.459,
+      "radiusMeters": 1200,
+      "needCount": 7,
+      "priority": "medium"
+    },
+    {
+      "id": "agg-hargobinangun",
+      "zoneName": "Zona Desa Hargobinangun (Agregat)",
+      "centerLat": -7.624,
+      "centerLng": 110.422,
+      "radiusMeters": 1300,
+      "needCount": 5,
+      "priority": "medium"
+    }
+  ],
+  "offlineSafetyGuides": [
+    {
+      "id": "guide-erupsi",
+      "title": "Evakuasi Erupsi & Awan Panas",
+      "icon": "volcano",
+      "steps": [
+        "Gunakan masker N95/medis & kacamata pelindung abu vulkanik.",
+        "Jauhi lembah sungai berhulu puncak gunung karena ancaman awan panas & lahar.",
+        "Bawa Tas Siaga Bencana dan ikuti jalur menuju Titik Kumpul di luar radius KRB."
+      ]
+    },
+    {
+      "id": "guide-gempa",
+      "title": "Evakuasi Gempa & Tsunami",
+      "icon": "tsunami",
+      "steps": [
+        "Drop, Cover, Hold On saat guncangan berlangsung; keluar setelah reda.",
+        "Di pesisir: gempa >20 detik berarti segera menuju dataran tinggi (>20 m) dalam <20 menit.",
+        "Hindari bangunan retak, tiang listrik, dan jembatan yang rusak."
+      ]
+    },
+    {
+      "id": "guide-longsor",
+      "title": "Evakuasi Gerakan Tanah",
+      "icon": "landslide",
+      "steps": [
+        "Jauhi kaki tebing curam dan aliran sungai yang mendadak keruh saat hujan deras.",
+        "Berlari menyamping (tegak lurus) menjauhi arah luncuran material longsor.",
+        "Laporkan kondisi aman ke posko atau tekan tombol Saya Sudah Aman."
+      ]
+    }
+  ]
+}

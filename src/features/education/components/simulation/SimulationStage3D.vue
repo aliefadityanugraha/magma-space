@@ -2451,11 +2451,129 @@ onBeforeUnmount(() => {
               {{ officialWindDisplay }}
             </p>
           </div>
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-            <p class="text-[10px] text-slate-500">Kegempaan</p>
-            <p class="mt-0.5 whitespace-normal break-words font-bold leading-snug tabular-nums text-slate-900">
-              {{ activeVolcanoState.totalSeismicCount > 0 ? `${activeVolcanoState.totalSeismicCount} kejadian` : 'Nihil' }}
-            </p>
+
+          <!-- Bagian Tertulis: Parameter Data API MAGMA yang Disimulasikan -->
+          <div class="rounded-xl border border-slate-200/90 bg-white overflow-hidden">
+            <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-3 py-2">
+              <p class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-slate-700 uppercase">
+                <EduIcon name="data_object" class="text-[15px] text-[#0F6E56]" />
+                <span>Parameter Data API MAGMA yang Disimulasikan</span>
+              </p>
+            </div>
+
+            <dl class="divide-y divide-slate-100 text-[11px]">
+              <!-- 1. Tingkat Aktivitas -->
+              <div class="px-3 py-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="font-semibold text-slate-500">Tingkat Aktivitas</dt>
+                  <dd class="text-right font-bold text-slate-900">
+                    {{ activeVolcanoState.statusRaw }}
+                  </dd>
+                </div>
+                <p class="mt-0.5 text-[10px] text-slate-500">
+                  → Menentukan skenario visual 3D
+                  <template v-if="isManualExploration">
+                    <span class="font-semibold text-indigo-700">(sedang diuji manual di L{{ manualOverrideLevel }})</span>
+                  </template>
+                </p>
+              </div>
+
+              <!-- 2. Radius Resmi -->
+              <div class="px-3 py-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="font-semibold text-slate-500">Radius Resmi</dt>
+                  <dd class="text-right font-bold tabular-nums text-slate-900">
+                    {{
+                      activeVolcanoState.hasExplicitRadius
+                        ? `${activeVolcanoState.officialRadiusKm} km`
+                        : 'Sesuai rekomendasi PVMBG'
+                    }}
+                  </dd>
+                </div>
+                <p class="mt-0.5 text-[10px] text-slate-500">
+                  → Ditampilkan sebagai cincin batas di model 3D
+                </p>
+              </div>
+
+              <!-- 3. Arah Angin & VONA -->
+              <div class="px-3 py-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="font-semibold text-slate-500">Arah Angin &amp; VONA</dt>
+                  <dd class="text-right font-bold text-slate-900">
+                    {{ activeVolcanoState.windDirectionLabel }} · {{ activeVolcanoState.vonaStatusLabel }}
+                  </dd>
+                </div>
+                <p class="mt-0.5 text-[10px] text-slate-500">
+                  → Menentukan arah embusan asap 3D (bukan prediksi jarak abu)
+                </p>
+              </div>
+
+              <!-- 4. Visual Kawah (VAR) -->
+              <div class="px-3 py-2">
+                <div class="flex items-center justify-between gap-2">
+                  <dt class="font-semibold text-slate-500">Visual Kawah (VAR)</dt>
+                  <span class="text-[10px] font-semibold text-slate-700">{{ activeVolcanoState.ashHeightLabel }}</span>
+                </div>
+                <dd class="mt-1 leading-relaxed text-slate-700">
+                  <template v-if="volcanoVisualSegments.length">
+                    <template v-for="(seg, idx) in volcanoVisualSegments" :key="`v-${idx}`">
+                      <button
+                        v-if="seg.termId"
+                        type="button"
+                        class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2 transition hover:bg-sky-100"
+                        @click="openGlossaryPopover(seg.termId)"
+                      >
+                        {{ seg.text }}
+                      </button>
+                      <span v-else>{{ seg.text }}</span>
+                    </template>
+                  </template>
+                  <span v-else class="italic text-slate-400">Belum ada catatan visual kawah pada VAR terbaru.</span>
+                </dd>
+                <p
+                  v-if="activeVolcanoState.visualExtra"
+                  class="mt-1.5 rounded-lg border border-orange-200/80 bg-orange-50/70 px-2 py-1 text-[10.5px] leading-relaxed text-orange-900"
+                >
+                  <template v-for="(seg, idx) in volcanoExtraSegments" :key="`ve-${idx}`">
+                    <button
+                      v-if="seg.termId"
+                      type="button"
+                      class="inline cursor-pointer rounded bg-white/80 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
+                      @click="openGlossaryPopover(seg.termId)"
+                    >
+                      {{ seg.text }}
+                    </button>
+                    <span v-else>{{ seg.text }}</span>
+                  </template>
+                </p>
+              </div>
+
+              <!-- 5. Kegempaan Tercatat (VAR) -->
+              <div class="px-3 py-2">
+                <div class="flex items-baseline justify-between gap-2">
+                  <dt class="font-semibold text-slate-500">Kegempaan Tercatat (VAR)</dt>
+                  <span
+                    class="rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold"
+                    :class="
+                      activeVolcanoState.activePhenomena.seismicPulse
+                        ? 'border-rose-200 bg-rose-50 text-rose-800'
+                        : 'border-slate-200 bg-slate-50 text-slate-500'
+                    "
+                  >
+                    {{ activeVolcanoState.activePhenomena.seismicPulse ? 'Seismik Aktif' : 'Seismik Tenang' }}
+                  </span>
+                </div>
+                <dd class="mt-0.5 font-semibold tabular-nums text-slate-800">
+                  {{
+                    activeVolcanoState.seismicSummaryText ||
+                    (volcanoGempaSegments.length ? 'Terekam pada laporan VAR' : 'Belum ada catatan kegempaan')
+                  }}
+                </dd>
+                <p class="mt-0.5 text-[10px] text-slate-500">
+                  → Memetakan indikator aktivitas seismik pada simulasi 3D
+                </p>
+              </div>
+            </dl>
           </div>
           <div v-if="activeVolcanoState.hasVona" class="rounded-xl border border-orange-200 bg-orange-50/70 px-2.5 py-2">
             <p class="text-[10px] text-orange-800">VONA</p>
@@ -2465,26 +2583,13 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <div v-else-if="activeMode === 'landslide'" class="grid grid-cols-2 gap-1.5">
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-            <p class="text-[10px] text-slate-500">Kerentanan</p>
-            <p class="mt-0.5 whitespace-normal break-words font-bold leading-snug text-slate-900">{{ activeLandslideState.statusLabel }}</p>
-          </div>
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-            <p class="text-[10px] text-slate-500">Jenis Laporan</p>
-            <p class="mt-0.5 whitespace-normal break-words font-bold leading-snug text-slate-900">{{ activeLandslideState.reportTypeLabel }}</p>
-          </div>
-        </div>
-
-        <div v-else class="grid grid-cols-3 gap-1.5">
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-            <p class="text-[10px] text-slate-500">Magnitudo</p>
-            <p class="mt-0.5 whitespace-normal break-words font-bold leading-snug tabular-nums text-slate-900">M {{ activeEarthquakeState.magnitude }}</p>
-          </div>
-          <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-            <p class="text-[10px] text-slate-500">Kedalaman</p>
-            <p class="mt-0.5 whitespace-normal break-words font-bold leading-snug tabular-nums text-slate-900">
-              {{ activeEarthquakeState.depthKm }} km · {{ activeEarthquakeState.depthCategory }}
+          <!-- Data Kegempaan -->
+          <div v-if="volcanoGempaSegments.length">
+            <p
+              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
+            >
+              <EduIcon name="vital_signs" class="text-[14px]" />
+              <span>Data Kegempaan</span>
             </p>
           </div>
           <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
