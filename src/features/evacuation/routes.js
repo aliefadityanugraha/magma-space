@@ -6,6 +6,7 @@ export default [
     meta: {
       title: 'Rute Evakuasi Cepat',
       pillar: 'evacuation',
+      fullWidth: true,
     },
   },
   {

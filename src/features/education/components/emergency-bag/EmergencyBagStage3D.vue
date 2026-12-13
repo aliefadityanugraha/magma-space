@@ -111,7 +111,9 @@ const activePrioritySet = computed(() => new Set(activePriorityMeta.value.ids ||
 const packedIdSet = computed(() => new Set(packedIds.value))
 
 const filteredItems = computed(() => {
-  const q = String(searchQuery.value || '').trim().toLowerCase()
+  const q = String(searchQuery.value || '')
+    .trim()
+    .toLowerCase()
   const comp = compartmentFilter.value || 'ALL'
   const prioIds = activePriorityMeta.value.ids || []
 
@@ -311,8 +313,7 @@ function updateLabelOcclusion() {
   labelMap.forEach(({ object, button }, itemId) => {
     const isSelected = currentId === itemId
     const modeAllows =
-      mode === 'EXPLODED_VIEW' ||
-      (mode === 'INTERIOR_POV' && (!currentId || isSelected))
+      mode === 'EXPLODED_VIEW' || (mode === 'INTERIOR_POV' && (!currentId || isSelected))
 
     let occluded = !modeAllows
     if (!occluded && !isSelected) {
@@ -766,7 +767,6 @@ onUnmounted(() => {
       @click="handleOpenLeftSidebar"
     >
       <EduIcon name="backpack" class="text-[17px] text-emerald-700 md:hidden" />
-      <EduIcon name="dock_to_right" class="hidden text-[18px] text-emerald-700 md:inline-flex" />
       <span class="md:hidden">Checklist ({{ packedCount }}/{{ items.length }})</span>
       <span class="hidden md:inline">Buka Panel</span>
     </button>
@@ -847,7 +847,8 @@ onUnmounted(() => {
         <div>
           <div class="flex items-center justify-between text-xs">
             <span class="font-semibold text-slate-600">
-              Tersedia: <strong class="text-slate-900">{{ packedCount }} / {{ items.length }}</strong> Barang
+              Tersedia:
+              <strong class="text-slate-900">{{ packedCount }} / {{ items.length }}</strong> Barang
             </span>
             <span class="text-[11px] font-bold text-sky-700">{{ progressPercent }}%</span>
           </div>
@@ -1045,7 +1046,9 @@ onUnmounted(() => {
         </button>
 
         <!-- Header Detail -->
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pt-2 pb-3.5 sm:p-5">
+        <div
+          class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 pt-2 pb-3.5 sm:p-5"
+        >
           <div class="min-w-0">
             <span
               class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800"
@@ -1053,7 +1056,9 @@ onUnmounted(() => {
               <EduIcon name="category" class="text-[13px]" />
               <span>{{ activeItem.compartment }}</span>
             </span>
-            <h2 class="mt-2 flex items-center gap-2 text-base font-bold leading-snug text-slate-900 sm:text-lg">
+            <h2
+              class="mt-2 flex items-center gap-2 text-base font-bold leading-snug text-slate-900 sm:text-lg"
+            >
               <EduIcon :name="activeItem.icon" class="text-[21px] text-[#1e3a5f]" />
               <span>{{ activeItem.title }}</span>
             </h2>
@@ -1090,7 +1095,9 @@ onUnmounted(() => {
             </p>
           </div>
 
-          <div class="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/80 p-3 text-xs leading-relaxed text-slate-700">
+          <div
+            class="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/80 p-3 text-xs leading-relaxed text-slate-700"
+          >
             <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-sky-700" />
             <div>
               <span class="font-bold text-sky-900">Tips Penataan:</span>
@@ -1114,7 +1121,9 @@ onUnmounted(() => {
         </div>
 
         <!-- Footer Navigasi Cepat -->
-        <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 p-3.5 sm:px-5">
+        <div
+          class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 p-3.5 sm:px-5"
+        >
           <button
             type="button"
             class="inline-flex cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
