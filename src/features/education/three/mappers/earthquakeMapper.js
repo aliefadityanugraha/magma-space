@@ -83,8 +83,18 @@ export function mapEarthquakeTo3DState(item) {
   const waveFrequency = Number((1.4 + magNorm * 2.2).toFixed(2))
   const shakeAmplitude = Number((0.014 + magNorm * 0.065 * shallowFactor).toFixed(3))
 
-  const tsunamiWaveHeight = isTsunami ? (magnitude >= 7.0 ? 1.45 : 1.15) : 0.14
-  const depthCategory = depthKm <= 70 ? 'Dangkal' : depthKm <= 300 ? 'Menengah' : 'Dalam'
+  const tsunamiWaveHeight = isTsunami ? (magnitude >= 7.0 ? 1.45 : 1.15) : 0
+  const depthCategory = depthKm < 70 ? 'Dangkal' : depthKm <= 300 ? 'Menengah' : 'Dalam'
+  // Posisi hiposenter pada penampang bawah tanah mengikuti kategori kedalaman aktual
+  const hypocenterY = depthKm < 70 ? -1.55 : depthKm <= 300 ? -2.55 : -3.55
+  const shakeClass = magnitude < 5.0 ? 'Ringan' : magnitude < 6.0 ? 'Sedang' : 'Kuat'
+  const mmiNote =
+    magnitude < 5.0
+      ? 'Ilustrasi umum skala MMI: getaran umumnya terasa ringan. Bukan prakiraan kerusakan di lokasi Anda.'
+      : magnitude < 6.0
+        ? 'Ilustrasi umum skala MMI: getaran dapat terasa kuat di dekat episenter. Bukan prakiraan kerusakan di lokasi Anda.'
+        : 'Ilustrasi umum skala MMI: getaran dapat merusak bangunan lemah di dekat episenter. Bukan prakiraan kerusakan di lokasi Anda.'
+  const tsunamiStatusQuote = String(raw.berpotensi_tsunami === undefined ? '' : isTsunami ? 'Berpotensi tsunami.' : 'Tidak berpotensi tsunami.')
 
   return {
     id: String(raw.id || 'eq-sim'),
@@ -98,6 +108,11 @@ export function mapEarthquakeTo3DState(item) {
     magnitude: Number(magnitude.toFixed(1)),
     depthKm: Number(depthKm.toFixed(1)),
     depthCategory,
+    hypocenterY,
+    shakeClass,
+    mmiNote,
+    tsunamiStatusQuote,
+    isSimulatedScenario: false,
     intensityLabel: String(raw.intensitas || '-'),
     isTsunami,
     tsunamiStatusLabel: isTsunami ? 'Berpotensi Tsunami' : 'Tidak Berpotensi Tsunami',
@@ -116,11 +131,28 @@ export function mapEarthquakeTo3DState(item) {
     tsunamiWaveHeight,
     hasLiquefaction: secondary.hasLiquefaction || secondary.hasGroundCracks,
     secondaryHazards: secondary,
-    weatherType: isTsunami ? 'rainy' : 'clear',
+    weatherType: 'clear',
 
     // Konten bersih (bebas tag HTML)
     deskripsi,
     recommendationsList,
     thumbnailUrl: String(raw.thumbnail || '').trim(),
+  }
+}
+
+/**
+ * Preset Eksplorasi Manual: pengguna secara sadar mengaktifkan ombak tsunami ilustrasi.
+ * Tidak mengubah status resmi PVMBG (`tsunamiStatusQuote` tetap sesuai API).
+ *
+ * @param {object} baseState
+ * @param {boolean} enabled
+ */
+export function applyManualTsunamiPreset(baseState, enabled) {
+  if (!baseState || !enabled || baseState.isTsunami) return baseState
+  return {
+    ...baseState,
+    isSimulatedScenario: true,
+    isTsunami: true,
+    tsunamiWaveHeight: baseState.magnitude >= 7.0 ? 1.45 : 1.15,
   }
 }

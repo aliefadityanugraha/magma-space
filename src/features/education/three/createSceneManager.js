@@ -93,7 +93,8 @@ export function updateOcclusion(camera, terrainMesh, markers, activeTermId = nul
   const hasActive = Boolean(activeTermId)
 
   for (let i = 0; i < markers.length; i++) {
-    const { object, button, normal } = markers[i]
+    const entry = markers[i]
+    const { object, button, normal } = entry
     const isActive = Boolean(activeTermId && object.userData?.id === activeTermId)
 
     let isOccluded = false
@@ -136,21 +137,22 @@ export function updateOcclusion(camera, terrainMesh, markers, activeTermId = nul
     if (button.dataset.occState === nextState) continue
     button.dataset.occState = nextState
 
+    const visiblePointer = entry.nonInteractive ? 'none' : 'auto'
     if (isOccluded) {
       button.style.opacity = '0'
       button.style.pointerEvents = 'none'
       button.style.transform = 'scale(0.85)'
     } else if (isActive) {
       button.style.opacity = '1'
-      button.style.pointerEvents = 'auto'
+      button.style.pointerEvents = visiblePointer
       button.style.transform = 'scale(1.1)'
     } else if (nextState === 'dimmed') {
       button.style.opacity = '0.35'
-      button.style.pointerEvents = 'auto'
+      button.style.pointerEvents = visiblePointer
       button.style.transform = 'scale(0.96)'
     } else {
       button.style.opacity = '1'
-      button.style.pointerEvents = 'auto'
+      button.style.pointerEvents = visiblePointer
       button.style.transform = ''
     }
   }
@@ -176,11 +178,12 @@ function disposeMaterial(material) {
  *
  * @param {HTMLElement} container - Elemen DOM pembungkus kanvas 3D.
  */
-export function createSceneManager(container) {
+export function createSceneManager(container, options = {}) {
   const width = container.clientWidth || 1280
   const height = container.clientHeight || 640
   const isCompactViewport = width < 768
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.5 : 2)
+  let qualityTier = options.initialQuality || (isCompactViewport ? 'sedang' : 'tinggi')
+  let pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.5 : 2)
 
   // ===== Scene & kubah langit reaktif (tanpa kabut agar objek gunung 100% tajam) =====
   const scene = new THREE.Scene()
@@ -205,14 +208,34 @@ export function createSceneManager(container) {
   const camera = new THREE.PerspectiveCamera(computeResponsiveFov(width, height), width / height, 0.1, 220)
   camera.position.set(initCamPos.x, initCamPos.y, initCamPos.z)
 
-  // ===== Renderer sinematik =====
-  const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
+  // ===== Renderer sinematik (bayangan mati di HP agar hemat GPU & tetap >= 30 fps) =====
+  function createRendererWithFallback() {
+    const attempts = [
+      {
+        antialias: !isCompactViewport,
+        powerPreference: isCompactViewport ? 'default' : 'high-performance',
+      },
+      { antialias: false, powerPreference: 'default' },
+      { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false },
+    ]
+    let lastErr = null
+    for (const opts of attempts) {
+      try {
+        return new THREE.WebGLRenderer(opts)
+      } catch (err) {
+        lastErr = err
+      }
+    }
+    throw lastErr || new Error('WebGLRenderer tidak dapat diinisialisasi')
+  }
+
+  const renderer = createRendererWithFallback()
   renderer.setPixelRatio(pixelRatio)
   renderer.setSize(width, height)
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.94
-  renderer.shadowMap.enabled = true
+  renderer.shadowMap.enabled = !isCompactViewport && qualityTier !== 'hemat'
   renderer.shadowMap.type = THREE.PCFSoftShadowMap
   // Shadow map hanya diperbarui sekali per frame (di pass akhir), bukan di pass bloom
   renderer.shadowMap.autoUpdate = false
@@ -220,16 +243,21 @@ export function createSceneManager(container) {
   container.appendChild(renderer.domElement)
 
   // ===== Environment map prosedural (pantulan alami air, batuan basah, atap) =====
-  const pmremGenerator = new THREE.PMREMGenerator(renderer)
-  const roomEnvironment = new RoomEnvironment()
-  const envRenderTarget = pmremGenerator.fromScene(roomEnvironment, 0.04)
-  scene.environment = envRenderTarget.texture
-  scene.environmentIntensity = 0.2
-  roomEnvironment.traverse((obj) => {
-    obj.geometry?.dispose()
-    if (obj.material) disposeMaterial(obj.material)
-  })
-  pmremGenerator.dispose()
+  let envRenderTarget = null
+  try {
+    const pmremGenerator = new THREE.PMREMGenerator(renderer)
+    const roomEnvironment = new RoomEnvironment()
+    envRenderTarget = pmremGenerator.fromScene(roomEnvironment, 0.04)
+    scene.environment = envRenderTarget.texture
+    scene.environmentIntensity = 0.2
+    roomEnvironment.traverse((obj) => {
+      obj.geometry?.dispose()
+      if (obj.material) disposeMaterial(obj.material)
+    })
+    pmremGenerator.dispose()
+  } catch {
+    envRenderTarget = null
+  }
 
   // ===== CSS2DRenderer (pointerEvents none agar OrbitControls tetap mulus) =====
   const labelRenderer = new CSS2DRenderer()
@@ -241,23 +269,34 @@ export function createSceneManager(container) {
   labelRenderer.domElement.style.zIndex = '10'
   container.appendChild(labelRenderer.domElement)
 
-  // ===== OrbitControls + rotasi otomatis idle =====
+  // ===== OrbitControls + rotasi otomatis idle + batas zoom aman =====
   const controls = new OrbitControls(camera, renderer.domElement)
+  const reduceMotion =
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
   controls.enableDamping = true
   controls.dampingFactor = 0.06
-  controls.maxPolarAngle = Math.PI / 2.05
-  controls.minDistance = 6
-  controls.maxDistance = 68
-  controls.target.set(initTargetPos.x, initTargetPos.y, initTargetPos.z)
-  controls.autoRotate = true
-  controls.autoRotateSpeed = 0.45
+  controls.minPolarAngle = 0.22
+  controls.maxPolarAngle = Math.PI / 2.08
+  controls.minDistance = 8.5
+  controls.maxDistance = 36
+  controls.target.set(targetPos.x, targetPos.y, targetPos.z)
+  controls.autoRotate = !reduceMotion
+  controls.autoRotateSpeed = 0.35
   controls.update()
 
   // Rotasi otomatis berhenti begitu user mulai drag/zoom diorama
+  let isUserInteracting = false
   const handleUserInteractionStart = () => {
+    isUserInteracting = true
     controls.autoRotate = false
   }
+  const handleUserInteractionEnd = () => {
+    isUserInteracting = false
+  }
   controls.addEventListener('start', handleUserInteractionStart)
+  controls.addEventListener('end', handleUserInteractionEnd)
 
   // ===== Pencahayaan studio 3 titik (dimensi terang-bayangan tegas) =====
   const hemiLight = new THREE.HemisphereLight(0xdbeafe, 0x92400e, 0.65)
@@ -266,8 +305,8 @@ export function createSceneManager(container) {
 
   const dirLight = new THREE.DirectionalLight(0xfffbeb, 1.45)
   dirLight.position.set(18, 28, 20)
-  dirLight.castShadow = true
-  const shadowRes = isCompactViewport ? 1024 : 2048
+  dirLight.castShadow = !isCompactViewport && qualityTier !== 'hemat'
+  const shadowRes = isCompactViewport ? 512 : 1024
   dirLight.shadow.mapSize.set(shadowRes, shadowRes)
   dirLight.shadow.camera.near = 2
   dirLight.shadow.camera.far = 90
@@ -381,58 +420,92 @@ export function createSceneManager(container) {
     gsap.to(ledMaterial.emissive, { r: targetLed.r, g: targetLed.g, b: targetLed.b, duration: dur, ease: 'power2.out' })
   }
 
-  // ===== Post-processing: bloom selektif =====
-  // 1) bloomComposer merender HANYA objek di BLOOM_LAYER (sisanya digelapkan) lalu memberi bloom.
-  // 2) finalComposer merender scene normal, menambahkan tekstur bloom, lalu OutputPass (ACES + sRGB).
-  const bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.45, 0.6, 0.85)
-
-  const bloomComposer = new EffectComposer(renderer)
-  bloomComposer.renderToScreen = false
-  bloomComposer.setPixelRatio(pixelRatio)
-  bloomComposer.setSize(width, height)
-  bloomComposer.addPass(new RenderPass(scene, camera))
-  bloomComposer.addPass(bloomPass)
-
-  const mixPass = new ShaderPass(
-    new THREE.ShaderMaterial({
-      uniforms: {
-        baseTexture: { value: null },
-        bloomTexture: { value: bloomComposer.renderTarget2.texture },
-      },
-      vertexShader: /* glsl */ `
-        varying vec2 vUv;
-        void main() {
-          vUv = uv;
-          gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
-        }
-      `,
-      fragmentShader: /* glsl */ `
-        uniform sampler2D baseTexture;
-        uniform sampler2D bloomTexture;
-        varying vec2 vUv;
-        void main() {
-          gl_FragColor = texture2D(baseTexture, vUv) + vec4(1.0) * texture2D(bloomTexture, vUv);
-        }
-      `,
-    }),
-    'baseTexture',
-  )
-  mixPass.needsSwap = true
-
-  const outputPass = new OutputPass()
-
-  const finalComposer = new EffectComposer(renderer)
-  finalComposer.setPixelRatio(pixelRatio)
-  finalComposer.setSize(width, height)
-  finalComposer.addPass(new RenderPass(scene, camera))
-  finalComposer.addPass(mixPass)
-  finalComposer.addPass(outputPass)
-
+  // ===== Post-processing: bloom selektif (HANYA desktop & kualitas tinggi; HP langsung single-pass) =====
+  let bloomPass = null
+  let bloomComposer = null
+  let mixPass = null
+  let outputPass = null
+  let finalComposer = null
   const bloomLayer = new THREE.Layers()
   bloomLayer.set(BLOOM_LAYER)
   const darkMaterial = new THREE.MeshBasicMaterial({ color: 0x000000, fog: false })
   const storedMaterials = new Map()
   const hiddenObjects = []
+
+  if (!isCompactViewport) {
+    try {
+      bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.45, 0.6, 0.85)
+      bloomComposer = new EffectComposer(renderer)
+      bloomComposer.renderToScreen = false
+      bloomComposer.setPixelRatio(pixelRatio)
+      bloomComposer.setSize(width, height)
+      bloomComposer.addPass(new RenderPass(scene, camera))
+      bloomComposer.addPass(bloomPass)
+
+      mixPass = new ShaderPass(
+        new THREE.ShaderMaterial({
+          uniforms: {
+            baseTexture: { value: null },
+            bloomTexture: { value: bloomComposer.renderTarget2.texture },
+          },
+          vertexShader: /* glsl */ `
+            varying vec2 vUv;
+            void main() {
+              vUv = uv;
+              gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+            }
+          `,
+          fragmentShader: /* glsl */ `
+            uniform sampler2D baseTexture;
+            uniform sampler2D bloomTexture;
+            varying vec2 vUv;
+            void main() {
+              gl_FragColor = texture2D(baseTexture, vUv) + vec4(1.0) * texture2D(bloomTexture, vUv);
+            }
+          `,
+        }),
+        'baseTexture',
+      )
+      mixPass.needsSwap = true
+
+      outputPass = new OutputPass()
+      finalComposer = new EffectComposer(renderer)
+      finalComposer.setPixelRatio(pixelRatio)
+      finalComposer.setSize(width, height)
+      finalComposer.addPass(new RenderPass(scene, camera))
+      finalComposer.addPass(mixPass)
+      finalComposer.addPass(outputPass)
+    } catch {
+      bloomPass = null
+      bloomComposer = null
+      mixPass = null
+      outputPass = null
+      finalComposer = null
+    }
+  }
+
+  let useBloom = !isCompactViewport && qualityTier === 'tinggi' && Boolean(bloomComposer && finalComposer)
+
+  function applyQualityTier(nextTier, autoDegraded = false) {
+    const clean = nextTier === 'hemat' || nextTier === 'sedang' || nextTier === 'tinggi' ? nextTier : 'sedang'
+    // HP tidak pernah mengaktifkan bloom atau bayangan berat meski diminta 'tinggi'
+    const effective = isCompactViewport && clean === 'tinggi' ? 'sedang' : clean
+    qualityTier = effective
+
+    const maxDpr = effective === 'hemat' ? 1.25 : effective === 'sedang' ? 1.5 : 2.0
+    pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? Math.min(1.5, maxDpr) : maxDpr)
+    renderer.setPixelRatio(pixelRatio)
+    if (bloomComposer) bloomComposer.setPixelRatio(pixelRatio)
+    if (finalComposer) finalComposer.setPixelRatio(pixelRatio)
+
+    const enableShadows = !isCompactViewport && effective !== 'hemat'
+    renderer.shadowMap.enabled = enableShadows
+    dirLight.castShadow = enableShadows
+    useBloom = !isCompactViewport && effective === 'tinggi' && Boolean(bloomComposer && finalComposer)
+
+    options.onQualityChange?.(effective, autoDegraded)
+  }
+  applyQualityTier(qualityTier, false)
 
   function darkenNonBloomed(obj) {
     if (bloomLayer.test(obj.layers)) return
@@ -461,6 +534,12 @@ export function createSceneManager(container) {
   }
 
   function renderFrameComposited() {
+    if (!useBloom || !bloomComposer || !finalComposer) {
+      if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true
+      renderer.render(scene, camera)
+      return
+    }
+
     const background = scene.background
     scene.background = null
     scene.traverse(darkenNonBloomed)
@@ -468,15 +547,25 @@ export function createSceneManager(container) {
     restoreMaterials()
     scene.background = background
 
-    renderer.shadowMap.needsUpdate = true
+    if (renderer.shadowMap.enabled) renderer.shadowMap.needsUpdate = true
     finalComposer.render()
   }
 
-  // ===== Loop render & resize =====
+  // ===== Loop render, ResizeObserver & IntersectionObserver (jeda saat di luar layar) =====
   let frameId = null
   let resizeObserver = null
+  let intersectionObserver = null
   const clock = new THREE.Clock()
   let elapsed = 0
+  let isOffscreen = false
+  let isDocHidden = typeof document !== 'undefined' ? document.hidden : false
+  let activeTick = null
+
+  // Pemantauan FPS bergulir: turunkan kualitas otomatis jika FPS < 28 selama >= 3 detik
+  let lastFrameWallMs = 0
+  let fpsSampleFrames = 0
+  let fpsSampleElapsedSec = 0
+  let lowFpsDurationSec = 0
 
   function resize() {
     const nextWidth = container.clientWidth
@@ -488,8 +577,8 @@ export function createSceneManager(container) {
     camera.updateProjectionMatrix()
     renderer.setSize(nextWidth, nextHeight)
     labelRenderer.setSize(nextWidth, nextHeight)
-    bloomComposer.setSize(nextWidth, nextHeight)
-    finalComposer.setSize(nextWidth, nextHeight)
+    bloomComposer?.setSize(nextWidth, nextHeight)
+    finalComposer?.setSize(nextWidth, nextHeight)
   }
 
   if (typeof ResizeObserver !== 'undefined') {
@@ -497,38 +586,83 @@ export function createSceneManager(container) {
     resizeObserver.observe(container)
   }
 
-  let activeTick = null
-  let isPausedByVisibility = false
-
-  function handleVisibilityChange() {
-    if (document.hidden) {
-      isPausedByVisibility = true
-      if (frameId !== null) {
-        window.cancelAnimationFrame(frameId)
-        frameId = null
-      }
-    } else if (isPausedByVisibility && activeTick !== null) {
-      isPausedByVisibility = false
+  function syncPauseState() {
+    const shouldPause = isDocHidden || isOffscreen
+    if (shouldPause) {
+      stop()
+    } else if (activeTick !== null && frameId === null) {
       clock.getDelta()
+      lastFrameWallMs = performance.now()
       start(activeTick)
     }
+  }
+
+  if (typeof IntersectionObserver !== 'undefined') {
+    intersectionObserver = new IntersectionObserver(
+      (entries) => {
+        const entry = entries[0]
+        isOffscreen = entry ? !entry.isIntersecting : false
+        syncPauseState()
+      },
+      { threshold: 0.01 },
+    )
+    intersectionObserver.observe(container)
+  }
+
+  function handleVisibilityChange() {
+    isDocHidden = Boolean(document.hidden)
+    syncPauseState()
   }
   document.addEventListener('visibilitychange', handleVisibilityChange)
 
   /**
    * Memulai loop render `requestAnimationFrame`.
-   *
-   * @param {(delta: number, elapsed: number) => void} [onTick] - Callback animasi per frame.
+   * - Jeda otomatis bila tab tersembunyi atau stage di luar viewport.
+   * - Batasi <= 30 fps di HP ketika hanya rotasi otomatis idle.
+   * - Turunkan kualitas otomatis jika FPS rata-rata < 28 selama 3 detik berturut-turut.
    */
   function start(onTick) {
     activeTick = onTick || (() => {})
-    if (frameId !== null || document.hidden) return
+    if (frameId !== null || isDocHidden || isOffscreen) return
     clock.start()
+    lastFrameWallMs = performance.now()
 
-    const renderFrame = () => {
+    const renderFrame = (nowMs) => {
       frameId = window.requestAnimationFrame(renderFrame)
+
+      const now = Number.isFinite(nowMs) ? nowMs : performance.now()
+      const wallDiffMs = now - lastFrameWallMs
+
+      // Di HP, batasi 30 fps saat hanya rotasi otomatis idle (hemat baterai & suhu)
+      const isMobileAutoRotateIdle = isCompactViewport && !isUserInteracting && controls.autoRotate
+      if (isMobileAutoRotateIdle && wallDiffMs < 32.5) {
+        return
+      }
+      lastFrameWallMs = now
+
       const delta = Math.min(clock.getDelta(), 0.05)
       elapsed += delta
+
+      // Monitor FPS hanya pada frame non-throttled agar tidak salah trigger auto-degrade
+      if (!isMobileAutoRotateIdle && qualityTier !== 'hemat' && wallDiffMs > 0 && wallDiffMs < 500) {
+        fpsSampleFrames++
+        fpsSampleElapsedSec += wallDiffMs / 1000
+        if (fpsSampleElapsedSec >= 0.75) {
+          const avgFps = fpsSampleFrames / fpsSampleElapsedSec
+          if (avgFps < 28) {
+            lowFpsDurationSec += fpsSampleElapsedSec
+            if (lowFpsDurationSec >= 3.0) {
+              lowFpsDurationSec = 0
+              const nextTier = qualityTier === 'tinggi' ? 'sedang' : 'hemat'
+              applyQualityTier(nextTier, true)
+            }
+          } else {
+            lowFpsDurationSec = Math.max(0, lowFpsDurationSec - fpsSampleElapsedSec)
+          }
+          fpsSampleFrames = 0
+          fpsSampleElapsedSec = 0
+        }
+      }
 
       activeTick(delta, elapsed)
 
@@ -537,7 +671,7 @@ export function createSceneManager(container) {
       labelRenderer.render(scene, camera)
     }
 
-    renderFrame()
+    renderFrame(performance.now())
   }
 
   function stop() {
@@ -547,13 +681,12 @@ export function createSceneManager(container) {
     }
   }
 
-  /**
-   * Menyalakan / mematikan rotasi otomatis idle.
-   *
-   * @param {boolean} enabled
-   */
   function setAutoRotate(enabled) {
     controls.autoRotate = Boolean(enabled)
+  }
+
+  function getQualityTier() {
+    return qualityTier
   }
 
   /**
@@ -569,8 +702,13 @@ export function createSceneManager(container) {
       resizeObserver.disconnect()
       resizeObserver = null
     }
+    if (intersectionObserver) {
+      intersectionObserver.disconnect()
+      intersectionObserver = null
+    }
 
     controls.removeEventListener('start', handleUserInteractionStart)
+    controls.removeEventListener('end', handleUserInteractionEnd)
     controls.dispose()
 
     scene.traverse((obj) => {
@@ -586,13 +724,13 @@ export function createSceneManager(container) {
     gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
 
     darkMaterial.dispose()
-    mixPass.dispose()
-    bloomPass.dispose()
-    outputPass.dispose()
-    bloomComposer.dispose()
-    finalComposer.dispose()
+    mixPass?.dispose()
+    bloomPass?.dispose()
+    outputPass?.dispose()
+    bloomComposer?.dispose()
+    finalComposer?.dispose()
 
-    envRenderTarget.dispose()
+    envRenderTarget?.dispose()
     scene.background = null
     scene.environment = null
     scene.fog = null
@@ -610,8 +748,11 @@ export function createSceneManager(container) {
     controls,
     renderer,
     lights: { craterLight, magmaLight },
+    isCompactViewport,
     setAtmosphere,
     setAutoRotate,
+    setQualityTier: (tier) => applyQualityTier(tier, false),
+    getQualityTier,
     start,
     stop,
     resize,

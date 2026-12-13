@@ -447,14 +447,13 @@ onBeforeUnmount(() => {
     <div class="w-8 border-t border-hairline my-0.5"></div>
     <button
       type="button"
-      data-tip="Buka daftar"
-      aria-label="Ketuk untuk membuka daftar panel Jelajah"
-      class="ps-btn-tip ps-btn-tip--right w-full min-h-[44px] py-1 px-0.5 rounded-[10px] text-slatex hover:bg-paper hover:text-ink flex flex-col items-center justify-center transition-colors cursor-pointer"
+      data-tip="Buka panel daftar"
+      aria-label="Buka daftar panel Jelajah"
+      class="ps-btn-tip ps-btn-tip--right w-11 py-1.5 rounded-[10px] bg-paper/75 hover:bg-basalt-soft border border-hairline/80 hover:border-basalt/30 text-slatex hover:text-basalt flex flex-col items-center justify-center gap-0.5 transition-colors cursor-pointer"
       @click="openTabFromRail(store.activePanelTab)"
     >
-      <span class="text-[9.5px] leading-[1.2] font-medium text-center">
-        Ketuk untuk membuka daftar
-      </span>
+      <span class="ms-icon !text-[18px] leading-none" aria-hidden="true">chevron_right</span>
+      <span class="text-[10px] leading-none font-semibold tracking-tight">Buka</span>
     </button>
   </div>
 
@@ -480,13 +479,13 @@ onBeforeUnmount(() => {
     "
   >
     <!-- Top Tabs Bar + Collapse / Info Button -->
-    <div class="px-3.5 pt-1 border-b border-hairline flex items-center justify-between gap-1 shrink-0">
+    <div class="px-3 pt-1 border-b border-hairline flex items-center justify-between gap-2 shrink-0">
       <div class="flex items-center gap-1 flex-1 min-w-0">
         <button
           v-for="tab in RAIL_TABS"
           :key="tab.key"
           type="button"
-          class="min-h-[44px] lg:min-h-0 px-2 py-2.5 text-[13px] border-b-2 transition-colors whitespace-nowrap cursor-pointer"
+          class="min-h-[44px] lg:min-h-0 px-1.5 py-2.5 text-[12.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer"
           :class="
             store.activePanelTab === tab.key
               ? 'font-bold text-ink border-basalt'
@@ -497,16 +496,20 @@ onBeforeUnmount(() => {
           {{ tab.label }}
         </button>
       </div>
-      <button
+      <div
         v-if="!isCompactViewport"
-        type="button"
-        aria-label="Lipat panel Jelajah menjadi rel ikon"
-        data-tip="Lipat panel"
-        class="ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 cursor-pointer"
-        @click="store.leftSheetOpen = false"
+        class="pl-2 border-l border-hairline/80 shrink-0 flex items-center pb-0.5"
       >
-        <span class="ms-icon !text-[19px]" aria-hidden="true">chevron_left</span>
-      </button>
+        <button
+          type="button"
+          aria-label="Lipat panel Jelajah menjadi rel ikon"
+          data-tip="Lipat panel"
+          class="ps-btn-tip ps-btn-tip--bottom-right w-7 h-7 rounded-lg bg-paper/75 hover:bg-paper border border-hairline hover:border-slatex/40 text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          @click="store.leftSheetOpen = false"
+        >
+          <span class="ms-icon !text-[18px]" aria-hidden="true">chevron_left</span>
+        </button>
+      </div>
       <button
         v-else
         type="button"

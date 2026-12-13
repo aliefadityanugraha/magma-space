@@ -624,20 +624,10 @@ async function copyEmergencyNumber(contact) {
           </div>
 
           <p class="text-xs text-slatex leading-relaxed">
-            Seluruh status gunung api, rekomendasi keselamatan, dan titik koordinat kejadian
-            berasal langsung dari <strong class="text-ink">MAGMA Indonesia, PVMBG</strong> (MAGMA
-            OPEN API v2) tanpa perubahan isi.
+            Sumber data: <strong class="text-ink">MAGMA Indonesia, PVMBG</strong> (MAGMA OPEN API
+            v2). Seluruh status gunung api, rekomendasi keselamatan, dan titik koordinat kejadian
+            ditampilkan langsung sesuai data resmi tanpa perubahan isi.
           </p>
-
-          <a
-            href="https://magma.esdm.go.id"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white border border-hairline hover:border-basalt text-xs font-semibold text-basalt transition-colors"
-          >
-            <span>Rujukan Resmi: magma.esdm.go.id</span>
-            <span class="ms-icon !text-[16px]" aria-hidden="true">open_in_new</span>
-          </a>
         </div>
       </div>
     </div>

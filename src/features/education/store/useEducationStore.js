@@ -49,8 +49,10 @@ export const useEducationStore = defineStore('education', () => {
   const focusRequest = ref(null)
   let focusNonce = 0
 
-  // Konteks gunung api yang dikirim langsung dari `/informasi` agar 0 request API ganda
+  // Konteks bencana yang dikirim langsung dari `/informasi` agar 0 request API ganda
   const initialVolcanoContext = ref(null)
+  const initialEarthquakeContext = ref(null)
+  const initialLandslideContext = ref(null)
 
   function setInitialVolcanoContext(volcano, meta = {}) {
     if (!volcano || !volcano.ga_code) return
@@ -65,6 +67,39 @@ export const useEducationStore = defineStore('education', () => {
 
   function clearInitialVolcanoContext() {
     initialVolcanoContext.value = null
+  }
+
+  function setInitialEarthquakeContext(earthquake, meta = {}) {
+    if (!earthquake || !earthquake.id) return
+    initialEarthquakeContext.value = {
+      earthquake,
+      id: String(earthquake.id),
+      timestamp: Number(meta.timestamp) || Date.now(),
+      dataSource: meta.dataSource || 'cache',
+      isStale: Boolean(meta.isStale),
+    }
+  }
+
+  function clearInitialEarthquakeContext() {
+    initialEarthquakeContext.value = null
+  }
+
+  function setInitialLandslideContext(landslide, meta = {}) {
+    if (!landslide) return
+    const resolvedId = String(landslide.rawId || landslide.id || '').trim()
+    if (!resolvedId) return
+    initialLandslideContext.value = {
+      landslide,
+      detail: meta.detail || null,
+      id: resolvedId,
+      timestamp: Number(meta.timestamp) || Date.now(),
+      dataSource: meta.dataSource || 'cache',
+      isStale: Boolean(meta.isStale),
+    }
+  }
+
+  function clearInitialLandslideContext() {
+    initialLandslideContext.value = null
   }
 
   /** Istilah yang memiliki visualisasi objek fisik 3D (`is3DFeatured === true`). */
@@ -239,5 +274,11 @@ export const useEducationStore = defineStore('education', () => {
     initialVolcanoContext,
     setInitialVolcanoContext,
     clearInitialVolcanoContext,
+    initialEarthquakeContext,
+    setInitialEarthquakeContext,
+    clearInitialEarthquakeContext,
+    initialLandslideContext,
+    setInitialLandslideContext,
+    clearInitialLandslideContext,
   }
 })

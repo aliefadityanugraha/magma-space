@@ -62,4 +62,4 @@ npm run build
 - **Tailwind CSS** (`^4.0.0`) — MIT License
 - **Axios** (`^1.7.9`) — MIT License
 - **Google Material Symbols** — Apache-2.0 License
-- **Komponen Responsif Internal (tanpa dependensi baru):** `useBreakpoint.js` (composable breakpoint mobile-first) & `BottomSheet.vue` (sheet 3 posisi dengan pointer drag, aksesibilitas keyboard, `100dvh`, dan safe-area inset).
+- **Komponen UI & Kartografi Internal (tanpa dependensi eksternal baru):** `useBreakpoint.js` (composable breakpoint mobile-first), `BottomSheet.vue` (sheet 3 posisi dengan pointer drag, aksesibilitas keyboard, `100dvh`, dan safe-area inset), `CompassRose.vue` (kompas SVG inline interaktif sinkron azimuth kamera Three.js), `RincianDrawer.vue` (panel rincian data VAR/Parameter/Simulasi di dalam halaman Edukasi dengan focus trap & sinkronisasi query `?rincian=`), dan `SimulationDisclaimerModal.vue` (modal "Tentang simulasi ini" dengan focus trap dan penanda kunjungan pertama di `localStorage`).

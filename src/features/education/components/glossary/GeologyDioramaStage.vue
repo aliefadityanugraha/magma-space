@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import * as THREE from 'three'
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
@@ -31,6 +31,7 @@ const educationStore = useEducationStore()
 
 const canvasContainerRef = ref(null)
 const webglError = ref(null)
+const webglErrorDetail = ref('')
 
 // Kontrol visibilitas overlay sidebar (auto-hide saat user berinteraksi dengan 3D)
 const isLeftVisible = ref(true)
@@ -127,6 +128,7 @@ function handleSelectFromSidebar(term) {
 
 function handleSelectFromPin(term) {
   isTourActive.value = false
+  educationStore.setExpandedLetter(String(term.letter || term.title?.[0] || 'A').toUpperCase())
   educationStore.selectTerm(term)
   isRightVisible.value = true
   isSheetCollapsed.value = false
@@ -266,18 +268,47 @@ watch(
   },
 )
 
-onMounted(() => {
-  // Di layar mobile & tablet sempit, mulai dengan sidebar tersembunyi agar kanvas 3D langsung lega
-  if (isCompactViewport()) {
-    isLeftVisible.value = false
+function disposeScene3D() {
+  window.removeEventListener('keydown', handleKeydown)
+  removeControlsStart?.()
+  removeControlsEnd?.()
+  removeControlsStart = null
+  removeControlsEnd = null
+
+  if (sceneManager) {
+    killCameraTweens(sceneManager.camera, sceneManager.controls)
   }
 
+  pinMap.forEach(({ object, wrapper, button, onClick }) => {
+    button.removeEventListener('click', onClick)
+    wrapper.remove()
+    sceneManager?.scene?.remove(object)
+  })
+  pinMap.clear()
+  pinEntries = []
+
+  diorama?.dispose()
+  diorama = null
+
+  sceneManager?.dispose()
+  sceneManager = null
+}
+
+async function initScene3D() {
+  disposeScene3D()
+  webglError.value = null
+  webglErrorDetail.value = ''
+
+  await nextTick()
   const container = canvasContainerRef.value
   if (!container) return
 
   try {
-    sceneManager = createSceneManager(container)
-    diorama = buildGeologyDiorama()
+    const initTier = isCompactViewport() ? 'sedang' : 'tinggi'
+    sceneManager = createSceneManager(container, { initialQuality: initTier })
+    diorama = buildGeologyDiorama({ isMobile: isCompactViewport() })
+    diorama.setQualityTier?.(initTier)
+    diorama.setHazardMode?.('glossary')
     sceneManager.scene.add(diorama.group)
 
     // Auto-hide / collapse panel saat pengguna mulai drag / zoom / pan di kanvas 3D
@@ -310,23 +341,24 @@ onMounted(() => {
     pinEntries = Array.from(pinMap.values())
 
     // Default Spotlight saat halaman dibuka: Awan Panas Guguran (atau istilah 3D pertama)
-    const defaultTerm =
-      educationStore.featured3DTerms.find((t) => t.id === 'awan-panas-guguran') ||
-      educationStore.featured3DTerms[0]
-    if (!educationStore.activeTermId && defaultTerm) {
-      educationStore.selectTerm(defaultTerm, { triggerCamera: false })
-      diorama.setHighlight(defaultTerm.zoneId, defaultTerm.pinPos || null)
-      isRightVisible.value = !isCompactViewport()
-    } else if (educationStore.activeTerm) {
-      if (educationStore.has3DVisual(educationStore.activeTerm)) {
-        diorama.setHighlight(
-          educationStore.activeTerm.zoneId,
-          educationStore.activeTerm.pinPos || null,
-        )
+    try {
+      const defaultTerm =
+        educationStore.featured3DTerms.find((t) => t.id === 'awan-panas-guguran') ||
+        educationStore.featured3DTerms[0]
+      if (!educationStore.activeTermId && defaultTerm) {
+        educationStore.selectTerm(defaultTerm, { triggerCamera: false })
+        diorama.setHighlight?.(defaultTerm.zoneId, defaultTerm.pinPos || null)
+        isRightVisible.value = !isCompactViewport()
+      } else if (educationStore.activeTerm) {
+        if (educationStore.has3DVisual(educationStore.activeTerm)) {
+          diorama.setHighlight?.(educationStore.activeTerm.zoneId, educationStore.activeTerm.pinPos || null)
+        }
+        isRightVisible.value = !isCompactViewport()
       }
-      isRightVisible.value = !isCompactViewport()
+      syncPinStates()
+    } catch (pinErr) {
+      console.warn('[GeologyDioramaStage] Peringatan sinkronisasi pin awal:', pinErr)
     }
-    syncPinStates()
 
     let simTime = 0
     let frameCount = 0
@@ -338,56 +370,54 @@ onMounted(() => {
         : null
       diorama?.update(simTime, activeZone)
 
-      sceneManager.lights.craterLight.intensity = 15 + Math.sin(simTime * 3.1) * 3
-      sceneManager.lights.magmaLight.intensity = 13 + Math.cos(simTime * 2.4) * 2.5
+      if (sceneManager?.lights?.craterLight) {
+        sceneManager.lights.craterLight.intensity = 15 + Math.sin(simTime * 3.1) * 3
+      }
+      if (sceneManager?.lights?.magmaLight) {
+        sceneManager.lights.magmaLight.intensity = 13 + Math.cos(simTime * 2.4) * 2.5
+      }
 
-      if (frameCount % 3 === 0) {
-        updateOcclusion(
-          sceneManager.camera,
-          diorama.terrainMesh,
-          pinEntries,
-          educationStore.activeTermId,
-          { dimInactive: true },
-        )
+      if (frameCount % 3 === 0 && sceneManager && diorama) {
+        try {
+          updateOcclusion(
+            sceneManager.camera,
+            diorama.terrainMesh,
+            pinEntries,
+            educationStore.activeTermId,
+            { dimInactive: true },
+          )
+        } catch {
+          // Abaikan oklusi jika pin belum siap
+        }
       }
     })
 
     window.addEventListener('keydown', handleKeydown)
   } catch (error) {
     console.error('[GeologyDioramaStage] Gagal memuat WebGL:', error)
+    disposeScene3D()
+    webglErrorDetail.value = error?.message ? String(error.message) : ''
     webglError.value =
       'Perangkat atau browser Anda belum mendukung WebGL. Gunakan daftar kamus di sidebar untuk membaca seluruh istilah.'
   }
+}
+
+onMounted(() => {
+  // Di layar mobile & tablet sempit, mulai dengan sidebar tersembunyi agar kanvas 3D langsung lega
+  if (isCompactViewport()) {
+    isLeftVisible.value = false
+  }
+  initScene3D()
 })
 
-onUnmounted(() => {
-  window.removeEventListener('keydown', handleKeydown)
-  removeControlsStart?.()
-  removeControlsEnd?.()
-
-  if (sceneManager) {
-    killCameraTweens(sceneManager.camera, sceneManager.controls)
-  }
-
-  pinMap.forEach(({ object, wrapper, button, onClick }) => {
-    button.removeEventListener('click', onClick)
-    wrapper.remove()
-    sceneManager?.scene?.remove(object)
-  })
-  pinMap.clear()
-  pinEntries = []
-
-  diorama?.dispose()
-  diorama = null
-
-  sceneManager?.dispose()
-  sceneManager = null
+onBeforeUnmount(() => {
+  disposeScene3D()
 })
 </script>
 
 <template>
   <section
-    class="relative m-0 h-full w-full overflow-hidden bg-slate-50 p-0"
+    class="relative m-0 flex-1 h-full min-h-0 w-full overflow-hidden bg-slate-50 p-0"
     aria-label="Glosarium Geologi 3D Full Viewport"
   >
     <!-- 1. LAPISAN DASAR: Kanvas 3D Penuh -->
@@ -395,6 +425,17 @@ onUnmounted(() => {
       <div class="max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p class="text-sm font-bold text-slate-900">Mode 3D Tidak Tersedia</p>
         <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{{ webglError }}</p>
+        <p v-if="webglErrorDetail" class="mt-2 font-mono text-[10.5px] text-slate-400 break-words">
+          {{ webglErrorDetail }}
+        </p>
+        <button
+          type="button"
+          class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700"
+          @click="initScene3D"
+        >
+          <EduIcon name="refresh" class="text-[15px]" />
+          <span>Muat Ulang 3D</span>
+        </button>
       </div>
     </div>
 

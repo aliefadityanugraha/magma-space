@@ -40,6 +40,41 @@ function openVolcanoSimulation() {
   })
 }
 
+function openEarthquakeSimulation() {
+  if (!earthquake.value?.id) return
+  educationStore.setInitialEarthquakeContext(earthquake.value, {
+    timestamp: store.lastFetchedAt,
+    dataSource: store.dataSource,
+    isStale: store.isStale,
+  })
+  router.push({
+    name: 'education-simulation',
+    query: {
+      hazard: 'earthquake',
+      id: String(earthquake.value.id),
+    },
+  })
+}
+
+function openLandslideSimulation() {
+  if (!landslide.value) return
+  const targetId = String(landslide.value.rawId || landslide.value.id || '').trim()
+  if (!targetId) return
+  educationStore.setInitialLandslideContext(landslide.value, {
+    detail: landslideDetailState.value?.data || null,
+    timestamp: store.lastFetchedAt,
+    dataSource: store.dataSource,
+    isStale: store.isStale,
+  })
+  router.push({
+    name: 'education-simulation',
+    query: {
+      hazard: 'landslide',
+      id: targetId,
+    },
+  })
+}
+
 const activeTab = ref('pengamatan') // 'pengamatan' | 'kegempaan' | 'riwayat' | 'hoaks'
 const expandedRec = ref(false)
 const expandedEqAnalysis = ref(false)
@@ -481,7 +516,7 @@ async function copyLandslideWhatsApp() {
       :class="
         isCompactViewport
           ? ''
-          : 'bg-white border border-hairline shadow-float flex flex-col overflow-hidden ps-panel-transition text-ink z-35 absolute top-3 right-3 bottom-3 left-auto w-[340px] rounded-[14px]'
+          : 'bg-white border border-hairline shadow-float flex flex-col overflow-hidden text-ink z-35 absolute top-3 right-3 bottom-3 left-auto w-[340px] rounded-[14px]'
       "
     >
 
@@ -649,7 +684,8 @@ async function copyLandslideWhatsApp() {
                   :key="activeVisual.url"
                   :src="activeVisual.url"
                   :alt="`Visual resmi ${activeVisual.label} Gunung ${volcano.ga_nama_gapi}`"
-                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  decoding="async"
                   class="w-full h-full object-cover cursor-pointer"
                   @load="visualImgLoading = false"
                   @error="visualImgLoading = false; visualImgError = true"
@@ -1257,11 +1293,37 @@ async function copyLandslideWhatsApp() {
             </p>
           </div>
         </div>
-        <div
-          v-if="isCompactViewport"
-          class="px-4 pt-2 ps-safe-pb border-t border-hairline bg-paper/80 text-[10px] text-slatex text-center shrink-0"
-        >
-          Sumber: MAGMA Indonesia, PVMBG · Bukan kanal peringatan resmi PVMBG.
+        <!-- Bar Aksi Bawah Gempa (+ Simulasi 3D & Safe-Area HP) -->
+        <div class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5">
+          <div class="flex items-center gap-2">
+            <button
+              type="button"
+              class="flex-1 min-h-[44px] px-2.5 rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Buka ilustrasi edukasi 3D gempa bumi ini"
+              @click="openEarthquakeSimulation"
+            >
+              <span class="ms-icon !text-[18px]" aria-hidden="true">view_in_ar</span>
+              <span>Lihat Simulasi 3D</span>
+            </button>
+            <button
+              type="button"
+              class="min-h-[44px] px-3 rounded-xl border border-hairline hover:bg-paper text-ink text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
+              title="Pusatkan episenter gempa di peta"
+              @click="
+                if (isCompactViewport) mobileSnap = 'compact';
+                store.selectEarthquake(earthquake, true)
+              "
+            >
+              <span class="ms-icon !text-[18px] text-basalt" aria-hidden="true">my_location</span>
+              <span>Fokus Peta</span>
+            </button>
+          </div>
+          <div
+            v-if="isCompactViewport"
+            class="text-[10px] text-slatex text-center leading-tight"
+          >
+            Sumber: MAGMA Indonesia, PVMBG · Bukan kanal peringatan resmi PVMBG.
+          </div>
         </div>
       </template>
 
@@ -1442,30 +1504,39 @@ async function copyLandslideWhatsApp() {
           </div>
         </div>
 
-        <!-- 5. Bar Aksi Bawah (+ Safe-Area HP) -->
+        <!-- 5. Bar Aksi Bawah (+ Bagikan WA, Simulasi 3D, Fokus Peta & Safe-Area HP) -->
         <div class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5">
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="flex-1 min-h-[44px] rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+              class="flex-1 min-h-[44px] px-2 rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               @click="copyLandslideWhatsApp"
             >
-              <span class="ms-icon !text-[18px]" aria-hidden="true">
+              <span class="ms-icon !text-[17px]" aria-hidden="true">
                 {{ lsCopiedJustNow ? 'check' : 'share' }}
               </span>
-              <span>{{ lsCopiedJustNow ? 'Tersalin untuk WA' : 'Bagikan WhatsApp' }}</span>
+              <span>{{ lsCopiedJustNow ? 'Tersalin' : 'Bagikan WA' }}</span>
             </button>
             <button
               type="button"
-              class="min-h-[44px] px-3.5 rounded-xl border border-hairline hover:bg-paper text-ink text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer"
+              class="flex-1 min-h-[44px] px-2 rounded-xl border border-basalt text-basalt bg-basalt-soft/60 hover:bg-basalt-soft text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              title="Buka ilustrasi edukasi 3D gerakan tanah ini"
+              @click="openLandslideSimulation"
+            >
+              <span class="ms-icon !text-[17px]" aria-hidden="true">view_in_ar</span>
+              <span>Simulasi 3D</span>
+            </button>
+            <button
+              type="button"
+              aria-label="Pusatkan titik gerakan tanah di peta"
               title="Pusatkan titik gerakan tanah di peta"
+              class="w-11 min-h-[44px] rounded-xl border border-hairline hover:bg-paper text-basalt inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               @click="
                 if (isCompactViewport) mobileSnap = 'compact';
                 store.focusLandslideOnMap(landslide)
               "
             >
-              <span class="ms-icon !text-[18px] text-basalt" aria-hidden="true">my_location</span>
-              <span>Fokus Peta</span>
+              <span class="ms-icon !text-[18px]" aria-hidden="true">my_location</span>
             </button>
           </div>
           <div
@@ -1552,6 +1623,7 @@ async function copyLandslideWhatsApp() {
         <img
           :src="activeVisual.url"
           :alt="`Visual penuh ${activeVisual.label} Gunung ${volcano.ga_nama_gapi}`"
+          referrerpolicy="no-referrer"
           class="max-w-full max-h-[75vh] object-contain"
         />
       </div>
@@ -1562,19 +1634,22 @@ async function copyLandslideWhatsApp() {
 <style scoped>
 .detail-panel-enter-active,
 .detail-panel-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform, opacity;
 }
 
 .detail-panel-enter-from,
 .detail-panel-leave-to {
   opacity: 0;
-  transform: translateY(10px);
+  transform: translate3d(0, 12px, 0);
 }
 
 @media (min-width: 1024px) {
   .detail-panel-enter-from,
   .detail-panel-leave-to {
-    transform: translateX(14px);
+    transform: translate3d(18px, 0, 0);
   }
 }
 

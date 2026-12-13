@@ -34,8 +34,8 @@ const VULNERABILITY_META = {
   LOW: {
     level: 1,
     vulnerabilityLevel: 'LOW',
-    label: 'Zona Stabil / Aman',
-    shortLabel: 'Rendah / Stabil',
+    label: 'Kerentanan Rendah',
+    shortLabel: 'Rendah',
     themeHex: 0x10b981,
     badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     dotClass: 'bg-emerald-500',
@@ -105,11 +105,71 @@ function extractSlopeLabel(text = '') {
   return 'Perbukitan (15°–25°)'
 }
 
+const SLOPE_MOTION_LABEL = {
+  stable: 'Lereng tenang / stabil',
+  cracks: 'Retakan permukaan ringan',
+  moving: 'Bidang gelincir bergerak (ilustrasi)',
+}
+
+/** stable: kajian lahan / kerentanan rendah | cracks: kerentanan menengah | moving: kejadian aktif / kerentanan tinggi */
+function resolveSlopeMotion(reportType, vulnerabilityLevel) {
+  if (reportType === 'relocation' || vulnerabilityLevel === 'LOW') return 'stable'
+  if (reportType === 'incident' || vulnerabilityLevel === 'HIGH') return 'moving'
+  return 'cracks'
+}
+
+/**
+ * Preset Eksplorasi Manual kondisi lereng (tidak mengubah teks laporan resmi).
+ *
+ * @param {object} baseState
+ * @param {'stable' | 'cracks' | 'moving' | null} motion
+ */
+export function applyManualSlopePreset(baseState, motion) {
+  if (!baseState || !motion || motion === baseState.slopeMotion) return baseState
+  const lvl = motion === 'moving' ? 'HIGH' : motion === 'cracks' ? 'MEDIUM' : 'LOW'
+  const meta = VULNERABILITY_META[lvl]
+  return {
+    ...baseState,
+    isSimulatedScenario: true,
+    slopeMotion: motion,
+    slopeMotionLabel: SLOPE_MOTION_LABEL[motion],
+    vulnerabilityLevel: meta.vulnerabilityLevel,
+    isActiveSlide: meta.isActiveSlide,
+    statusLevel: meta.level,
+    statusLabel: meta.shortLabel,
+    vulnerabilityLabel: meta.label,
+    themeHex: meta.themeHex,
+    zoneColorHex: meta.themeHex,
+    badgeClass: meta.badgeClass,
+    dotClass: meta.dotClass,
+    slideSpeed: meta.slideSpeed,
+    slideVolume: meta.slideVolume,
+    debrisOpacity: meta.debrisOpacity,
+    groundSaturation: meta.groundSaturation,
+  }
+}
+
 function formatRegion(item = {}) {
-  const parts = [item.kecamatan, item.kabupaten_kota, item.provinsi]
-    .map((p) => String(p || '').trim())
-    .filter(Boolean)
-    .map((s) => s.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase()))
+  const seen = new Set()
+  const parts = []
+  const rawList = [
+    item.kecamatan
+      ? /^kec\.?\s/i.test(String(item.kecamatan).trim())
+        ? String(item.kecamatan).trim()
+        : `Kec. ${String(item.kecamatan).trim()}`
+      : '',
+    item.kabupaten_kota,
+    item.provinsi,
+  ]
+  for (const raw of rawList) {
+    const clean = String(raw || '').trim()
+    if (!clean) continue
+    const formatted = clean.toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())
+    const key = formatted.replace(/^kec\.\s*/i, '').toLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    parts.push(formatted)
+  }
   return parts.length ? parts.join(', ') : 'Indonesia'
 }
 
@@ -141,7 +201,14 @@ export function mapLandslideTo3DState(item, detailData = null) {
   const vulnerabilityLevel = detectVulnerabilityLevel(judul, deskripsi, kerentananText)
   const meta = VULNERABILITY_META[vulnerabilityLevel] || VULNERABILITY_META.MEDIUM
   const slopeLabel = extractSlopeLabel(combined)
-  const isRainTriggered = meta.isActiveSlide && /hujan|curah\s+hujan|jenuh\s+air|drainase/i.test(combined)
+  const isRainTriggered = /hujan|curah\s+hujan|jenuh\s+air/i.test(combined)
+  const slopeMotion = resolveSlopeMotion(reportType, vulnerabilityLevel)
+  const firstSentence = (txt) =>
+    String(txt || '')
+      .replace(/\s+/g, ' ')
+      .trim()
+      .split(/[.!?]\s/)[0]
+      .slice(0, 220)
 
   return {
     id: String(raw.id || 'gt-sim'),
@@ -170,14 +237,19 @@ export function mapLandslideTo3DState(item, detailData = null) {
 
     // Parameter visual 3D tebing kanan
     slopeLabel,
+    slopeMotion,
+    slopeMotionLabel: SLOPE_MOTION_LABEL[slopeMotion],
+    reportQuote: judul,
+    vulnerabilityQuote: firstSentence(kerentananText) || firstSentence(deskripsi),
+    isSimulatedScenario: false,
     isRainTriggered,
-    rainIntensity: meta.rainIntensity,
+    rainIntensity: isRainTriggered ? Math.max(0.35, meta.rainIntensity) : 0,
     groundSaturation: meta.groundSaturation,
     slideSpeed: meta.slideSpeed,
     slideVolume: meta.slideVolume,
     debrisOpacity: meta.debrisOpacity,
     zoneColorHex: meta.themeHex,
-    weatherType: meta.rainIntensity >= 0.5 ? 'rainy' : 'clear',
+    weatherType: isRainTriggered ? 'rainy' : 'clear',
 
     // Konten laporan bersih (bebas tag HTML)
     deskripsi,

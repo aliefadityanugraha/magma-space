@@ -228,9 +228,10 @@ export const useInformationStore = defineStore('information', () => {
         ...volcanoVisualCache.value,
         [cleanCode]: {
           loading: false,
-          fetchedAt: Date.now(),
+          // Gagal (429/timeout/dll) tidak boleh di-cache 10 menit: izinkan coba ulang saat gunung dipilih lagi
+          fetchedAt: res?.ok ? Date.now() : 0,
           items,
-          error: '',
+          error: res?.ok ? '' : res?.message || '',
         },
       }
     } catch {
@@ -257,7 +258,7 @@ export const useInformationStore = defineStore('information', () => {
         ...volcanoVisualCache.value,
         [cleanCode]: {
           loading: false,
-          fetchedAt: Date.now(),
+          fetchedAt: 0,
           items: fallbackItems,
           error: '',
         },
