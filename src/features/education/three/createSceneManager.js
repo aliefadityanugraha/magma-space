@@ -280,7 +280,7 @@ export function createSceneManager(container, options = {}) {
   controls.minPolarAngle = 0.22
   controls.maxPolarAngle = Math.PI / 2.08
   controls.minDistance = 8.5
-  controls.maxDistance = 36
+  controls.maxDistance = 48
   controls.target.set(initTargetPos.x, initTargetPos.y, initTargetPos.z)
   controls.autoRotate = !reduceMotion
   controls.autoRotateSpeed = 0.35

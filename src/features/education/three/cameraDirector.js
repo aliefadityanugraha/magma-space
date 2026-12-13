@@ -4,8 +4,8 @@ import gsap from 'gsap'
  * Konfigurasi kamera overview default Diorama 3D (`{ x, y, z }`).
  */
 export const DEFAULT_OVERVIEW_CAMERA = {
-  camPos: { x: 0, y: 16, z: 26 },
-  targetPos: { x: 0, y: 1.5, z: 0 },
+  camPos: { x: 0, y: 18.5, z: 32.5 },
+  targetPos: { x: 0, y: 1.2, z: 0 },
 }
 
 /**
@@ -13,8 +13,8 @@ export const DEFAULT_OVERVIEW_CAMERA = {
  */
 export const HAZARD_MODE_CAMERAS = {
   volcano: {
-    camPos: { x: -1.8, y: 15.0, z: 24.0 },
-    targetPos: { x: 0, y: 2.4, z: -0.6 },
+    camPos: { x: -2.0, y: 17.5, z: 31.0 },
+    targetPos: { x: 0, y: 1.4, z: -0.4 },
   },
   // Tarik mundur & bidik tebing kanan agar lereng, hujan, & kaki longsor terlihat penuh di ruang tengah
   landslide: {

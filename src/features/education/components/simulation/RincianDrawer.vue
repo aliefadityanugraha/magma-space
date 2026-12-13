@@ -121,7 +121,7 @@ onBeforeUnmount(() => {
   <Transition name="rincian-drawer">
     <div
       v-if="open"
-      class="fixed inset-0 z-[60] flex justify-end md:pointer-events-none md:absolute md:inset-auto md:top-4 md:right-4 md:bottom-4 md:z-40"
+      class="fixed inset-0 z-[60] flex justify-end md:pointer-events-none md:absolute md:inset-auto md:top-[88px] md:right-4 md:bottom-4 md:z-40"
     >
       <div
         class="fixed inset-0 bg-slate-900/40 backdrop-blur-xs md:hidden"
