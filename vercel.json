@@ -5,6 +5,14 @@
       "destination": "https://magma.pfspace.my.id/api/v1/:path*"
     },
     {
+      "source": "/api/v2/:path*",
+      "destination": "/api/magma?prefix=v2&path=:path*"
+    },
+    {
+      "source": "/api/public/:path*",
+      "destination": "/api/magma?prefix=public&path=:path*"
+    },
+    {
       "source": "/((?!assets/|images/|api/|sw\\.js|workbox-|manifest\\.webmanifest|robots\\.txt|sitemap\\.xml|.*\\.[a-zA-Z0-9]+$).*)",
       "destination": "/index.html"
     }
