@@ -517,10 +517,19 @@ async function copyLandslideWhatsApp() {
             ? 'Detail gempa terpilih'
             : 'Detail laporan gerakan tanah'
       "
-      :bottom-offset="'calc(56px + env(safe-area-inset-bottom, 0px))'"
-      :compact-height="'148px'"
-      :half-height="'46dvh'"
-      :full-height="'calc(100dvh - 96px - 56px - env(safe-area-inset-bottom, 0px))'"
+      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      :compact-height="isMobile ? '148px' : '156px'"
+      :half-height="isMobile ? '46dvh' : '44dvh'"
+      :full-height="
+        isMobile
+          ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(100dvh - 108px)'
+      "
+      :max-height="
+        isMobile
+          ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(100dvh - 108px)'
+      "
       :z-index-class="'z-35'"
       :class="
         isCompactViewport
@@ -635,7 +644,7 @@ async function copyLandslideWhatsApp() {
             <div class="rounded-xl border border-hairline overflow-hidden bg-[#F7F6F2]">
               <div class="px-3 py-2 bg-white border-b border-hairline flex items-center justify-between gap-2">
                 <div class="flex items-center gap-1.5 min-w-0">
-                  <span class="ms-icon !text-[17px] text-[#0F6E56] shrink-0" aria-hidden="true">
+                  <span class="ms-icon !text-[17px] text-basalt-dark shrink-0" aria-hidden="true">
                     {{ activeVisual?.sourceType === 'var-photo' ? 'photo_camera' : 'videocam' }}
                   </span>
                   <span class="text-xs font-bold text-ink truncate">Visual / CCTV Resmi</span>
@@ -658,7 +667,7 @@ async function copyLandslideWhatsApp() {
                     <span
                       :class="[
                         'ms-icon !text-[17px]',
-                        visualState?.loading ? 'animate-spin text-[#0F6E56]' : '',
+                        visualState?.loading ? 'animate-spin text-basalt-dark' : '',
                       ]"
                       aria-hidden="true"
                     >
@@ -727,7 +736,7 @@ async function copyLandslideWhatsApp() {
                   class="px-2 py-0.5 rounded-full text-[11px] font-semibold whitespace-nowrap shrink-0 transition-colors cursor-pointer"
                   :class="
                     activeVisualIdx === idx
-                      ? 'bg-[#0F6E56] text-white'
+                      ? 'bg-[#FEBC2C] text-zinc-900'
                       : 'bg-paper text-slatex hover:text-ink'
                   "
                   @click="selectVisualCamera(idx)"
@@ -796,7 +805,7 @@ async function copyLandslideWhatsApp() {
                 {{ userRelGeo.dir }} dari puncak
                 <template v-if="userRelGeo.R > 0">
                   ·
-                  <strong :style="{ color: userRelGeo.inside ? vMeta.hex : '#0F6E56' }">
+                  <strong :style="{ color: userRelGeo.inside ? vMeta.hex : '#B45309' }">
                     {{ userRelGeo.inside ? 'Di dalam radius resmi' : 'Di luar radius resmi' }}
                   </strong>
                 </template>
@@ -846,7 +855,7 @@ async function copyLandslideWhatsApp() {
               <button
                 v-if="isRecLong"
                 type="button"
-                class="text-[12.5px] font-semibold text-basalt hover:underline inline-flex items-center gap-0.5 cursor-pointer"
+                class="text-[12.5px] font-semibold text-basalt-dark hover:underline inline-flex items-center gap-0.5 cursor-pointer"
                 @click="expandedRec = !expandedRec"
               >
                 <span>{{ expandedRec ? 'Tutup' : 'Baca selengkapnya' }}</span>
@@ -908,7 +917,7 @@ async function copyLandslideWhatsApp() {
               <div v-for="e in seismicEntries" :key="e.type + e.raw" class="space-y-1">
                 <div class="flex items-start justify-between gap-2">
                   <span class="font-semibold text-ink leading-snug whitespace-normal">{{ e.type }}</span>
-                  <span class="font-mono font-bold text-basalt tabular-nums shrink-0">
+                  <span class="font-mono font-bold text-basalt-dark tabular-nums shrink-0">
                     {{ e.count }}×
                   </span>
                 </div>
@@ -931,7 +940,7 @@ async function copyLandslideWhatsApp() {
               v-if="volcano.laporan_terakhir?.gempa?.deskripsi?.length"
               class="pt-2.5 border-t border-hairline"
             >
-              <summary class="cursor-pointer font-semibold text-basalt text-[12px]">
+              <summary class="cursor-pointer font-semibold text-basalt-dark text-[12px]">
                 Catatan seismik asli
               </summary>
               <ul class="mt-2 p-2.5 rounded-xl bg-paper border border-hairline space-y-1.5 font-mono text-[11px] text-slatex leading-relaxed">
@@ -1021,7 +1030,7 @@ async function copyLandslideWhatsApp() {
             <div class="space-y-2 pt-2 border-t border-hairline">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-bold text-ink">Rekam Jejak VAR</h3>
-                <span v-if="varHistoryState?.loading" class="text-[11px] text-[#0F6E56] font-medium">
+                <span v-if="varHistoryState?.loading" class="text-[11px] text-basalt-dark font-medium">
                   Memuat riwayat...
                 </span>
               </div>
@@ -1089,7 +1098,7 @@ async function copyLandslideWhatsApp() {
                 </div>
 
                 <div class="p-2.5 rounded-xl bg-basalt-soft border border-basalt/25 space-y-1 text-[12px]">
-                  <div class="font-bold text-basalt inline-flex items-center gap-1">
+                  <div class="font-bold text-basalt-dark inline-flex items-center gap-1">
                     <span class="ms-icon !text-[15px]" aria-hidden="true">check_circle</span>
                     <span>Fakta Resmi PVMBG</span>
                   </div>
@@ -1098,7 +1107,7 @@ async function copyLandslideWhatsApp() {
 
                 <button
                   type="button"
-                  class="w-full h-9 rounded-[10px] bg-basalt hover:bg-basalt-dark text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+                  class="w-full h-9 rounded-[10px] bg-basalt hover:brightness-95 text-zinc-900 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
                   @click="store.openPressModal(volcano.ga_code, idx)"
                 >
                   <span class="ms-icon !text-[17px]" aria-hidden="true">share</span>
@@ -1108,7 +1117,7 @@ async function copyLandslideWhatsApp() {
             </template>
 
             <template v-else>
-              <div class="p-3 rounded-xl bg-basalt-soft/60 border border-basalt/20 text-[12.5px] text-basalt font-semibold flex items-center gap-1.5">
+              <div class="p-3 rounded-xl bg-basalt-soft/60 border border-basalt/20 text-[12.5px] text-basalt-dark font-semibold flex items-center gap-1.5">
                 <span class="ms-icon !text-[18px]" aria-hidden="true">verified</span>
                 <span>Belum ada klarifikasi hoaks aktif untuk gunung ini.</span>
               </div>
@@ -1142,7 +1151,7 @@ async function copyLandslideWhatsApp() {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="flex-1 min-h-[44px] px-2.5 rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="flex-1 min-h-[44px] px-2.5 rounded-xl bg-[#FEBC2C] hover:brightness-95 text-zinc-900 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               @click="store.openShareModal(volcano.ga_code)"
             >
               <span class="ms-icon !text-[18px]" aria-hidden="true">share</span>
@@ -1150,7 +1159,7 @@ async function copyLandslideWhatsApp() {
             </button>
             <button
               type="button"
-              class="flex-1 min-h-[44px] px-2.5 rounded-xl border border-basalt text-basalt bg-basalt-soft/60 hover:bg-basalt-soft text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="flex-1 min-h-[44px] px-2.5 rounded-xl border border-basalt text-basalt-dark bg-basalt-soft/60 hover:bg-basalt-soft text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Buka ilustrasi edukasi 3D gunung ini"
               @click="openVolcanoSimulation"
             >
@@ -1178,7 +1187,7 @@ async function copyLandslideWhatsApp() {
         <div class="px-4 py-3 border-b border-hairline shrink-0 space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <div class="text-[11px] font-semibold text-basalt">Gempa terpilih</div>
+              <div class="text-[11px] font-semibold text-basalt-dark">Gempa terpilih</div>
               <h2 class="text-[20px] 2xl:text-[22px] font-extrabold text-ink leading-snug whitespace-normal mt-0.5">
                 {{ earthquake.area || earthquake.lokasi || earthquake.title }}
               </h2>
@@ -1208,7 +1217,7 @@ async function copyLandslideWhatsApp() {
             </span>
             <span
               v-if="earthquake.intensity"
-              class="text-basalt bg-basalt-soft px-2 py-0.5 rounded-md font-semibold text-[12px]"
+              class="text-basalt-dark bg-basalt-soft px-2 py-0.5 rounded-md font-semibold text-[12px]"
             >
               {{ earthquake.intensity }}
             </span>
@@ -1269,7 +1278,7 @@ async function copyLandslideWhatsApp() {
             </span>
             <button
               type="button"
-              class="text-basalt font-bold hover:underline shrink-0 cursor-pointer"
+              class="text-basalt-dark font-bold hover:underline shrink-0 cursor-pointer"
               @click="store.selectVolcano(earthquake.nearestVolcano.code, true)"
             >
               Lihat gunung
@@ -1291,7 +1300,7 @@ async function copyLandslideWhatsApp() {
               <button
                 v-if="isEqAnalysisLong"
                 type="button"
-                class="text-[12px] font-semibold text-basalt hover:underline cursor-pointer"
+                class="text-[12px] font-semibold text-basalt-dark hover:underline cursor-pointer"
                 @click="expandedEqAnalysis = !expandedEqAnalysis"
               >
                 {{ expandedEqAnalysis ? 'Tutup' : 'Baca selengkapnya' }}
@@ -1307,7 +1316,7 @@ async function copyLandslideWhatsApp() {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="flex-1 min-h-[44px] px-2.5 rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="flex-1 min-h-[44px] px-2.5 rounded-xl bg-[#FEBC2C] hover:brightness-95 text-zinc-900 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               title="Buka ilustrasi edukasi 3D gempa bumi ini"
               @click="openEarthquakeSimulation"
             >
@@ -1323,7 +1332,7 @@ async function copyLandslideWhatsApp() {
                 store.selectEarthquake(earthquake, true)
               "
             >
-              <span class="ms-icon !text-[18px] text-basalt" aria-hidden="true">my_location</span>
+              <span class="ms-icon !text-[18px] text-basalt-dark" aria-hidden="true">my_location</span>
               <span>Fokus Peta</span>
             </button>
           </div>
@@ -1414,7 +1423,7 @@ async function copyLandslideWhatsApp() {
               <h3 class="text-[13px] font-bold text-[#1C1F1D]">Isi Laporan Resmi PVMBG</h3>
               <span
                 v-if="landslideDetailState?.loading"
-                class="inline-flex items-center gap-1 text-[11px] text-basalt font-medium"
+                class="inline-flex items-center gap-1 text-[11px] text-basalt-dark font-medium"
               >
                 <span class="ms-icon !text-[14px] animate-spin" aria-hidden="true">progress_activity</span>
                 <span>Memuat teks utuh...</span>
@@ -1430,7 +1439,7 @@ async function copyLandslideWhatsApp() {
               <button
                 v-if="isLsDescLong"
                 type="button"
-                class="inline-flex items-center gap-1 text-xs font-semibold text-basalt hover:underline cursor-pointer"
+                class="inline-flex items-center gap-1 text-xs font-semibold text-basalt-dark hover:underline cursor-pointer"
                 @click="expandedLsDesc = !expandedLsDesc"
               >
                 <span>{{ expandedLsDesc ? 'Ringkas teks' : 'Baca teks utuh' }}</span>
@@ -1472,7 +1481,7 @@ async function copyLandslideWhatsApp() {
             <button
               v-if="isLsRecLong"
               type="button"
-              class="inline-flex items-center gap-1 text-xs font-semibold text-basalt hover:underline cursor-pointer"
+              class="inline-flex items-center gap-1 text-xs font-semibold text-basalt-dark hover:underline cursor-pointer"
               @click="expandedLsRec = !expandedLsRec"
             >
               <span>{{ expandedLsRec ? 'Ringkas rekomendasi' : 'Baca teks utuh' }}</span>
@@ -1518,7 +1527,7 @@ async function copyLandslideWhatsApp() {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="flex-1 min-h-[44px] px-2 rounded-xl bg-[#0F6E56] hover:bg-[#0B5542] text-white text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="flex-1 min-h-[44px] px-2 rounded-xl bg-[#FEBC2C] hover:brightness-95 text-zinc-900 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition cursor-pointer whitespace-nowrap"
               @click="copyLandslideWhatsApp"
             >
               <span class="ms-icon !text-[17px]" aria-hidden="true">
@@ -1528,7 +1537,7 @@ async function copyLandslideWhatsApp() {
             </button>
             <button
               type="button"
-              class="flex-1 min-h-[44px] px-2 rounded-xl border border-basalt text-basalt bg-basalt-soft/60 hover:bg-basalt-soft text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
+              class="flex-1 min-h-[44px] px-2 rounded-xl border border-basalt text-basalt-dark bg-basalt-soft/60 hover:bg-basalt-soft text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer whitespace-nowrap"
               title="Buka ilustrasi edukasi 3D gerakan tanah ini"
               @click="openLandslideSimulation"
             >
@@ -1539,7 +1548,7 @@ async function copyLandslideWhatsApp() {
               type="button"
               aria-label="Pusatkan titik gerakan tanah di peta"
               title="Pusatkan titik gerakan tanah di peta"
-              class="w-11 min-h-[44px] rounded-xl border border-hairline hover:bg-paper text-basalt inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+              class="w-11 min-h-[44px] rounded-xl border border-hairline hover:bg-paper text-basalt-dark inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               @click="
                 if (isCompactViewport) mobileSnap = 'compact';
                 store.focusLandslideOnMap(landslide)

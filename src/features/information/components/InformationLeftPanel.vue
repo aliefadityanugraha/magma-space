@@ -482,19 +482,31 @@ onBeforeUnmount(() => {
     </button>
   </div>
 
+  <!-- Tablet & Mobile (< 1024px) Floating "Jelajah" Trigger when Detail Sheet is open -->
+  <button
+    v-if="isCompactViewport && isAnyDetailOpen"
+    type="button"
+    aria-label="Kembali ke panel Jelajah"
+    class="absolute top-[104px] md:top-[108px] left-3 z-25 h-10 px-3.5 rounded-xl bg-white/95 backdrop-blur border border-hairline hover:border-[#FEBC2C] shadow-float inline-flex items-center gap-2 text-xs font-semibold text-ink transition-all cursor-pointer"
+    @click="store.closeTray(); store.selectedEarthquake = null; store.selectedLandslide = null; mobileSheetSnap = 'half'"
+  >
+    <span class="ms-icon !text-[18px] text-[#B45309]" aria-hidden="true">explore</span>
+    <span>Jelajah</span>
+  </button>
+
   <!-- Unified Panel Jelajah: 3-Snap BottomSheet on <1024px | 340px Uniform-Height Floating Panel on >=1024px -->
   <component
     :is="isCompactViewport ? BottomSheet : 'aside'"
     v-if="isCompactViewport ? !isAnyDetailOpen : store.leftSheetOpen"
     v-model="mobileSheetSnap"
     aria-label="Panel Jelajah"
-    :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
+    :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
     :compact-height="isMobile ? '118px' : '116px'"
     :half-height="isMobile ? '46dvh' : '44dvh'"
     :full-height="
       isMobile
-        ? 'calc(100dvh - 88px - 56px - env(safe-area-inset-bottom, 0px))'
-        : 'calc(100dvh - 96px)'
+        ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+        : 'calc(100dvh - 108px)'
     "
     z-index-class="z-30"
     :class="
@@ -591,7 +603,7 @@ onBeforeUnmount(() => {
             aria-label="Pilih titik langsung di peta"
             :class="
               store.isPickingMapLocation
-                ? 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] bg-basalt text-white border border-basalt flex items-center justify-center shrink-0 cursor-pointer'
+                ? 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] bg-basalt text-zinc-900 border border-basalt flex items-center justify-center shrink-0 cursor-pointer'
                 : 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] border border-hairline hover:bg-paper text-ink flex items-center justify-center shrink-0 cursor-pointer'
             "
             @click="
@@ -610,7 +622,7 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'all'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-white cursor-pointer whitespace-nowrap'
+                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
                   : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
               "
               @click="setVolcanoScope('all')"
@@ -621,7 +633,7 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'active'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-white cursor-pointer whitespace-nowrap'
+                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
                   : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
               "
               @click="setVolcanoScope('active')"
@@ -632,7 +644,7 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'normal'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-white cursor-pointer whitespace-nowrap'
+                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
                   : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
               "
               @click="setVolcanoScope('normal')"
@@ -756,7 +768,7 @@ onBeforeUnmount(() => {
             aria-label="Pilih titik langsung di peta"
             :class="
               store.isPickingMapLocation
-                ? 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] bg-basalt text-white border border-basalt flex items-center justify-center shrink-0 cursor-pointer'
+                ? 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] bg-basalt text-zinc-900 border border-basalt flex items-center justify-center shrink-0 cursor-pointer'
                 : 'ps-btn-tip ps-btn-tip--bottom-right w-9 h-9 rounded-[10px] border border-hairline hover:bg-paper text-ink flex items-center justify-center shrink-0 cursor-pointer'
             "
             @click="
@@ -858,8 +870,8 @@ onBeforeUnmount(() => {
               <span
                 class="font-bold px-2 py-0.5 rounded-full"
                 :style="{
-                  background: geo.inside ? areaMeta.bg : '#EAF4F1',
-                  color: geo.inside ? areaMeta.hex : '#0F6E56',
+                  background: geo.inside ? areaMeta.bg : '#FEF3C7',
+                  color: geo.inside ? areaMeta.hex : '#B45309',
                 }"
               >
                 {{
@@ -1015,7 +1027,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center gap-2 pt-1">
             <button
               type="button"
-              class="flex-1 h-9 rounded-[10px] bg-basalt hover:bg-basalt-dark text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              class="flex-1 h-9 rounded-[10px] bg-basalt hover:brightness-95 text-zinc-900 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               @click="store.focusAreaOnMap(selectedArea.id)"
             >
               <span class="ms-icon !text-[17px]" aria-hidden="true">straighten</span>
@@ -1038,7 +1050,7 @@ onBeforeUnmount(() => {
           v-else
           class="p-4 rounded-xl bg-paper border border-hairline space-y-3 text-center"
         >
-          <span class="ms-icon !text-[28px] text-basalt mx-auto" aria-hidden="true">
+          <span class="ms-icon !text-[28px] text-basalt-dark mx-auto" aria-hidden="true">
             location_searching
           </span>
           <div class="space-y-1">
@@ -1051,7 +1063,7 @@ onBeforeUnmount(() => {
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button
               type="button"
-              class="h-9 px-2.5 rounded-[10px] bg-basalt hover:bg-basalt-dark text-white text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              class="h-9 px-2.5 rounded-[10px] bg-basalt hover:brightness-95 text-zinc-900 text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               @click="store.locateMyGpsInDesaTab()"
             >
               <span class="ms-icon !text-[17px]" aria-hidden="true">my_location</span>
@@ -1062,7 +1074,7 @@ onBeforeUnmount(() => {
               class="h-9 px-2.5 rounded-[10px] bg-white border border-hairline hover:bg-basalt-soft/60 text-ink text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               @click="store.startPickMapLocation()"
             >
-              <span class="ms-icon !text-[17px] text-basalt" aria-hidden="true">add_location_alt</span>
+              <span class="ms-icon !text-[17px] text-basalt-dark" aria-hidden="true">add_location_alt</span>
               <span>Pilih di Peta</span>
             </button>
           </div>
@@ -1088,7 +1100,7 @@ onBeforeUnmount(() => {
           class="px-2.5 py-1 rounded-full text-[12px] font-semibold whitespace-nowrap cursor-pointer transition-colors"
           :class="
             eventFilter === f.key
-              ? 'bg-basalt text-white'
+              ? 'bg-basalt text-zinc-900'
               : 'bg-paper text-slatex hover:text-ink'
           "
           @click="eventFilter = f.key"
@@ -1117,7 +1129,7 @@ onBeforeUnmount(() => {
           <div class="flex items-center justify-between gap-2 text-[11.5px]">
             <span
               class="font-bold px-1.5 py-0.5 rounded"
-              :style="{ background: ev.bg || '#EAF4F1', color: ev.color || '#0F6E56' }"
+              :style="{ background: ev.bg || '#FEF3C7', color: ev.color || '#B45309' }"
             >
               {{ ev.badge || (ev.type || 'Info') }}
             </span>
@@ -1146,7 +1158,7 @@ onBeforeUnmount(() => {
             class="px-2 py-1.5 rounded-lg border transition-colors text-center truncate cursor-pointer"
             :class="
               store.currentGlossaryIdx === i
-                ? 'bg-basalt text-white border-basalt'
+                ? 'bg-basalt text-zinc-900 border-basalt'
                 : 'bg-paper text-slatex border-hairline hover:text-ink'
             "
             @click="store.currentGlossaryIdx = i"
@@ -1167,7 +1179,7 @@ onBeforeUnmount(() => {
             class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0"
             :class="
               isGlossaryLayerOn
-                ? 'bg-basalt-soft text-basalt'
+                ? 'bg-basalt-soft text-basalt-dark'
                 : 'bg-paper text-slatex'
             "
           >
@@ -1194,7 +1206,7 @@ onBeforeUnmount(() => {
           :class="
             isGlossaryLayerOn
               ? 'bg-paper border border-hairline text-ink hover:bg-hairline/40'
-              : 'bg-basalt hover:bg-basalt-dark text-white'
+              : 'bg-basalt hover:brightness-95 text-zinc-900'
           "
           @click="store.toggleLayer(activeGlossary.layerKey)"
         >

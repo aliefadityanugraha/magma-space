@@ -19,10 +19,10 @@ const emit = defineEmits(['row-action'])
     <!-- Header Ringkas: Visual 3D Saat Ini + Pill Status Resmi -->
     <div class="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2">
       <p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-slate-800 uppercase">
-        <EduIcon name="view_in_ar" class="text-[15px] text-[#0F6E56]" />
+        <EduIcon name="view_in_ar" class="text-[15px] text-[#B45309]" />
         <span>Visual 3D Saat Ini</span>
       </p>
-      <span class="inline-flex items-center rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-bold text-emerald-800">
+      <span class="inline-flex items-center rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
         Sesuai data resmi
       </span>
     </div>
@@ -42,10 +42,10 @@ const emit = defineEmits(['row-action'])
             class="shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-bold tabular-nums"
             :class="
               row.tone === 'on'
-                ? 'bg-emerald-100 text-emerald-800'
+                ? 'bg-[#FEF3C7] text-[#92400E]'
                 : row.tone === 'off'
                   ? 'bg-slate-100 text-slate-600'
-                  : 'bg-sky-50 text-sky-800'
+                  : 'bg-[#FEF9E7] text-[#B45309]'
             "
           >
             {{ row.status }}
@@ -57,7 +57,7 @@ const emit = defineEmits(['row-action'])
         <button
           v-if="row.actionLabel"
           type="button"
-          class="mt-1 inline-flex cursor-pointer items-center gap-0.5 text-[10.5px] font-semibold text-[#0F6E56] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#0F6E56]"
+          class="mt-1 inline-flex cursor-pointer items-center gap-0.5 text-[10.5px] font-semibold text-[#B45309] underline-offset-2 hover:underline focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
           @click="emit('row-action', row)"
         >
           <span>{{ row.actionLabel }}</span>

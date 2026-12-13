@@ -145,7 +145,7 @@ onBeforeUnmount(() => {
             <button
               ref="backBtnRef"
               type="button"
-              class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition hover:border-[#0F6E56]/40 hover:bg-[#EAF4F1] hover:text-[#0F6E56] focus-visible:outline-2 focus-visible:outline-[#0F6E56]"
+              class="inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-800 transition hover:border-[#FEBC2C]/60 hover:bg-[#FEF9E7] hover:text-[#92400E] focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
               @click="emit('close')"
             >
               <EduIcon name="arrow_back" class="text-[16px]" />
@@ -156,7 +156,7 @@ onBeforeUnmount(() => {
               type="button"
               aria-label="Tutup laporan lengkap"
               title="Tutup (Esc)"
-              class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0F6E56]"
+              class="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
               @click="emit('close')"
             >
               <EduIcon name="close" class="text-[18px]" />
@@ -176,7 +176,7 @@ onBeforeUnmount(() => {
         <!-- Body Scrollable -->
         <div class="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-xs">
           <!-- 1 Banner Tipis Tunggal -->
-          <div class="rounded-lg border border-emerald-200 bg-[#F5FAF7] px-3 py-2 text-[11px] font-semibold text-[#0F6E56]">
+          <div class="rounded-lg border border-[#FEBC2C]/40 bg-[#FEF9E7] px-3 py-2 text-[11px] font-semibold text-[#92400E]">
             Teks resmi PVMBG — ditampilkan utuh tanpa perubahan.
           </div>
 
@@ -184,7 +184,7 @@ onBeforeUnmount(() => {
           <template v-if="mode === 'volcano'">
             <section aria-label="Rekomendasi Resmi PVMBG" class="space-y-1.5">
               <h3 class="text-xs font-bold text-slate-900">Rekomendasi Resmi</h3>
-              <div class="rounded-r-xl border-l-[3px] border-[#0F6E56] bg-slate-50 px-3 py-2.5">
+              <div class="rounded-r-xl border-l-[3px] border-[#FEBC2C] bg-slate-50 px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
                   {{ rawRekomendasiText || 'Tidak tersedia di laporan' }}
                 </p>
@@ -256,7 +256,7 @@ onBeforeUnmount(() => {
 
             <section aria-label="Analisis Geologi / Tanggapan PVMBG" class="space-y-1.5">
               <h3 class="text-xs font-bold text-slate-900">Analisis Geologi / Tanggapan PVMBG</h3>
-              <div class="rounded-r-xl border-l-[3px] border-[#0F6E56] bg-slate-50 px-3 py-2.5">
+              <div class="rounded-r-xl border-l-[3px] border-[#FEBC2C] bg-slate-50 px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
                   {{ earthquakeState.deskripsi || 'Analisis geologi lengkap belum tersedia untuk kejadian ini.' }}
                 </p>
@@ -293,7 +293,7 @@ onBeforeUnmount(() => {
 
             <section aria-label="Judul dan Kondisi Daerah" class="space-y-1.5">
               <h3 class="text-xs font-bold text-slate-900">Kondisi Daerah &amp; Kronologi</h3>
-              <div class="rounded-r-xl border-l-[3px] border-[#0F6E56] bg-slate-50 px-3 py-2.5">
+              <div class="rounded-r-xl border-l-[3px] border-[#FEBC2C] bg-slate-50 px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
                   {{ landslideState.deskripsi || 'Keterangan kronologi belum tersedia di laporan.' }}
                 </p>

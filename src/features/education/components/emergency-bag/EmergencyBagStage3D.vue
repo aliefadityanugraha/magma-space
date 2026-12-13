@@ -7,6 +7,8 @@ import { CSS2DObject, CSS2DRenderer } from 'three/examples/jsm/renderers/CSS2DRe
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js'
 import bagData from '../../data/emergencyBagItems.json'
 import EduIcon from '../EduIcon.vue'
+import BottomSheet from '@/features/information/components/BottomSheet.vue'
+import { useBreakpoint } from '@/features/information/composables/useBreakpoint'
 import { buildUniversalBag3D } from '../../three/buildUniversalBag3D'
 import {
   BAG_MODE_CAMERAS,
@@ -20,9 +22,9 @@ import {
 const STORAGE_KEY = 'magma_tsb_packed_items'
 
 const VIEW_MODES = [
-  { id: 'CLOSED', label: 'Tampilan Luar', icon: 'backpack' },
-  { id: 'INTERIOR_POV', label: 'POV Isi Tas', icon: 'inventory_2' },
-  { id: 'EXPLODED_VIEW', label: 'Breakdown Isi', icon: 'hub' },
+  { id: 'CLOSED', label: 'Tampilan Luar', mobileLabel: 'Tampilan Luar', icon: 'backpack' },
+  { id: 'INTERIOR_POV', label: 'POV Isi Tas', mobileLabel: 'POV Isi Tas', icon: 'inventory_2' },
+  { id: 'EXPLODED_VIEW', label: 'Breakdown Isi', mobileLabel: 'Breakdown', icon: 'hub' },
 ]
 
 const PRIORITY_FILTERS = [
@@ -67,12 +69,35 @@ const priorityFilter = ref('ALL') // 'ALL' | 'ERUPSI' | 'GEMPA'
 const isPackingAnimating = ref(false)
 const webglError = ref(null)
 
-// Kontrol visibilitas overlay sidebar (auto-hide saat user drag/zoom 3D)
+// Kontrol visibilitas overlay sidebar & BottomSheet mobile
+const { isMobile, isCompactViewport: isCompactBp } = useBreakpoint()
 const isLeftVisible = ref(true)
 const isRightVisible = ref(false)
 const isSheetCollapsed = ref(false)
+const isMobileChecklistOpen = ref(false)
+const mobileItemSnap = ref('half')
+const mobileChecklistSnap = ref('half')
+const mobileSheetHeightPx = ref(0)
+const isMobileSheetDragging = ref(false)
 const hoveredItem = ref(null)
 const tooltipPos = ref({ x: 0, y: 0 })
+
+function onMobileSheetHeightChange(h) {
+  mobileSheetHeightPx.value = Math.max(0, Number(h) || 0)
+}
+
+function toggleMobileItemCollapse() {
+  mobileItemSnap.value = mobileItemSnap.value === 'compact' ? 'half' : 'compact'
+}
+
+function getItemPriorityLabel(itemId) {
+  const isErupsi = PRIORITY_FILTERS[1]?.ids?.includes(itemId)
+  const isGempa = PRIORITY_FILTERS[2]?.ids?.includes(itemId)
+  if (isErupsi && isGempa) return 'Prioritas Erupsi & Gempa'
+  if (isErupsi) return 'Prioritas Erupsi'
+  if (isGempa) return 'Prioritas Gempa'
+  return 'Perlengkapan Inti'
+}
 
 const canvasHostRef = ref(null)
 
@@ -149,14 +174,17 @@ function computeResponsiveFov(width, height) {
 }
 
 function handleOpenLeftSidebar() {
-  isLeftVisible.value = true
   if (isCompactViewport()) {
-    isRightVisible.value = false
+    isMobileChecklistOpen.value = true
+    mobileChecklistSnap.value = 'half'
+    return
   }
+  isLeftVisible.value = true
 }
 
 function handleMinimizeLeftSidebar() {
   isLeftVisible.value = false
+  isMobileChecklistOpen.value = false
 }
 
 function setMode(nextMode) {
@@ -192,6 +220,8 @@ function focusItem(item, { fromSidebar = false } = {}) {
   isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
+    isMobileChecklistOpen.value = false
+    mobileItemSnap.value = 'half'
   }
 
   if (controls) controls.autoRotate = false
@@ -203,6 +233,7 @@ function handleCloseDetail() {
   activeItemId.value = null
   isRightVisible.value = false
   isSheetCollapsed.value = false
+  mobileSheetHeightPx.value = 0
   resetModeCamera(viewMode.value, bagRig, camera, controls)
   syncLabels()
 }
@@ -275,7 +306,7 @@ function createPinLabel(entry) {
   button.style.transition =
     'opacity 0.25s ease, transform 0.22s ease, background-color 0.15s ease, border-color 0.15s ease'
   button.className =
-    'flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-sky-600 sm:px-2.5 sm:py-1 sm:text-[11px]'
+    'flex cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-[#FEBC2C] sm:px-2.5 sm:py-1 sm:text-[11px]'
 
   const dot = document.createElement('span')
   dot.className =
@@ -309,24 +340,36 @@ function updateLabelOcclusion() {
   if (!camera) return
   const mode = viewMode.value
   const currentId = activeItemId.value
+  const hoverId = hoveredItemId
+  const packedSet = packedIdSet.value
 
   labelMap.forEach(({ object, button }, itemId) => {
     const isSelected = currentId === itemId
+    const isHovered = hoverId === itemId
+    const isPacked = packedSet.has(itemId)
+    const isInsideBag = mode === 'CLOSED' || mode === 'INTERIOR_POV'
+
+    // Saat dibungkus (packed) atau berada di dalam tas (CLOSED / INTERIOR_POV),
+    // badge disembunyikan dan hanya muncul ketika di-hover atau diklik/dipilih.
     const modeAllows =
-      mode === 'EXPLODED_VIEW' || (mode === 'INTERIOR_POV' && (!currentId || isSelected))
+      mode !== 'CLOSED' && (isSelected || isHovered || (mode === 'EXPLODED_VIEW' && !isPacked))
 
     let occluded = !modeAllows
-    if (!occluded && !isSelected) {
+    if (!occluded && !isSelected && !isHovered) {
       object.getWorldPosition(_worldPos)
       _toCam.subVectors(camera.position, _worldPos).normalize()
-      // Di mode INTERIOR_POV, sembunyikan label saat melihat dari belakang tas
-      const dotThreshold = mode === 'INTERIOR_POV' ? 0.12 : -0.18
-      if (_toCam.dot(_frontNormal) < dotThreshold) {
+      if (_toCam.dot(_frontNormal) < -0.18) {
         occluded = true
       }
     }
 
-    const nextState = occluded ? 'hidden' : isSelected ? 'active' : 'visible'
+    const nextState = occluded
+      ? 'hidden'
+      : isSelected
+        ? 'active'
+        : isHovered
+          ? 'hover'
+          : 'visible'
     if (button.dataset.occState === nextState) return
     button.dataset.occState = nextState
 
@@ -336,8 +379,8 @@ function updateLabelOcclusion() {
       button.style.transform = 'scale(0.85)'
     } else {
       button.style.opacity = '1'
-      button.style.pointerEvents = 'auto'
-      button.style.transform = isSelected ? 'scale(1.06)' : ''
+      button.style.pointerEvents = isInsideBag && !isSelected && !isHovered ? 'none' : 'auto'
+      button.style.transform = isSelected ? 'scale(1.06)' : isHovered ? 'scale(1.03)' : ''
     }
   })
 }
@@ -351,31 +394,32 @@ function syncLabels() {
 
   labelMap.forEach(({ object, wrapper, button, dot }, itemId) => {
     const isSelected = currentId === itemId
+    const isHovered = hoveredItemId === itemId
+    const isPacked = packedSet.has(itemId)
     const isPriority = hasPrio && prioSet.has(itemId)
-    const show = mode !== 'CLOSED'
+    const show = mode !== 'CLOSED' || isSelected || isHovered
 
     object.visible = show
     wrapper.style.display = show ? 'block' : 'none'
     object.position.set(0, mode === 'EXPLODED_VIEW' ? 0.62 : 0.38, 0.14)
 
-    const isPacked = packedSet.has(itemId)
     dot.textContent = isPacked ? '✓' : '•'
-    dot.style.backgroundColor = isPacked ? '#059669' : isPriority ? '#f97316' : '#e2e8f0'
-    dot.style.color = isPacked || isPriority ? '#ffffff' : '#334155'
+    dot.style.backgroundColor = isPacked ? '#181A19' : isPriority ? '#FEBC2C' : '#e2e8f0'
+    dot.style.color = isPacked ? '#ffffff' : isPriority ? '#18181b' : '#334155'
 
     button.style.borderColor = isSelected
-      ? '#0284c7'
+      ? '#FEBC2C'
       : isPriority
-        ? '#f97316'
+        ? '#FEBC2C'
         : isPacked
-          ? '#10b981'
+          ? '#181A19'
           : ''
     button.style.backgroundColor = isSelected
-      ? '#f0f9ff'
+      ? '#FEF9E7'
       : isPriority
-        ? '#fff7ed'
+        ? '#FEF9E7'
         : isPacked
-          ? '#ecfdf5'
+          ? '#ffffff'
           : ''
     // Paksa re-evaluasi oklusi
     delete button.dataset.occState
@@ -404,6 +448,7 @@ function clearHoverState() {
   }
   hoveredItemId = null
   hoveredItem.value = null
+  updateLabelOcclusion()
 }
 
 function runHoverRaycast() {
@@ -445,6 +490,7 @@ function runHoverRaycast() {
   } else {
     hoveredItem.value = null
   }
+  updateLabelOcclusion()
 }
 
 function handlePointerMove(event) {
@@ -533,14 +579,14 @@ onMounted(() => {
     const initCam = BAG_MODE_CAMERAS.EXPLODED_VIEW
     camera.position.set(initCam.camPos.x, initCam.camPos.y, initCam.camPos.z)
 
-    renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' })
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.5 : 2))
+    renderer = new THREE.WebGLRenderer({ antialias: width >= 768, powerPreference: 'high-performance' })
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 1.5))
     renderer.setSize(width, height)
     renderer.outputColorSpace = THREE.SRGBColorSpace
     renderer.toneMapping = THREE.ACESFilmicToneMapping
     renderer.toneMappingExposure = 1.0
-    renderer.shadowMap.enabled = true
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap
+    renderer.shadowMap.enabled = width >= 768
+    renderer.shadowMap.type = THREE.PCFShadowMap
     renderer.domElement.style.display = 'block'
     host.appendChild(renderer.domElement)
 
@@ -571,7 +617,7 @@ onMounted(() => {
     controls = new OrbitControls(camera, renderer.domElement)
     controls.enableDamping = true
     controls.dampingFactor = 0.06
-    controls.minDistance = 1.8
+    controls.minDistance = 2.6
     controls.maxDistance = 28
     controls.maxPolarAngle = Math.PI / 1.85
     controls.target.set(initCam.targetPos.x, initCam.targetPos.y, initCam.targetPos.z)
@@ -599,8 +645,8 @@ onMounted(() => {
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.55)
     keyLight.position.set(6, 10, 8)
-    keyLight.castShadow = true
-    keyLight.shadow.mapSize.set(1024, 1024)
+    keyLight.castShadow = width >= 768
+    keyLight.shadow.mapSize.set(512, 512)
     keyLight.shadow.camera.near = 1
     keyLight.shadow.camera.far = 28
     keyLight.shadow.camera.left = -7
@@ -672,7 +718,9 @@ onMounted(() => {
       controls?.update()
       if (frameCount % 3 === 0) updateLabelOcclusion()
       renderer?.render(scene, camera)
-      labelRenderer?.render(scene, camera)
+      if (viewMode.value !== 'CLOSED' || activeItemId.value || hoveredItemId) {
+        labelRenderer?.render(scene, camera)
+      }
     }
     const onVisibilityChange = () => {
       if (!document.hidden && frameId === null) {
@@ -740,8 +788,21 @@ onUnmounted(() => {
     <div
       v-else
       ref="canvasHostRef"
-      class="absolute inset-0 h-full w-full touch-none"
-      :class="hoveredItem ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing'"
+      class="absolute inset-x-0 top-[166px] bottom-0 lg:top-0 touch-none"
+      :class="[
+        hoveredItem ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
+        isCompactBp && !isMobileSheetDragging
+          ? 'transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+          : '',
+      ]"
+      :style="
+        isCompactBp && mobileSheetHeightPx > 0
+          ? {
+              transform: `translate3d(0, -${Math.round((mobileSheetHeightPx + (isMobile ? 64 : 0)) * 0.45)}px, 0)`,
+              willChange: 'transform',
+            }
+          : undefined
+      "
     />
 
     <!-- Tooltip Singkat Saat Hover Item 3D -->
@@ -750,7 +811,7 @@ onUnmounted(() => {
       class="pointer-events-none absolute z-30 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-900/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md backdrop-blur-xs"
       :style="{ left: `${tooltipPos.x}px`, top: `${tooltipPos.y}px` }"
     >
-      <EduIcon :name="hoveredItem.icon" class="text-[15px] text-sky-300" />
+      <EduIcon :name="hoveredItem.icon" class="text-[15px] text-[#FEBC2C]" />
       <span>{{ hoveredItem.title }}</span>
     </div>
 
@@ -758,27 +819,27 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Buka Panel Tas Siaga Bencana"
-      class="absolute left-3 top-[68px] z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-100 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-[74px] sm:gap-2 sm:px-3.5 sm:py-2"
+      class="absolute left-3 top-[72px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
       :class="
-        isLeftVisible
+        (!isCompactBp && isLeftVisible)
           ? 'pointer-events-none scale-75 opacity-0'
           : 'pointer-events-auto scale-100 opacity-100'
       "
       @click="handleOpenLeftSidebar"
     >
-      <EduIcon name="backpack" class="text-[17px] text-emerald-700 md:hidden" />
-      <span class="md:hidden">Checklist ({{ packedCount }}/{{ items.length }})</span>
-      <span class="hidden md:inline">Buka Panel</span>
+      <EduIcon name="fact_check" class="text-[17px] text-[#B45309]" />
+      <span class="lg:hidden">Checklist ({{ packedCount }}/{{ items.length }})</span>
+      <span class="hidden lg:inline">Buka Panel</span>
     </button>
 
-    <!-- 2B. FLOATING CONTROL BAR ATAS (Mobile: Kanan Atas | Desktop: Tengah Atas) -->
+    <!-- 2B. FLOATING CONTROL BAR ATAS (Mobile/Tablet Portrait: Kanan Atas | Desktop/Tablet Lanskap: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute right-3 top-[68px] z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-100 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-[74px] md:-translate-x-1/2 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-[72px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
     >
       <button
         type="button"
-        class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#1e3a5f] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-slate-800 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#FEBC2C] px-3 py-1 text-[11px] font-semibold text-[#18181B] transition hover:bg-[#F5B01C] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
         @click="handleSimulatePack"
       >
         <EduIcon name="play_circle" :filled="true" class="text-[16px]" />
@@ -788,7 +849,8 @@ onUnmounted(() => {
 
       <button
         type="button"
-        class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        aria-label="Reset kamera"
+        class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
         @click="handleResetCamera"
       >
         <EduIcon name="center_focus_strong" class="text-[16px]" />
@@ -796,29 +858,47 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- Backdrop Mobile Drawer (< md) -->
+    <!-- 2C. PEMILIH TAMPILAN PENUH LEBAR (Khusus Mobile <768px, 3 Segmen Sama Lebar) -->
     <div
-      v-if="isLeftVisible"
-      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] transition-opacity md:hidden"
-      aria-hidden="true"
-      @click="handleMinimizeLeftSidebar"
-    />
+      v-if="!webglError"
+      class="absolute top-[118px] right-3 left-3 z-25 mx-auto grid max-w-[540px] grid-cols-3 gap-1 rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:hidden"
+      role="tablist"
+      aria-label="Mode Tampilan 3D Tas Siaga Mobile"
+    >
+      <button
+        v-for="mode in VIEW_MODES"
+        :key="`mob-mode-${mode.id}`"
+        type="button"
+        role="tab"
+        :aria-selected="viewMode === mode.id"
+        class="flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-bold transition"
+        :class="
+          viewMode === mode.id
+            ? 'bg-[#FEBC2C] text-[#18181B] shadow-xs'
+            : 'text-slate-600 hover:bg-slate-100'
+        "
+        @click="setMode(mode.id)"
+      >
+        <EduIcon :name="mode.icon" class="text-[14px] shrink-0" />
+        <span class="truncate">{{ mode.mobileLabel || mode.label }}</span>
+      </button>
+    </div>
 
-    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Mobile: Slide-Over Drawer | Desktop: Minimize ke Kiri Atas) -->
+    <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Desktop >= 768px) -->
     <aside
       aria-label="Checklist Tas Siaga Bencana"
-      class="fixed top-[68px] bottom-[56px] left-0 z-45 flex w-[82vw] max-w-xs flex-col overflow-hidden rounded-br-3xl bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-[74px] md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-80"
+      class="hidden lg:flex lg:absolute lg:bottom-4 lg:left-4 lg:top-[88px] lg:z-20 lg:w-64 lg:origin-top-left lg:flex-col lg:overflow-hidden lg:rounded-3xl lg:border lg:border-zinc-100 lg:bg-white/95 lg:shadow-xl lg:backdrop-blur-md transition-all duration-300 ease-out xl:w-72 2xl:w-80"
       :class="
         isLeftVisible
-          ? 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
-          : 'pointer-events-none -translate-x-full opacity-0 md:translate-x-0 md:scale-[0.2]'
+          ? 'pointer-events-auto scale-100 opacity-100'
+          : 'pointer-events-none scale-[0.2] opacity-0'
       "
     >
       <!-- Header Sidebar Kiri -->
       <div class="shrink-0 space-y-2.5 border-b border-slate-200/80 p-4">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <EduIcon name="backpack" class="text-[19px] text-[#1e3a5f]" />
+            <EduIcon name="backpack" class="text-[19px] text-[#B45309]" />
             <h1 class="text-sm font-bold tracking-tight text-slate-900">Tas Siaga Bencana</h1>
           </div>
           <div class="flex items-center gap-1.5">
@@ -850,12 +930,12 @@ onUnmounted(() => {
               Tersedia:
               <strong class="text-slate-900">{{ packedCount }} / {{ items.length }}</strong> Barang
             </span>
-            <span class="text-[11px] font-bold text-sky-700">{{ progressPercent }}%</span>
+            <span class="text-[11px] font-bold text-[#B45309]">{{ progressPercent }}%</span>
           </div>
           <div class="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
             <div
               class="h-full rounded-full transition-all duration-300"
-              :class="packedCount === items.length ? 'bg-emerald-600' : 'bg-[#1e3a5f]'"
+              :class="packedCount === items.length ? 'bg-[#181A19]' : 'bg-[#FEBC2C]'"
               :style="{ width: `${progressPercent}%` }"
             />
           </div>
@@ -873,7 +953,7 @@ onUnmounted(() => {
                 ? prio.id === 'ERUPSI'
                   ? 'border-orange-300 bg-orange-50 text-orange-800'
                   : prio.id === 'GEMPA'
-                    ? 'border-sky-300 bg-sky-50 text-sky-800'
+                    ? 'border-[#FEBC2C]/30 bg-[#FEF3C7] text-[#B45309]'
                     : 'border-slate-300 bg-slate-900 text-white'
                 : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50'
             "
@@ -895,7 +975,7 @@ onUnmounted(() => {
             v-model="searchQuery"
             placeholder="Cari perlengkapan darurat..."
             aria-label="Cari perlengkapan darurat"
-            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:text-sm"
+            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
           />
           <button
             v-if="searchQuery"
@@ -919,7 +999,7 @@ onUnmounted(() => {
             class="cursor-pointer rounded-lg px-2 py-1 text-[11px] font-semibold transition"
             :class="
               compartmentFilter === comp.id
-                ? 'bg-sky-100/90 text-sky-800'
+                ? 'bg-[#FEF3C7] text-[#B45309]'
                 : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70'
             "
             @click="compartmentFilter = comp.id"
@@ -941,7 +1021,7 @@ onUnmounted(() => {
               class="flex items-center gap-2 rounded-xl border px-2.5 py-2 transition"
               :class="
                 activeItemId === item.id
-                  ? 'border-sky-300 bg-sky-50/90'
+                  ? 'border-[#FEBC2C]/30 bg-[#FEF3C7]/80'
                   : 'border-transparent hover:bg-slate-100/80'
               "
             >
@@ -950,8 +1030,8 @@ onUnmounted(() => {
                 class="flex shrink-0 cursor-pointer items-center justify-center transition"
                 :class="
                   packedIds.includes(item.id)
-                    ? 'text-emerald-600 hover:text-emerald-700'
-                    : 'text-slate-300 hover:text-sky-600'
+                    ? 'text-[#B45309] hover:text-[#92400E]'
+                    : 'text-slate-300 hover:text-[#FEBC2C]'
                 "
                 :aria-label="`Tandai ${item.title} siap`"
                 @click.stop="handleTogglePack(item.id)"
@@ -970,7 +1050,7 @@ onUnmounted(() => {
               >
                 <span
                   class="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600"
-                  :class="{ 'bg-sky-100 text-sky-700': activeItemId === item.id }"
+                  :class="{ 'bg-[#FEF3C7] text-[#B45309]': activeItemId === item.id }"
                 >
                   <EduIcon :name="item.icon" class="text-[16px]" />
                 </span>
@@ -999,7 +1079,7 @@ onUnmounted(() => {
         class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
         @click="isSheetCollapsed = false"
       >
-        <EduIcon :name="activeItem.icon" class="text-[18px] text-[#1e3a5f]" />
+        <EduIcon :name="activeItem.icon" class="text-[18px] text-[#B45309]" />
         <span class="truncate text-xs font-bold text-slate-900">{{ activeItem.title }}</span>
       </button>
       <div class="flex shrink-0 items-center gap-1">
@@ -1022,16 +1102,14 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- 4B. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Mobile: max-h-38dvh | Desktop: Kanan) -->
+    <!-- 4B. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Desktop >= 768px) -->
     <aside
       aria-label="Detail Perlengkapan Tas Siaga"
-      class="fixed inset-x-0 bottom-[56px] z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-[74px] md:z-20 md:max-h-[calc(100%-8.5rem)] md:w-80 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl xl:w-96"
+      class="hidden lg:flex lg:absolute lg:bottom-auto lg:left-auto lg:right-4 lg:top-[88px] lg:z-20 lg:max-h-[calc(100%-9.25rem)] lg:w-72 lg:flex-col lg:overflow-hidden lg:rounded-3xl lg:border lg:border-zinc-100 lg:bg-white/95 lg:shadow-xl lg:backdrop-blur-md transition-all duration-300 ease-out xl:w-80 2xl:w-96"
       :class="
         isRightVisible && activeItem
-          ? isSheetCollapsed
-            ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-x-0 md:translate-y-0 md:opacity-100'
-            : 'translate-y-0 opacity-100 md:translate-x-0'
-          : 'pointer-events-none translate-y-full opacity-0 md:translate-x-[120%] md:translate-y-0'
+          ? 'translate-x-0 opacity-100'
+          : 'pointer-events-none translate-x-[120%] opacity-0'
       "
     >
       <template v-if="activeItem">
@@ -1051,7 +1129,7 @@ onUnmounted(() => {
         >
           <div class="min-w-0">
             <span
-              class="inline-flex items-center gap-1 rounded-full bg-sky-100 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800"
+              class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-semibold text-[#B45309]"
             >
               <EduIcon name="category" class="text-[13px]" />
               <span>{{ activeItem.compartment }}</span>
@@ -1059,7 +1137,7 @@ onUnmounted(() => {
             <h2
               class="mt-2 flex items-center gap-2 text-base font-bold leading-snug text-slate-900 sm:text-lg"
             >
-              <EduIcon :name="activeItem.icon" class="text-[21px] text-[#1e3a5f]" />
+              <EduIcon :name="activeItem.icon" class="text-[21px] text-[#B45309]" />
               <span>{{ activeItem.title }}</span>
             </h2>
           </div>
@@ -1096,11 +1174,11 @@ onUnmounted(() => {
           </div>
 
           <div
-            class="flex items-start gap-2 rounded-xl border border-sky-100 bg-sky-50/80 p-3 text-xs leading-relaxed text-slate-700"
+            class="flex items-start gap-2 rounded-xl border border-[#FEBC2C]/15 bg-[#FEF3C7]/70 p-3 text-xs leading-relaxed text-slate-700"
           >
-            <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-sky-700" />
+            <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-[#B45309]" />
             <div>
-              <span class="font-bold text-sky-900">Tips Penataan:</span>
+              <span class="font-bold text-[#B45309]">Tips Penataan:</span>
               {{ activeItem.tip }}
             </div>
           </div>
@@ -1110,8 +1188,8 @@ onUnmounted(() => {
             class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm"
             :class="
               isActivePacked
-                ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                : 'bg-[#1e3a5f] text-white hover:bg-slate-800'
+                ? 'border border-[#FEBC2C]/50 bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]'
+                : 'bg-[#FEBC2C] text-[#18181B] hover:bg-[#F5B01C]'
             "
             @click="handleTogglePack(activeItem.id)"
           >
@@ -1145,20 +1223,13 @@ onUnmounted(() => {
       </template>
     </aside>
 
-    <!-- 5. BAR 3 MODE TAMPILAN 3D DI BAWAH TENGAH (Terangkat otomatis di atas mini-bar/sheet mobile) -->
+    <!-- 5. BAR 3 MODE TAMPILAN 3D DI BAWAH TENGAH (Khusus Desktop >= 768px) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute left-1/2 z-30 flex -translate-x-1/2 justify-center px-2 transition-all duration-300 sm:px-3 md:bottom-5"
-      :class="
-        isRightVisible && activeItem
-          ? isSheetCollapsed
-            ? 'bottom-19'
-            : 'bottom-[40dvh] md:bottom-5'
-          : 'bottom-3.5'
-      "
+      class="pointer-events-none fixed bottom-5 left-1/2 z-30 hidden -translate-x-1/2 justify-center px-3 lg:flex"
     >
       <div
-        class="pointer-events-auto inline-flex max-w-[calc(100vw-1rem)] items-center gap-1 overflow-x-auto rounded-2xl border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md sm:p-1.5"
+        class="pointer-events-auto inline-flex items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-lg backdrop-blur-md"
         role="tablist"
         aria-label="Mode Tampilan 3D Tas Siaga"
       >
@@ -1168,10 +1239,10 @@ onUnmounted(() => {
           type="button"
           role="tab"
           :aria-selected="viewMode === mode.id"
-          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 text-[11px] font-bold transition sm:px-4 sm:py-2 sm:text-sm"
+          class="inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-bold transition xl:px-4 xl:py-2 xl:text-sm"
           :class="
             viewMode === mode.id
-              ? 'bg-[#1e3a5f] text-white shadow-xs'
+              ? 'bg-[#FEBC2C] text-[#18181B] shadow-xs'
               : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
           "
           @click="setMode(mode.id)"
@@ -1181,5 +1252,268 @@ onUnmounted(() => {
         </button>
       </div>
     </div>
+
+    <!-- 6A. MOBILE BOTTOM SHEET: PANEL BARANG (< 768px) -->
+    <BottomSheet
+      v-if="isCompactBp && !isMobileChecklistOpen && isRightVisible && activeItem"
+      v-model="mobileItemSnap"
+      aria-label="Detail Perlengkapan Tas Siaga Mobile"
+      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      compact-height="128px"
+      half-height="42dvh"
+      :full-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      :max-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      z-index-class="z-30"
+      @height-change="onMobileSheetHeightChange"
+      @drag-state="isMobileSheetDragging = $event"
+    >
+      <!-- Header Tetap Panel Barang -->
+      <div class="shrink-0 border-b border-slate-100 px-4 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#B45309]">
+            <EduIcon name="category" class="text-[13px]" />
+            <span>{{ activeItem.compartment }}</span>
+          </span>
+          <div class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              :aria-label="mobileItemSnap === 'compact' ? 'Buka detail barang' : 'Lipat detail barang'"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="toggleMobileItemCollapse"
+            >
+              <EduIcon :name="mobileItemSnap === 'compact' ? 'expand_less' : 'expand_more'" class="text-[19px]" />
+            </button>
+            <button
+              type="button"
+              aria-label="Tutup detail barang"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="handleCloseDetail"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
+        </div>
+        <h2 class="mt-1.5 flex items-center gap-1.5 truncate text-base font-extrabold leading-snug text-slate-900">
+          <EduIcon :name="activeItem.icon" class="text-[19px] text-[#B45309] shrink-0" />
+          <span class="truncate">{{ activeItem.title }}</span>
+        </h2>
+      </div>
+
+      <!-- Isi Digulir: MENGAPA PENTING + Tips Penataan -->
+      <div v-show="mobileItemSnap !== 'compact'" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-xs">
+        <div>
+          <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
+            Mengapa Penting
+          </h3>
+          <p class="mt-1 text-[13px] leading-relaxed text-slate-700">
+            {{ activeItem.description }}
+          </p>
+        </div>
+
+        <div class="flex items-start gap-2 rounded-xl border border-[#FEBC2C]/20 bg-[#FFFBEB] p-3 text-xs leading-relaxed text-slate-700">
+          <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-[#B45309] shrink-0" />
+          <div>
+            <span class="font-bold text-[#B45309]">Tips Penataan:</span>
+            {{ activeItem.tip }}
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer Tetap Panel Barang: [<-] [Tandai sudah dikemas] [->] -->
+      <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-2.5">
+        <button
+          type="button"
+          aria-label="Barang sebelumnya"
+          class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700"
+          @click="handleStepItem(-1)"
+        >
+          <EduIcon name="arrow_back" class="text-[16px]" />
+        </button>
+
+        <button
+          type="button"
+          class="flex min-h-[40px] flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3 text-xs font-bold transition"
+          :class="
+            isActivePacked
+              ? 'border border-[#FEBC2C]/30 bg-[#FEF3C7] text-[#B45309]'
+              : 'bg-[#FEBC2C] text-[#18181B]'
+          "
+          @click="handleTogglePack(activeItem.id)"
+        >
+          <EduIcon name="task_alt" :filled="isActivePacked" class="text-[16px]" />
+          <span>{{ isActivePacked ? 'Sudah dikemas' : 'Tandai sudah dikemas' }}</span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="Barang berikutnya"
+          class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700"
+          @click="handleStepItem(1)"
+        >
+          <EduIcon name="arrow_forward" class="text-[16px]" />
+        </button>
+      </div>
+    </BottomSheet>
+
+    <!-- 6B. MOBILE BOTTOM SHEET: CHECKLIST TAS SIAGA (< 768px) -->
+    <BottomSheet
+      v-if="isCompactBp && isMobileChecklistOpen"
+      v-model="mobileChecklistSnap"
+      aria-label="Checklist Tas Siaga Bencana Mobile"
+      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      compact-height="136px"
+      half-height="48dvh"
+      :full-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      :max-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      z-index-class="z-35"
+      @height-change="onMobileSheetHeightChange"
+      @drag-state="isMobileSheetDragging = $event"
+    >
+      <div class="shrink-0 space-y-2 border-b border-slate-100 px-4 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">Checklist Tas Siaga Bencana</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-semibold text-[#B45309] tabular-nums">
+              {{ packedCount }} dari {{ items.length }}
+            </span>
+            <button
+              type="button"
+              aria-label="Tutup checklist"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="isMobileChecklistOpen = false; if (!isRightVisible) mobileSheetHeightPx = 0"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Filter Prioritas (3 Pill) -->
+        <div class="ps-hide-scroll flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <button
+            v-for="prio in PRIORITY_FILTERS"
+            :key="`mob-prio-${prio.id}`"
+            type="button"
+            class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition"
+            :class="
+              priorityFilter === prio.id
+                ? 'bg-slate-900 text-white'
+                : 'bg-slate-100 text-slate-700'
+            "
+            @click="setPriorityFilter(prio.id)"
+          >
+            <EduIcon :name="prio.icon" class="text-[13px]" />
+            <span>{{ prio.label }}</span>
+          </button>
+        </div>
+
+        <!-- Filter Sekat (4 Pill) -->
+        <div class="ps-hide-scroll flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <button
+            v-for="comp in COMPARTMENT_FILTERS"
+            :key="`mob-comp-${comp.id}`"
+            type="button"
+            class="shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition"
+            :class="
+              compartmentFilter === comp.id
+                ? 'bg-[#FEBC2C] text-[#18181B]'
+                : 'bg-slate-100 text-slate-700'
+            "
+            @click="compartmentFilter = comp.id"
+          >
+            {{ comp.label }}
+          </button>
+        </div>
+
+        <!-- Kolom Cari -->
+        <div class="relative">
+          <EduIcon
+            name="search"
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-slate-400"
+          />
+          <input
+            v-model="searchQuery"
+            type="text"
+            placeholder="Cari barang..."
+            class="min-h-[38px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:bg-white focus:outline-none"
+          />
+          <button
+            v-if="searchQuery"
+            type="button"
+            aria-label="Hapus pencarian"
+            class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400"
+            @click="searchQuery = ''"
+          >
+            <EduIcon name="close" class="text-[14px]" />
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar 11 Barang -->
+      <div v-show="mobileChecklistSnap !== 'compact'" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 py-1">
+        <div v-if="!filteredItems.length" class="py-8 text-center text-xs text-slate-400">
+          Barang tidak ditemukan untuk filter tersebut.
+        </div>
+        <div
+          v-for="item in filteredItems"
+          :key="`mob-bag-${item.id}`"
+          class="flex min-h-[52px] items-center justify-between gap-2.5 py-2"
+        >
+          <button
+            type="button"
+            :aria-label="`Tandai ${item.title}`"
+            class="flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border transition"
+            :class="
+              packedIdSet.has(item.id)
+                ? 'border-[#FEBC2C] bg-[#FEBC2C] text-[#18181B]'
+                : 'border-slate-300 bg-white text-transparent'
+            "
+            @click="handleTogglePack(item.id)"
+          >
+            <EduIcon name="check" class="text-[14px]" />
+          </button>
+
+          <div class="min-w-0 flex-1">
+            <div class="truncate text-xs font-bold text-slate-900">{{ item.title }}</div>
+            <div class="truncate text-[11px] text-slate-500">
+              {{ item.compartment }} · {{ getItemPriorityLabel(item.id) }}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            class="shrink-0 cursor-pointer rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-bold text-slate-700 hover:border-[#FEBC2C] hover:text-[#B45309]"
+            @click="focusItem(item, { fromSidebar: true })"
+          >
+            Lihat
+          </button>
+        </div>
+      </div>
+    </BottomSheet>
   </section>
 </template>
+
+<style scoped>
+.ps-hide-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ps-hide-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>

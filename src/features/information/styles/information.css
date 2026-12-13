@@ -21,7 +21,7 @@
 }
 
 .information-workspace :focus-visible {
-  outline: 2px solid #0f6e56;
+  outline: 2px solid #febc2c;
   outline-offset: 2px;
 }
 
@@ -521,7 +521,7 @@
   width: 18px;
   height: 18px;
   border-radius: 9999px;
-  background: #0f6e56;
+  background: #febc2c;
   border: 2.5px solid #ffffff;
   box-shadow: 0 2px 7px rgba(24, 26, 25, 0.3);
   box-sizing: border-box;
@@ -537,7 +537,7 @@
   margin-left: -13px;
   margin-top: -13px;
   border-radius: 50%;
-  background: rgba(15, 110, 86, 0.34);
+  background: rgba(254, 188, 44, 0.36);
   animation: psPulse 1.8s ease-out infinite;
   pointer-events: none;
   z-index: 1;
@@ -560,8 +560,8 @@
   position: absolute;
   left: 50%;
   transform: translateX(-50%);
-  background: #0f6e56;
-  color: #ffffff;
+  background: #febc2c;
+  color: #18181b;
   font: 700 11px/1.2 'Plus Jakarta Sans', sans-serif;
   padding: 3px 9px;
   border-radius: 999px;

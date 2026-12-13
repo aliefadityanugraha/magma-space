@@ -186,7 +186,7 @@ onBeforeUnmount(() => {
             class="w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer"
             :class="
               tickerMode === 'dekat'
-                ? 'bg-basalt text-white'
+                ? 'bg-basalt text-zinc-900'
                 : 'bg-white/90 border border-[#E2D2C2] text-slatex hover:text-ink'
             "
             @click="showFilterPopover = !showFilterPopover"
@@ -201,7 +201,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="w-full text-left px-3 py-1.5 flex items-center justify-between hover:bg-paper cursor-pointer"
-              :class="tickerMode === 'jauh' ? 'text-basalt font-semibold' : 'text-ink'"
+              :class="tickerMode === 'jauh' ? 'text-basalt-dark font-semibold' : 'text-ink'"
               @click="setMode('jauh')"
             >
               <span>Nasional</span>
@@ -212,7 +212,7 @@ onBeforeUnmount(() => {
             <button
               type="button"
               class="w-full text-left px-3 py-1.5 flex items-center justify-between hover:bg-paper cursor-pointer"
-              :class="tickerMode === 'dekat' ? 'text-basalt font-semibold' : 'text-ink'"
+              :class="tickerMode === 'dekat' ? 'text-basalt-dark font-semibold' : 'text-ink'"
               @click="setMode('dekat')"
             >
               <span>Sekitar Saya (≤50 km)</span>

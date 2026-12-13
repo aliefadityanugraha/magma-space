@@ -30,14 +30,13 @@ function createDocumentMesh(docSheetTex) {
 
   const pouch = new THREE.Mesh(
     new RoundedBoxGeometry(0.76, 0.96, 0.11, 3, 0.025),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xbae6fd,
-      transmission: 0.55,
-      thickness: 0.12,
-      roughness: 0.15,
-      metalness: 0.02,
+      roughness: 0.16,
+      metalness: 0.04,
       transparent: true,
-      opacity: 0.85,
+      opacity: 0.48,
+      depthWrite: false,
     }),
   )
   g.add(pouch)
@@ -110,13 +109,13 @@ function createToiletriesMesh() {
   // Pouch transparan dasar
   const pouch = new THREE.Mesh(
     new RoundedBoxGeometry(0.76, 0.56, 0.42, 3, 0.05),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0xe0f2fe,
-      transmission: 0.65,
-      thickness: 0.08,
       roughness: 0.2,
+      metalness: 0.02,
       transparent: true,
-      opacity: 0.48,
+      opacity: 0.36,
+      depthWrite: false,
     }),
   )
   pouch.position.y = -0.04
@@ -164,15 +163,13 @@ function createToiletriesMesh() {
 function createWaterBottleMesh() {
   const g = new THREE.Group()
 
-  const petMat = new THREE.MeshPhysicalMaterial({
+  const petMat = new THREE.MeshStandardMaterial({
     color: 0xe0f2fe,
-    transmission: 0.85,
-    ior: 1.45,
-    thickness: 0.32,
-    roughness: 0.08,
-    metalness: 0,
+    roughness: 0.1,
+    metalness: 0.06,
     transparent: true,
-    opacity: 0.92,
+    opacity: 0.42,
+    depthWrite: false,
   })
 
   // Badan botol + bahu meruncing + leher
@@ -193,12 +190,12 @@ function createWaterBottleMesh() {
   // Volume air biru muda jernih di dalam
   const water = new THREE.Mesh(
     new THREE.CylinderGeometry(0.198, 0.198, 0.62, 20),
-    new THREE.MeshPhysicalMaterial({
+    new THREE.MeshStandardMaterial({
       color: 0x38bdf8,
-      transmission: 0.65,
-      roughness: 0.06,
+      roughness: 0.08,
       transparent: true,
-      opacity: 0.55,
+      opacity: 0.52,
+      depthWrite: false,
     }),
   )
   water.position.y = -0.03
