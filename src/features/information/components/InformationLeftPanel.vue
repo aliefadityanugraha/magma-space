@@ -58,6 +58,15 @@ watch(
 )
 
 watch(
+  () => store.mobileSheetMinimizeTick,
+  () => {
+    if (isCompactViewport.value && mobileSheetSnap.value !== 'compact') {
+      mobileSheetSnap.value = 'compact'
+    }
+  },
+)
+
+watch(
   () => store.isPickingMapLocation,
   (picking) => {
     if (picking && isCompactViewport.value) {

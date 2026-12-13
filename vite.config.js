@@ -10,6 +10,7 @@ export default defineConfig(({ mode }) => {
   // Baca env termasuk MAGMA_BEARER_TOKEN (tanpa prefix VITE_ agar tidak bocor ke bundle browser)
   const env = loadEnv(mode, process.cwd(), '')
   const magmaTarget = env.VITE_MAGMA_API_BASE || 'https://vsi.esdm.go.id/data'
+  const evacTarget = env.VITE_EVAC_API_PROXY_TARGET || 'http://127.0.0.1:4000'
   const bearerToken = env.MAGMA_BEARER_TOKEN || ''
 
   return {
@@ -128,9 +129,9 @@ export default defineConfig(({ mode }) => {
               },
             },
             {
-              // 5. Endpoint API Data (/api/** atau proxy MAGMA) sebagai pelapis di atas browser cache
+              // 5. Endpoint API Data MAGMA (/api/** selain /api/v1/** evakuasi privat)
               urlPattern: ({ url }) =>
-                url.pathname.startsWith('/api/') ||
+                (url.pathname.startsWith('/api/') && !url.pathname.startsWith('/api/v1/')) ||
                 (url.hostname === 'vsi.esdm.go.id' && url.pathname.includes('/api/')),
               handler: 'NetworkFirst',
               options: {
@@ -159,6 +160,12 @@ export default defineConfig(({ mode }) => {
       port: 5173,
       strictPort: true,
       proxy: {
+        // Backend Evakuasi Fastify (API_SPEC.md): /api/v1/* & /health
+        '/api/v1': {
+          target: evacTarget,
+          changeOrigin: true,
+          secure: false,
+        },
         '/api': {
           target: magmaTarget,
           changeOrigin: true,

@@ -111,6 +111,10 @@ export const useInformationStore = defineStore('information', () => {
 
   // Workspace UI state
   const leftSheetOpen = ref(true)
+  const mobileSheetMinimizeTick = ref(0)
+  function minimizeMobileSheet() {
+    mobileSheetMinimizeTick.value += 1
+  }
   const activePanelTab = ref('gunung') // 'gunung' | 'desa' | 'kejadian' | 'glosarium'
   const activeLevelFilter = ref(0) // 0 = all, 1..4 = level
   const onlyInView = ref(false)
@@ -1143,6 +1147,8 @@ export const useInformationStore = defineStore('information', () => {
     focusAreaCommand,
     resetMapCommand,
     zoomCommand,
+    mobileSheetMinimizeTick,
+    minimizeMobileSheet,
     openEventPopupId,
     selectVolcano,
     selectEarthquake,

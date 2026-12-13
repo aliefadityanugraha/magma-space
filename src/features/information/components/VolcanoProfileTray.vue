@@ -82,7 +82,7 @@ const expandedLsDesc = ref(false)
 const expandedLsRec = ref(false)
 const lsCopiedJustNow = ref(false)
 const lsLightboxUrl = ref('')
-const mobileSnap = ref('full') // HP: sheet penuh dengan bar aksi tetap; user masih bisa tarik ke half/compact
+const mobileSnap = ref('half') // HP: default setengah layar agar peta tetap terlihat; user bisa tarik ke full/compact
 
 // Visual / CCTV Resmi state (manual refresh only — ZERO auto-polling)
 const activeVisualIdx = ref(0)
@@ -113,6 +113,15 @@ watch(
 )
 
 watch(
+  () => store.mobileSheetMinimizeTick,
+  () => {
+    if (isCompactViewport.value && mobileSnap.value !== 'compact') {
+      mobileSnap.value = 'compact'
+    }
+  },
+)
+
+watch(
   () => [volcano.value?.ga_code, earthquake.value?.id, landslide.value?.id],
   () => {
     expandedRec.value = false
@@ -124,7 +133,7 @@ watch(
     activeVisualIdx.value = 0
     visualImgError.value = false
     lightboxOpen.value = false
-    mobileSnap.value = isMobile.value ? 'full' : 'half'
+    mobileSnap.value = 'half'
     if (store.detailTab === 'hoax') activeTab.value = 'hoaks'
     else if (store.detailTab === 'learn') activeTab.value = 'riwayat'
     else activeTab.value = 'pengamatan'
@@ -508,11 +517,11 @@ async function copyLandslideWhatsApp() {
             ? 'Detail gempa terpilih'
             : 'Detail laporan gerakan tanah'
       "
-      :bottom-offset="'0px'"
-      :compact-height="'156px'"
-      :half-height="'56dvh'"
-      :full-height="'calc(100dvh - 84px)'"
-      :z-index-class="'z-45'"
+      :bottom-offset="'calc(56px + env(safe-area-inset-bottom, 0px))'"
+      :compact-height="'148px'"
+      :half-height="'46dvh'"
+      :full-height="'calc(100dvh - 96px - 56px - env(safe-area-inset-bottom, 0px))'"
+      :z-index-class="'z-35'"
       :class="
         isCompactViewport
           ? ''

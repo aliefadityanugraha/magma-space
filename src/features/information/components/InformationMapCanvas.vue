@@ -135,7 +135,7 @@ const BASEMAP_CONFIGS = {
     url: 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',
     options: {
       tileSize: 256,
-      minZoom: 5,
+      minZoom: 4,
       maxZoom: 17,
       maxNativeZoom: 18,
       noWrap: true,
@@ -156,7 +156,7 @@ const BASEMAP_CONFIGS = {
     options: {
       subdomains: 'abc',
       tileSize: 256,
-      minZoom: 5,
+      minZoom: 4,
       maxZoom: 17,
       maxNativeZoom: 15,
       noWrap: true,
@@ -176,7 +176,7 @@ const BASEMAP_CONFIGS = {
     url: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
     options: {
       tileSize: 256,
-      minZoom: 5,
+      minZoom: 4,
       maxZoom: 17,
       maxNativeZoom: 18,
       noWrap: true,
@@ -505,11 +505,15 @@ function getVisibleAreaPadding() {
 function syncDynamicPanBounds() {
   if (!map) return
   const { leftPad, rightPad } = getVisibleAreaPadding()
+  const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
   // Pada zoom 5, 1° bujur ≈ 22.75 px -> tambahkan ruang ekstra sesuai lebar panel yang aktif
   const extraWestDeg = Math.min(20, Math.round((leftPad / 22.75) * 10) / 10)
   const extraEastDeg = Math.min(22, Math.round((rightPad / 22.75) * 10) / 10)
+  // Di mobile (< lg), tambahkan ruang ekstra di selatan agar pulau Jawa/Sumatra/Nusa Tenggara
+  // bisa digeser naik ke area atas peta di atas bottom sheet tanpa tertahan maxBounds.
+  const extraSouthDeg = isCompact ? 16 : 2.5
   const dynamicBounds = L.latLngBounds(
-    [BASE_PAN_BOUNDS.south - 2.5, Math.max(66.0, BASE_PAN_BOUNDS.west - extraWestDeg)],
+    [BASE_PAN_BOUNDS.south - extraSouthDeg, Math.max(66.0, BASE_PAN_BOUNDS.west - extraWestDeg)],
     [BASE_PAN_BOUNDS.north + 2.5, Math.min(172.0, BASE_PAN_BOUNDS.east + extraEastDeg)],
   )
   map.setMaxBounds(dynamicBounds)
@@ -587,6 +591,29 @@ function fitIndonesiaView(animate = true) {
   closeAllMapTooltips()
   layerGroups.radius.clearLayers()
   const { leftPad, rightPad } = getVisibleAreaPadding()
+  const size = map.getSize()
+  const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
+
+  // Di layar mobile/tablet (< lg), gunakan zoom 4 dengan pusat digeser ke selatan
+  // agar seluruh kepulauan Indonesia (Sumatra–Jawa–Sulawesi–Papua) tampil di separuh atas layar di atas bottom sheet.
+  if (isCompact && size?.y > 0) {
+    const mobileZoom = 4
+    const pt = map.project([-3.5, 116.5], mobileZoom)
+    const offsetY = Math.round(size.y * 0.25)
+    const adjustedCenter = map.unproject(L.point(pt.x, pt.y + offsetY), mobileZoom)
+    if (animate && !prefersReducedMotion()) {
+      map.stop()
+      map.flyTo(adjustedCenter, mobileZoom, {
+        animate: true,
+        duration: 0.9,
+        easeLinearity: 0.25,
+      })
+    } else {
+      map.setView(adjustedCenter, mobileZoom, { animate: false })
+    }
+    return
+  }
+
   const opts = {
     paddingTopLeft: [leftPad + 16, 64],
     paddingBottomRight: [rightPad + 16, 48],
@@ -642,9 +669,22 @@ function navigateToTarget(lat, lng, targetZoom, animate = true, onSettled = null
     onCameraTransitionSettled(seq, onSettled)
     return
   }
+<<<<<<< HEAD
 
   if (!animate || prefersReducedMotion()) {
     isCameraTransitioning = false
+=======
+  const { leftPad, rightPad } = getVisibleAreaPadding()
+  const offsetX = (leftPad - rightPad) / 2
+  // Di layar mobile/tablet (< lg) saat bottom sheet detail terbuka (~48dvh),
+  // geser pusat peta ke bawah (offsetY) agar titik gunung naik tepat ke tengah area peta atas.
+  const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
+  const bottomPad = isCompact && isDetailPanelOpen.value ? Math.round(size.y * 0.48) : 0
+  const offsetY = bottomPad / 2
+  const pt = map.project([lat, lng], targetZoom)
+  const adjustedCenter = map.unproject(L.point(pt.x - offsetX, pt.y + offsetY), targetZoom)
+  if (animate && !prefersReducedMotion()) {
+>>>>>>> 6cce383 (fix(information): mobile bottom sheet snap, auto-minimize, and map framing)
     map.stop()
     map.setView(offsetLatLng, clampedZoom, { animate: false })
     onCameraTransitionSettled(seq, onSettled)
@@ -1705,12 +1745,16 @@ watch(
 )
 
 onMounted(() => {
+<<<<<<< HEAD
   svgRenderer = L.svg({ padding: 0.5 })
+=======
+  const isCompactInit = typeof window !== 'undefined' && window.innerWidth < 1024
+>>>>>>> 6cce383 (fix(information): mobile bottom sheet snap, auto-minimize, and map framing)
   map = L.map(mapEl.value, {
     renderer: svgRenderer,
     center: [-2.5, 118.0],
-    zoom: 5,
-    minZoom: 5,
+    zoom: isCompactInit ? 4 : 5,
+    minZoom: isCompactInit ? 4 : 5,
     maxZoom: 17,
     zoomSnap: 1,
     zoomDelta: 1,
@@ -1763,13 +1807,19 @@ onMounted(() => {
   map.on('zoomstart', closeAllMapTooltips)
   map.on('zoomend', zoomCls)
   map.on('moveend', emitVisibleMapBounds)
+  map.on('dragstart', () => {
+    store.legendOpen = false
+    store.minimizeMobileSheet()
+  })
   map.on('click', (e) => {
     const lat = Number(e.latlng.lat.toFixed(5))
     const lng = Number(e.latlng.lng.toFixed(5))
+    store.legendOpen = false
     if (store.isPickingMapLocation) {
       store.handleMapPickLocation(lat, lng)
       return
     }
+    store.minimizeMobileSheet()
     if (store.activePanelTab === 'desa') {
       store.selectCustomMapArea(lat, lng, 'map')
     }
