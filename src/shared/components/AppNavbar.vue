@@ -2,6 +2,8 @@
 import { ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useInformationStore } from '@/features/information/store/useInformationStore'
+import { usePwaOfflineSync } from '@/composables/usePwaOfflineSync'
+import EduIcon from '@/features/education/components/EduIcon.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -81,6 +83,11 @@ onBeforeUnmount(() => {
         aria-label="Beranda Peta Siaga"
         @click="goHome"
       >
+        <img
+          src="/magma-space-logo.png"
+          alt="Logo Peta Siaga"
+          class="h-8 w-8 rounded-lg object-contain shrink-0"
+        />
         <span class="text-[17px] md:text-[18px] font-extrabold tracking-tight text-basalt">
           Peta Siaga
         </span>

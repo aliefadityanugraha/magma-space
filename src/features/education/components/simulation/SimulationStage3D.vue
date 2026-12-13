@@ -1687,9 +1687,6 @@ onBeforeUnmount(() => {
                     <span class="font-semibold text-indigo-700">(sedang diuji manual di L{{ manualOverrideLevel }})</span>
                   </template>
                 </p>
-                <p class="mt-0.5 truncate font-bold text-slate-800">
-                  {{ activeVolcanoState.ashHeightLabel }}
-                </p>
               </div>
 
               <!-- 2. Radius Resmi -->
@@ -1847,48 +1844,6 @@ onBeforeUnmount(() => {
                 >
               </span>
             </div>
-          </div>
-
-          <!-- Pengamatan Visual -->
-          <div>
-            <div class="flex items-center justify-between">
-              <p
-                class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-              >
-                <EduIcon name="visibility" class="text-[14px]" />
-                <span>Pengamatan Visual</span>
-              </p>
-              <span class="text-[10px] text-sky-600">Klik istilah bergaris bawah</span>
-            </div>
-            <p class="mt-1 leading-relaxed text-slate-700">
-              <template v-for="(seg, idx) in volcanoVisualSegments" :key="`v-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2 transition hover:bg-sky-100"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-            <p
-              v-if="activeVolcanoState.visualExtra"
-              class="mt-1.5 rounded-lg border border-orange-200/80 bg-orange-50/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-orange-900"
-            >
-              <template v-for="(seg, idx) in volcanoExtraSegments" :key="`ve-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-white/80 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
           </div>
 
           <!-- Data Kegempaan -->
