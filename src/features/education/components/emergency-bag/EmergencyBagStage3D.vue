@@ -187,6 +187,18 @@ function handleMinimizeLeftSidebar() {
   isMobileChecklistOpen.value = false
 }
 
+const activeViewModeIndex = computed(() => {
+  const idx = VIEW_MODES.findIndex((m) => m.id === viewMode.value)
+  return idx >= 0 ? idx : 0
+})
+
+const activeViewModeMeta = computed(() => VIEW_MODES[activeViewModeIndex.value] || VIEW_MODES[0])
+
+function cycleMobileViewMode() {
+  const nextIdx = (activeViewModeIndex.value + 1) % VIEW_MODES.length
+  setMode(VIEW_MODES[nextIdx].id)
+}
+
 function setMode(nextMode) {
   if (!nextMode) return
   viewMode.value = nextMode
@@ -368,13 +380,7 @@ function updateLabelOcclusion() {
       }
     }
 
-    const nextState = occluded
-      ? 'hidden'
-      : isSelected
-        ? 'active'
-        : isHovered
-          ? 'hover'
-          : 'visible'
+    const nextState = occluded ? 'hidden' : isSelected ? 'active' : isHovered ? 'hover' : 'visible'
     if (button.dataset.occState === nextState) return
     button.dataset.occState = nextState
 
@@ -584,7 +590,10 @@ onMounted(() => {
     const initCam = BAG_MODE_CAMERAS.EXPLODED_VIEW
     camera.position.set(initCam.camPos.x, initCam.camPos.y, initCam.camPos.z)
 
-    renderer = new THREE.WebGLRenderer({ antialias: width >= 768, powerPreference: 'high-performance' })
+    renderer = new THREE.WebGLRenderer({
+      antialias: width >= 768,
+      powerPreference: 'high-performance',
+    })
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, width < 768 ? 1.25 : 1.5))
     renderer.setSize(width, height)
     renderer.outputColorSpace = THREE.SRGBColorSpace
@@ -826,7 +835,7 @@ onUnmounted(() => {
       aria-label="Buka Panel Tas Siaga Bencana"
       class="absolute left-3 top-[78px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
       :class="
-        (!isCompactBp && isLeftVisible)
+        !isCompactBp && isLeftVisible
           ? 'pointer-events-none scale-75 opacity-0'
           : 'pointer-events-auto scale-100 opacity-100'
       "
@@ -863,29 +872,33 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- 2C. PEMILIH TAMPILAN PENUH LEBAR (Khusus Mobile <768px, 3 Segmen Sama Lebar) -->
+    <!-- 2C. TOGGLE RINGKAS 3 KONDISI DI BAWAH (Khusus Mobile <1024px: Tampilan Luar → POV Isi Tas → Breakdown) -->
     <div
       v-if="!webglError"
-      class="absolute top-[124px] right-3 left-3 z-25 mx-auto grid max-w-[540px] grid-cols-3 gap-1 rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:hidden"
-      role="tablist"
-      aria-label="Mode Tampilan 3D Tas Siaga Mobile"
+      class="pointer-events-none fixed inset-x-0 bottom-[calc(70px+env(safe-area-inset-bottom,0px))] z-30 flex justify-center px-4 lg:hidden"
     >
       <button
-        v-for="mode in VIEW_MODES"
-        :key="`mob-mode-${mode.id}`"
         type="button"
-        role="tab"
-        :aria-selected="viewMode === mode.id"
-        class="flex min-h-[36px] cursor-pointer items-center justify-center gap-1 rounded-xl px-1 text-[11px] font-bold transition"
-        :class="
-          viewMode === mode.id
-            ? 'bg-[#FEBC2C] text-[#18181B] shadow-xs'
-            : 'text-slate-600 hover:bg-slate-100'
-        "
-        @click="setMode(mode.id)"
+        class="pointer-events-auto inline-flex min-h-[42px] cursor-pointer items-center gap-2.5 rounded-full border border-zinc-200/90 bg-white/95 px-4 py-2 text-xs font-extrabold text-zinc-900 shadow-lg backdrop-blur-md transition active:scale-95"
+        aria-label="Ganti mode tampilan 3D Tas Siaga"
+        @click="cycleMobileViewMode"
       >
-        <EduIcon :name="mode.icon" class="text-[14px] shrink-0" />
-        <span class="truncate">{{ mode.mobileLabel || mode.label }}</span>
+        <span
+          class="flex h-6 w-6 items-center justify-center rounded-full bg-[#FEBC2C] text-[#18181B]"
+        >
+          <EduIcon :name="activeViewModeMeta.icon" class="text-[15px]" />
+        </span>
+        <span>{{ activeViewModeMeta.mobileLabel || activeViewModeMeta.label }}</span>
+        <!-- 3 titik indikator kondisi (1: Luar, 2: POV, 3: Breakdown) -->
+        <span class="flex items-center gap-1 pl-0.5" aria-hidden="true">
+          <span
+            v-for="(m, idx) in VIEW_MODES"
+            :key="m.id"
+            class="h-1.5 rounded-full transition-all"
+            :class="idx === activeViewModeIndex ? 'w-3.5 bg-[#FEBC2C]' : 'w-1.5 bg-zinc-300'"
+          />
+        </span>
+        <EduIcon name="swap_horiz" class="text-[16px] text-stone-400" />
       </button>
     </div>
 
@@ -1267,14 +1280,10 @@ onUnmounted(() => {
       compact-height="128px"
       half-height="42dvh"
       :full-height="
-        isMobile
-          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
-          : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       :max-height="
-        isMobile
-          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
-          : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       z-index-class="z-30"
       @height-change="onMobileSheetHeightChange"
@@ -1283,18 +1292,25 @@ onUnmounted(() => {
       <!-- Header Tetap Panel Barang -->
       <div class="shrink-0 border-b border-slate-100 px-4 pb-2.5">
         <div class="flex items-center justify-between gap-2">
-          <span class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#B45309]">
+          <span
+            class="inline-flex items-center gap-1 rounded-full bg-[#FEF3C7] px-2.5 py-0.5 text-[10.5px] font-semibold text-[#B45309]"
+          >
             <EduIcon name="category" class="text-[13px]" />
             <span>{{ activeItem.compartment }}</span>
           </span>
           <div class="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              :aria-label="mobileItemSnap === 'compact' ? 'Buka detail barang' : 'Lipat detail barang'"
+              :aria-label="
+                mobileItemSnap === 'compact' ? 'Buka detail barang' : 'Lipat detail barang'
+              "
               class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               @click="toggleMobileItemCollapse"
             >
-              <EduIcon :name="mobileItemSnap === 'compact' ? 'expand_less' : 'expand_more'" class="text-[19px]" />
+              <EduIcon
+                :name="mobileItemSnap === 'compact' ? 'expand_less' : 'expand_more'"
+                class="text-[19px]"
+              />
             </button>
             <button
               type="button"
@@ -1306,14 +1322,19 @@ onUnmounted(() => {
             </button>
           </div>
         </div>
-        <h2 class="mt-1.5 flex items-center gap-1.5 truncate text-base font-extrabold leading-snug text-slate-900">
+        <h2
+          class="mt-1.5 flex items-center gap-1.5 truncate text-base font-extrabold leading-snug text-slate-900"
+        >
           <EduIcon :name="activeItem.icon" class="text-[19px] text-[#B45309] shrink-0" />
           <span class="truncate">{{ activeItem.title }}</span>
         </h2>
       </div>
 
       <!-- Isi Digulir: MENGAPA PENTING + Tips Penataan -->
-      <div v-show="mobileItemSnap !== 'compact'" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-xs">
+      <div
+        v-show="mobileItemSnap !== 'compact'"
+        class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-xs"
+      >
         <div>
           <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
             Mengapa Penting
@@ -1323,7 +1344,9 @@ onUnmounted(() => {
           </p>
         </div>
 
-        <div class="flex items-start gap-2 rounded-xl border border-[#FEBC2C]/20 bg-[#FFFBEB] p-3 text-xs leading-relaxed text-slate-700">
+        <div
+          class="flex items-start gap-2 rounded-xl border border-[#FEBC2C]/20 bg-[#FFFBEB] p-3 text-xs leading-relaxed text-slate-700"
+        >
           <EduIcon name="lightbulb" class="mt-0.5 text-[16px] text-[#B45309] shrink-0" />
           <div>
             <span class="font-bold text-[#B45309]">Tips Penataan:</span>
@@ -1333,7 +1356,9 @@ onUnmounted(() => {
       </div>
 
       <!-- Footer Tetap Panel Barang: [<-] [Tandai sudah dikemas] [->] -->
-      <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-2.5">
+      <div
+        class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-2.5"
+      >
         <button
           type="button"
           aria-label="Barang sebelumnya"
@@ -1377,14 +1402,10 @@ onUnmounted(() => {
       compact-height="136px"
       half-height="48dvh"
       :full-height="
-        isMobile
-          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
-          : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       :max-height="
-        isMobile
-          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
-          : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       z-index-class="z-35"
       @height-change="onMobileSheetHeightChange"
@@ -1401,7 +1422,10 @@ onUnmounted(() => {
               type="button"
               aria-label="Tutup checklist"
               class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-              @click="isMobileChecklistOpen = false; if (!isRightVisible) mobileSheetHeightPx = 0"
+              @click="
+                isMobileChecklistOpen = false
+                if (!isRightVisible) mobileSheetHeightPx = 0
+              "
             >
               <EduIcon name="close" class="text-[18px]" />
             </button>
@@ -1416,9 +1440,7 @@ onUnmounted(() => {
             type="button"
             class="inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-full px-3 py-1 text-[11px] font-semibold transition"
             :class="
-              priorityFilter === prio.id
-                ? 'bg-slate-900 text-white'
-                : 'bg-slate-100 text-slate-700'
+              priorityFilter === prio.id ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'
             "
             @click="setPriorityFilter(prio.id)"
           >
@@ -1470,7 +1492,10 @@ onUnmounted(() => {
       </div>
 
       <!-- Daftar 11 Barang -->
-      <div v-show="mobileChecklistSnap !== 'compact'" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 py-1">
+      <div
+        v-show="mobileChecklistSnap !== 'compact'"
+        class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 py-1"
+      >
         <div v-if="!filteredItems.length" class="py-8 text-center text-xs text-slate-400">
           Barang tidak ditemukan untuk filter tersebut.
         </div>

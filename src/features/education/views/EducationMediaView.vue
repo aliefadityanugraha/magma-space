@@ -451,14 +451,6 @@ onUnmounted(() => {
                 {{ savedSet.has(activeModalItem.id) ? 'Tersimpan' : 'Simpan' }}
               </span>
             </button>
-            <button
-              type="button"
-              class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition hover:bg-stone-100 hover:text-zinc-900"
-              aria-label="Tutup tampilan penuh"
-              @click="closeModal"
-            >
-              <EduIcon name="close" class="text-[19px]" />
-            </button>
           </div>
         </div>
       </div>

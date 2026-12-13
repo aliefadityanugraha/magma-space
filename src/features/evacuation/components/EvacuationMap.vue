@@ -514,7 +514,7 @@ function renderAssemblyPoints() {
     const sourceLabel =
       point.sourceType === 'MAGMA_SAFE_RADIUS_ESTIMATE'
         ? 'Estimasi Luar Radius MAGMA'
-        : point.verifiedBy || 'Terverifikasi Relawan'
+        : point.verifiedBy || 'Titik Kumpul'
     const distLine = Number.isFinite(Number(point.distKm))
       ? `<br/><span style="color:#0284c7;font-weight:700">Jarak: ${point.distKm} km dari Lokasi Saya</span>`
       : ''
@@ -1042,8 +1042,8 @@ onBeforeUnmount(() => {
             <div class="flex items-start gap-2">
               <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-extrabold text-white">K</span>
               <p class="leading-snug">
-                <strong class="text-slate-900">Pin K / Posko Relawan:</strong> Titik kumpul
-                terverifikasi relawan/BPBD di luar zona bahaya.
+                <strong class="text-slate-900">Pin K / Titik Kumpul:</strong> Posko aman atau
+                titik kumpul di luar zona bahaya.
               </p>
             </div>
             <div class="flex items-start gap-2">

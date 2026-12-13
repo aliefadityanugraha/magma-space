@@ -20,14 +20,6 @@ const ZONE_PRESETS = [
   { key: 'jatim-lumajang-pronojiwo', label: 'Lumajang — Pronojiwo' },
 ]
 
-const ROLE_META = {
-  visitor: { label: 'Tamu', badge: 'bg-slate-100 text-slate-700' },
-  citizen: { label: 'Warga', badge: 'bg-sky-100 text-sky-800' },
-  family: { label: 'Keluarga', badge: 'bg-sky-100 text-sky-800' },
-  volunteer: { label: 'Relawan', badge: 'bg-emerald-100 text-emerald-800' },
-  officer: { label: 'Petugas BPBD', badge: 'bg-amber-100 text-amber-900' },
-}
-
 const CAPACITY_BADGE = {
   available: { label: 'Tersedia', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' },
   limited: { label: 'Terbatas', cls: 'bg-amber-50 text-amber-800 border-amber-300' },
@@ -40,13 +32,13 @@ const { isOnline } = usePwaOfflineSync()
 const mapRef = ref(null)
 const SOURCE_FILTER_OPTIONS = [
   { key: 'ALL', label: 'Semua' },
-  { key: 'VOLUNTEER_VERIFIED', label: 'Terverifikasi Relawan' },
+  { key: 'VOLUNTEER_VERIFIED', label: 'Titik Kumpul' },
   { key: 'MAGMA_SAFE_RADIUS_ESTIMATE', label: 'Estimasi MAGMA' },
 ]
 
 const SOURCE_BADGE = {
   VOLUNTEER_VERIFIED: {
-    label: 'Terverifikasi Relawan',
+    label: 'Titik Kumpul',
     cls: 'border-emerald-200 bg-emerald-50 text-emerald-800',
     icon: 'verified',
   },
@@ -73,7 +65,6 @@ const authTab = ref('login') // 'login' | 'register'
 const authDisplayName = ref('')
 const authEmail = ref('')
 const authPassword = ref('')
-const authRegisterRole = ref('citizen') // 'citizen' | 'volunteer' (sesuai API_SPEC.md)
 const authLocalError = ref('')
 const familyCopied = ref(false)
 const familyCircleCodeInput = ref(evacStore.activeCircleCode || '')
@@ -347,7 +338,7 @@ async function handleAuthSubmit() {
       displayName: authDisplayName.value.trim(),
       email: authEmail.value.trim(),
       password: authPassword.value,
-      role: authRegisterRole.value,
+      role: 'citizen',
     })
   } else {
     res = await evacStore.loginWithEmailAccount({
@@ -368,7 +359,7 @@ async function handleAuthSubmit() {
 async function handleGoogleAuth() {
   authLocalError.value = ''
   const res = await evacStore.loginWithGoogleAccount({
-    role: authTab.value === 'register' ? authRegisterRole.value : 'citizen',
+    role: 'citizen',
   })
   if (!res.ok) {
     authLocalError.value = res.error
@@ -791,7 +782,7 @@ onUnmounted(() => {
       v-if="zoneAlertBanner"
       role="status"
       aria-live="polite"
-      class="pointer-events-auto fixed inset-x-3 top-[122px] z-[1200] mx-auto max-w-md rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition-all md:top-[92px] md:left-1/2 md:right-auto md:w-[420px] md:-translate-x-1/2"
+      class="pointer-events-auto fixed inset-x-3 top-[172px] z-[1200] mx-auto max-w-md rounded-2xl border p-3.5 shadow-2xl backdrop-blur-md transition-all md:top-[92px] md:left-1/2 md:right-auto md:w-[420px] md:-translate-x-1/2"
       :class="
         zoneAlertBanner.level === 'danger'
           ? 'border-rose-400 bg-rose-600/95 text-white'
@@ -945,11 +936,8 @@ onUnmounted(() => {
             <span class="hidden sm:inline">Masuk / Daftar</span>
             <span class="sm:hidden">Masuk</span>
           </template>
-          <span v-else class="max-w-[78px] truncate sm:max-w-[140px]">
-            {{ evacStore.currentUser.name
-            }}<span class="hidden sm:inline">
-              • {{ ROLE_META[evacStore.userRole]?.label || 'Warga' }}</span
-            >
+          <span v-else class="max-w-[96px] truncate sm:max-w-[150px]">
+            {{ evacStore.currentUser.name }}
           </span>
         </button>
       </div>
@@ -966,7 +954,7 @@ onUnmounted(() => {
     <!-- 3. SIDEBAR KIRI (Desktop Floating | Mobile Slide-Over Drawer di bawah navbar & menyesuaikan tinggi isi) -->
     <aside
       aria-label="Panel Koordinasi Evakuasi"
-      class="fixed top-[78px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-138px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-br-3xl border-r border-b border-zinc-100 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-[92px] md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-6.75rem)] md:w-88 md:max-w-none md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
+      class="fixed top-[78px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-138px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-r-3xl border-y border-r border-zinc-100 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-[92px] md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-6.75rem)] md:w-88 md:max-w-none md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
       :class="
         isLeftOpen
           ? 'pointer-events-auto translate-x-0 opacity-100'
@@ -983,7 +971,7 @@ onUnmounted(() => {
                 Evakuasi &amp; Posko
               </h1>
               <p class="text-[11px] text-slate-500">
-                Koordinasi evakuasi warga &amp; relawan • Siap tanpa sinyal
+                Koordinasi evakuasi &amp; posko aman • Siap tanpa sinyal
               </p>
             </div>
           </div>
@@ -1097,7 +1085,7 @@ onUnmounted(() => {
             class="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs"
           >
             <p class="text-[11px] leading-relaxed text-slate-600">
-              Masuk akun agar lokasi darurat Anda dapat dipantau oleh relawan &amp; keluarga.
+              Masuk akun untuk membagikan lokasi darurat &amp; memantau keluarga.
             </p>
             <button
               type="button"
@@ -1165,8 +1153,7 @@ onUnmounted(() => {
             class="rounded-2xl border border-rose-200/80 bg-rose-50/50 p-3 text-xs space-y-2"
           >
             <p class="text-[11px] leading-relaxed text-slate-600">
-              Lokasi Anda hanya dibagikan ke relawan terverifikasi &amp; keluarga privat, otomatis
-              terhapus dalam 24 jam.
+              Lokasi darurat otomatis terhapus dalam 24 jam dan tidak menyimpan riwayat pergerakan.
             </p>
 
             <button
@@ -1323,7 +1310,7 @@ onUnmounted(() => {
                 @click="showVolunteerForm = !showVolunteerForm"
               >
                 <EduIcon name="add_location_alt" class="text-[14px]" />
-                <span>{{ showVolunteerForm ? 'Tutup' : 'Relawan' }}</span>
+                <span>{{ showVolunteerForm ? 'Tutup' : '+ Posko' }}</span>
               </button>
             </div>
           </div>
@@ -1359,7 +1346,7 @@ onUnmounted(() => {
             class="space-y-2 rounded-2xl border border-emerald-200 bg-emerald-50/60 p-3"
             @submit.prevent="handlePublishAssemblyPoint"
           >
-            <p class="font-extrabold text-emerald-900">Tambah Titik Kumpul Relawan</p>
+            <p class="font-extrabold text-emerald-900">Tambah Titik Kumpul</p>
             <input
               v-model="newPointName"
               type="text"
@@ -1478,7 +1465,7 @@ onUnmounted(() => {
                     :name="SOURCE_BADGE[pt.sourceType]?.icon || 'verified'"
                     class="text-[11px]"
                   />
-                  <span>{{ SOURCE_BADGE[pt.sourceType]?.label || 'Terverifikasi Relawan' }}</span>
+                  <span>{{ SOURCE_BADGE[pt.sourceType]?.label || 'Titik Kumpul' }}</span>
                 </span>
               </div>
             </button>
@@ -1785,9 +1772,6 @@ onUnmounted(() => {
               <h2 class="text-sm font-extrabold text-slate-900">
                 {{ evacStore.isAuthenticated ? 'Akun & Koordinasi Live' : 'Masuk / Daftar Akun' }}
               </h2>
-              <p class="text-[11px] text-slate-500">
-                Firebase Authentication • Akses aman berbasis peran (UU PDP)
-              </p>
             </div>
           </div>
           <button
@@ -1913,17 +1897,6 @@ onUnmounted(() => {
               />
             </div>
 
-            <div v-if="authTab === 'register'">
-              <label class="mb-1 block text-[11px] font-bold text-slate-700">Daftar Sebagai</label>
-              <select
-                v-model="authRegisterRole"
-                class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs focus:border-emerald-500 focus:outline-none"
-              >
-                <option value="citizen">Warga (Bagikan Lokasi Darurat &amp; Rute)</option>
-                <option value="volunteer">Relawan (Pantau Lokasi Warga &amp; Tambah Posko)</option>
-              </select>
-            </div>
-
             <p
               v-if="authLocalError || evacStore.authError"
               class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700"
@@ -1957,12 +1930,6 @@ onUnmounted(() => {
                 <p class="truncate text-xs font-extrabold text-slate-900">
                   {{ evacStore.currentUser?.displayName || evacStore.currentUser?.name }}
                 </p>
-                <span
-                  class="rounded-full px-2 py-0.5 text-[10px] font-bold"
-                  :class="ROLE_META[evacStore.userRole]?.badge"
-                >
-                  {{ ROLE_META[evacStore.userRole]?.label || 'Warga' }}
-                </span>
               </div>
               <p class="truncate text-[11px] text-slate-500">{{ evacStore.currentUser?.email }}</p>
             </div>
@@ -2004,7 +1971,7 @@ onUnmounted(() => {
                   {{
                     evacStore.isLoadingPeerLocations && evacStore.activePeerScope === 'responders'
                       ? 'Memuat...'
-                      : 'Tampilkan Lokasi Warga (Relawan)'
+                      : 'Tampilkan Semua Lokasi Aktif'
                   }}
                 </span>
               </button>

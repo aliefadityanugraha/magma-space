@@ -326,10 +326,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     return true
   }
 
-  const canManageAssemblyPoints = computed(
-    () =>
-      isAuthenticated.value && (userRole.value === 'volunteer' || userRole.value === 'officer'),
-  )
+  const canManageAssemblyPoints = computed(() => isAuthenticated.value)
 
   /**
    * Daftar seluruh gunung api (Level I–IV) dari state/cache Vue beserta jarak ke Lokasi Saya.
