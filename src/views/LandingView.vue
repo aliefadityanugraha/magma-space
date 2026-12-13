@@ -294,8 +294,8 @@ async function handleInstallPwa() {
             <h1
               class="font-heading text-4xl font-extrabold tracking-tight leading-[1.08] sm:text-5xl lg:text-[3.5rem]"
             >
-              <span class="block text-[#FEBC2C]">Pantau Alam,</span>
-              <span class="block text-zinc-900">Lindungi Masa Depan.</span>
+              <span class="block text-[#FEBC2C]">Magma Spaces,</span>
+              <span class="block text-zinc-900">Pantau, Pelajari, Evakuasi.</span>
             </h1>
 
             <p class="max-w-xl text-sm leading-relaxed text-stone-600 sm:text-base">
@@ -404,7 +404,8 @@ async function handleInstallPwa() {
             <img
               :src="card.image"
               alt=""
-              loading="lazy" decoding="async"
+              loading="lazy"
+              decoding="async"
               class="pointer-events-none absolute inset-0 h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
             />
             <div
@@ -495,7 +496,8 @@ async function handleInstallPwa() {
               <img
                 :src="card.image"
                 :alt="card.title"
-                loading="lazy" decoding="async"
+                loading="lazy"
+                decoding="async"
                 class="h-full w-full object-cover object-center transition-transform duration-500 group-hover:scale-105"
               />
               <span
