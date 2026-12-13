@@ -136,6 +136,17 @@ function handleKeydown(e) {
   }
 }
 
+function formatPublishedDate(raw) {
+  if (!raw) return ''
+  const d = new Date(raw)
+  if (Number.isNaN(d.getTime())) return String(raw)
+  return d.toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'short',
+    year: 'numeric',
+  })
+}
+
 onMounted(() => {
   window.addEventListener('keydown', handleKeydown)
 })
@@ -146,46 +157,45 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8 text-slate-900">
-    <!-- 1. HEADER & STATUS OFFLINE-READY -->
-    <header class="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-      <div>
-        <div class="flex flex-wrap items-center gap-2">
+  <div class="mx-auto w-full max-w-7xl px-4 pt-4 pb-16 font-sans text-zinc-900 sm:px-6 sm:pt-6">
+    <!-- 1. HEADER EDITORIAL & PENCARIAN -->
+    <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <div class="max-w-2xl space-y-2.5">
+        <div class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-[11px] font-bold tracking-wider text-zinc-700 uppercase shadow-2xs">
           <span
-            class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800"
-          >
-            <EduIcon :name="isOnline ? 'cloud_done' : 'cloud_off'" class="text-[14px]" />
-            <span>{{ isOnline ? 'Offline-Ready • Materi Tersimpan' : 'Mode Luring • Ringkasan & Artikel Aktif' }}</span>
-          </span>
+            class="h-2 w-2 rounded-full"
+            :class="isOnline ? 'bg-emerald-500' : 'bg-amber-500'"
+          />
+          <span>{{ isOnline ? 'Edukasi Mitigasi • Offline-Ready' : 'Mode Luring • Materi Tersimpan' }}</span>
         </div>
-        <h1 class="mt-2.5 flex items-center gap-2.5 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
-          <EduIcon name="school" class="text-[28px] text-emerald-700" />
-          <span>Video &amp; Artikel Edukasi Mitigasi</span>
+
+        <h1 class="font-heading text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
+          Video &amp; Artikel <span class="text-[#FEBC2C]">Edukasi Mitigasi.</span>
         </h1>
-        <p class="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-600 sm:text-sm">
-          Kumpulan video panduan evakuasi, infografis kesiapsiagaan, dan kajian resmi PVMBG / BNPB
-          yang ringkas, ringan, dan tetap bisa dipelajari secara luring.
+        <p class="text-xs leading-relaxed text-stone-500 sm:text-sm">
+          Panduan visual resmi PVMBG &amp; MAGMA Indonesia yang ringkas, ringan, dan tetap dapat
+          dibaca meski tanpa koneksi internet.
         </p>
       </div>
 
-      <!-- Pencarian Judul / Topik -->
-      <div class="relative w-full sm:w-72">
+      <!-- Pencarian Pill -->
+      <div class="relative w-full lg:w-80">
         <EduIcon
           name="search"
-          class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[18px] text-slate-400"
+          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[18px] text-stone-400"
         />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Cari judul atau topik mitigasi..."
           aria-label="Cari materi edukasi"
-          class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-9 pr-8 text-xs text-slate-900 shadow-2xs placeholder:text-slate-400 focus:border-emerald-500 focus:outline-none sm:text-sm"
+          class="w-full rounded-full border border-stone-200 bg-white py-2.5 pr-9 pl-10 text-xs text-zinc-900 shadow-2xs placeholder:text-stone-400 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
         />
         <button
           v-if="searchQuery"
           type="button"
           aria-label="Hapus pencarian"
-          class="absolute right-2 top-1/2 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400 hover:bg-slate-100 hover:text-slate-700"
+          class="absolute top-1/2 right-2.5 flex h-6 w-6 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-stone-400 hover:bg-stone-100 hover:text-zinc-800"
           @click="searchQuery = ''"
         >
           <EduIcon name="close" class="text-[15px]" />
@@ -193,11 +203,13 @@ onUnmounted(() => {
       </div>
     </header>
 
-    <!-- 2. TAB TIPE KONTEN & CHIP KATEGORI -->
-    <div class="mt-6 space-y-3">
-      <!-- Tab Tipe Konten -->
+    <!-- 2. TOOLBAR FILTER TERPADU (Segmented Tabs + Category Chips) -->
+    <div
+      class="mt-7 flex flex-col gap-3 border-y border-zinc-100 py-3.5 lg:flex-row lg:items-center lg:justify-between"
+    >
+      <!-- Segmented Tipe Konten -->
       <div
-        class="flex flex-wrap items-center gap-1.5 border-b border-slate-200 pb-3"
+        class="inline-flex w-fit flex-wrap items-center gap-1 rounded-full bg-stone-100 p-1"
         role="tablist"
         aria-label="Filter tipe materi"
       >
@@ -207,20 +219,23 @@ onUnmounted(() => {
           type="button"
           role="tab"
           :aria-selected="activeType === tab.key"
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
+          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition"
           :class="
             activeType === tab.key
-              ? 'bg-[#FEBC2C] text-zinc-900 shadow-xs'
-              : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900'
+              ? 'bg-white text-zinc-900 shadow-xs'
+              : 'text-stone-500 hover:text-zinc-900'
           "
           @click="activeType = tab.key"
         >
-          <EduIcon :name="tab.icon" class="text-[16px]" />
+          <EduIcon
+            :name="tab.icon"
+            class="text-[15px]"
+            :class="activeType === tab.key ? 'text-[#D99600]' : ''"
+          />
           <span>{{ tab.label }}</span>
           <span
             v-if="tab.key === 'saved' && savedIds.length"
-            class="ml-0.5 rounded-full px-1.5 py-0.5 text-[10px]"
-            :class="activeType === 'saved' ? 'bg-white/20 text-white' : 'bg-emerald-100 text-emerald-800'"
+            class="rounded-full bg-[#FEBC2C]/25 px-1.5 py-0.5 text-[10px] font-extrabold text-[#9A6300]"
           >
             {{ savedIds.length }}
           </span>
@@ -233,11 +248,11 @@ onUnmounted(() => {
           v-for="cat in CATEGORIES"
           :key="cat"
           type="button"
-          class="cursor-pointer rounded-full border px-3 py-1 text-xs font-semibold transition"
+          class="cursor-pointer rounded-full px-3 py-1.5 text-[11.5px] font-semibold transition"
           :class="
             activeCategory === cat
-              ? 'border-emerald-600 bg-emerald-600 text-white'
-              : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'
+              ? 'bg-zinc-900 text-white shadow-2xs'
+              : 'border border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:text-zinc-900'
           "
           @click="activeCategory = cat"
         >
@@ -246,14 +261,16 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- 3. GRID KARTU RESPONSIF -->
+    <!-- 3. GRID KARTU EDITORIAL RESPONSIF -->
     <div
       v-if="!filteredItems.length"
-      class="mt-10 rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center"
+      class="mt-10 rounded-3xl border border-dashed border-stone-300 bg-white p-12 text-center"
     >
-      <EduIcon name="video_library" class="text-[36px] text-slate-300" />
-      <p class="mt-2 text-sm font-bold text-slate-700">Belum ada materi yang sesuai filter</p>
-      <p class="mt-1 text-xs text-slate-500">
+      <EduIcon name="video_library" class="text-[40px] text-stone-300" />
+      <p class="font-heading mt-3 text-base font-bold text-zinc-800">
+        Belum ada materi yang sesuai filter
+      </p>
+      <p class="mt-1 text-xs text-stone-500">
         Coba ubah kata kunci pencarian, kategori bencana, atau tab tipe konten.
       </p>
     </div>
@@ -262,11 +279,11 @@ onUnmounted(() => {
       <article
         v-for="item in filteredItems"
         :key="item.id"
-        class="group flex flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-xs transition hover:border-[#FEBC2C]/60 hover:shadow-md"
+        class="group flex flex-col rounded-3xl border border-zinc-100 bg-white p-3.5 shadow-xs transition hover:-translate-y-0.5 hover:border-[#FEBC2C]/60 hover:shadow-md"
       >
-        <!-- Thumbnail / Facade 16:9 -->
+        <!-- Thumbnail Inset 16:9 -->
         <div
-          class="relative aspect-video w-full cursor-pointer overflow-hidden bg-slate-100"
+          class="relative aspect-video w-full cursor-pointer overflow-hidden rounded-2xl bg-stone-100"
           @click="openModal(item)"
         >
           <img
@@ -274,7 +291,8 @@ onUnmounted(() => {
             :src="getThumbUrl(item)"
             :alt="item.title"
             loading="lazy"
-            class="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
+            decoding="async"
+            class="h-full w-full object-cover transition duration-500 group-hover:scale-105"
             @error="markThumbFailed(item.id)"
           />
           <div
@@ -288,31 +306,31 @@ onUnmounted(() => {
             </span>
           </div>
 
-          <!-- Play overlay untuk video -->
+          <!-- Play overlay bersih untuk video -->
           <div
             v-if="item.type === 'video'"
-            class="absolute inset-0 flex items-center justify-center bg-slate-900/15 transition group-hover:bg-slate-900/25"
+            class="absolute inset-0 flex items-center justify-center bg-zinc-950/15 transition group-hover:bg-zinc-950/25"
           >
             <span
-              class="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-emerald-700 shadow-lg transition group-hover:scale-110"
+              class="flex h-12 w-12 items-center justify-center rounded-full bg-white/95 text-zinc-900 shadow-lg transition group-hover:scale-110 group-hover:bg-[#FEBC2C]"
             >
               <EduIcon name="play_arrow" :filled="true" class="text-[28px]" />
             </span>
           </div>
 
-          <!-- Badge Tipe & Durasi -->
+          <!-- Badge Kategori Frosted Putih di Kiri Bawah (selaras kartu Beranda) -->
           <span
-            class="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-slate-900/80 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs"
+            class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10.5px] font-bold text-zinc-800 shadow-xs backdrop-blur-xs"
           >
-            <EduIcon :name="item.type === 'video' ? 'play_circle' : 'article'" class="text-[13px]" />
-            <span>{{ item.type === 'video' ? 'Video' : 'Artikel' }} • {{ item.durationOrReadTime }}</span>
+            <EduIcon :name="getCategoryStyle(item.category).icon" class="text-[13px] text-[#D99600]" />
+            <span>{{ item.category }}</span>
           </span>
 
           <!-- Tombol Bookmark Luring -->
           <button
             type="button"
-            class="absolute top-2.5 right-2.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-sm transition hover:scale-105"
-            :class="savedSet.has(item.id) ? 'text-emerald-700' : 'text-slate-500 hover:text-slate-800'"
+            class="absolute top-2.5 right-2.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-xs backdrop-blur-xs transition hover:scale-105"
+            :class="savedSet.has(item.id) ? 'text-[#D99600]' : 'text-stone-500 hover:text-zinc-900'"
             :aria-label="savedSet.has(item.id) ? 'Hapus dari tersimpan' : 'Simpan untuk dibaca luring'"
             @click.stop="toggleBookmark(item.id)"
           >
@@ -324,104 +342,136 @@ onUnmounted(() => {
           </button>
         </div>
 
-        <!-- Isi Kartu -->
-        <div class="flex flex-1 flex-col p-4">
-          <div class="flex items-center justify-between gap-2 text-[11px]">
-            <span
-              class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 font-semibold"
-              :class="getCategoryStyle(item.category).badge"
-            >
-              <EduIcon :name="getCategoryStyle(item.category).icon" class="text-[12px]" />
-              <span>{{ item.category }}</span>
+        <!-- Isi Kartu Bersih -->
+        <div class="flex flex-1 flex-col px-1 pt-3.5 pb-1">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-stone-400">
+            <span class="font-bold text-zinc-700">
+              {{ item.type === 'video' ? 'Video' : 'Artikel' }}
             </span>
-            <span class="truncate text-slate-400">{{ item.source }}</span>
+            <span>•</span>
+            <span class="truncate">{{ item.source }}</span>
           </div>
 
           <h2
-            class="mt-2.5 line-clamp-2 cursor-pointer text-sm font-bold leading-snug text-slate-900 transition group-hover:text-emerald-700 sm:text-[15px]"
+            class="font-heading mt-1.5 line-clamp-2 cursor-pointer text-[15px] font-extrabold leading-snug text-zinc-900 transition group-hover:text-[#B57600]"
             @click="openModal(item)"
           >
             {{ item.title }}
           </h2>
 
-          <p class="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-slate-600">
+          <p class="mt-1.5 line-clamp-2 flex-1 text-xs leading-relaxed text-stone-500">
             {{ item.summary }}
           </p>
 
-          <div class="mt-4 flex items-center justify-between border-t border-slate-100 pt-3">
-            <span class="text-[11px] text-slate-400">{{ item.publishedAt }}</span>
+          <div class="mt-4 flex items-center justify-between pt-2">
+            <span class="text-[11px] font-medium text-stone-400">
+              {{ formatPublishedDate(item.publishedAt) }}
+            </span>
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-emerald-700 transition hover:text-emerald-800"
+              class="inline-flex cursor-pointer items-center gap-1 text-xs font-bold text-[#D99600] transition hover:text-[#B57600]"
               @click="openModal(item)"
             >
-              <span>{{ item.type === 'video' ? 'Tonton & Pelajari' : 'Baca Materi' }}</span>
-              <EduIcon name="arrow_forward" class="text-[15px]" />
+              <span>{{ item.type === 'video' ? 'Tonton' : 'Baca Materi' }}</span>
+              <EduIcon
+                name="arrow_forward"
+                class="text-[15px] transition-transform group-hover:translate-x-0.5"
+              />
             </button>
           </div>
         </div>
       </article>
     </div>
 
-    <!-- 4. MODAL PEMUTAR VIDEO (LAZY IFRAME) & PEMBACA ARTIKEL INTERAKTIF -->
+    <!-- 4. FULL-SCREEN READER OVERLAY (Tanpa Pindah Halaman / Route Baru) -->
     <div
       v-if="activeModalItem"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/55 p-3 backdrop-blur-xs sm:p-5"
+      class="fixed inset-0 z-[70] flex h-[100dvh] w-full flex-col bg-stone-50"
       role="dialog"
       aria-modal="true"
       :aria-label="activeModalItem.title"
-      @click.self="closeModal"
     >
-      <div
-        class="flex max-h-[90dvh] w-full max-w-3xl flex-col overflow-hidden rounded-2xl bg-white shadow-2xl"
-      >
-        <!-- Header Modal -->
-        <div class="flex items-start justify-between gap-3 border-b border-slate-100 px-4 py-3.5 sm:px-6">
-          <div class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                :class="getCategoryStyle(activeModalItem.category).badge"
-              >
-                <EduIcon :name="getCategoryStyle(activeModalItem.category).icon" class="text-[12px]" />
-                <span>{{ activeModalItem.category }}</span>
-              </span>
-              <span class="text-[11px] font-medium text-slate-500">
-                {{ activeModalItem.source }} • {{ activeModalItem.durationOrReadTime }}
-              </span>
-            </div>
-            <h2 class="mt-1.5 text-base font-extrabold leading-snug text-slate-900 sm:text-lg">
-              {{ activeModalItem.title }}
-            </h2>
-          </div>
-
-          <div class="flex shrink-0 items-center gap-1">
+      <!-- Sticky Top Header Bar -->
+      <div class="shrink-0 border-b border-zinc-200/80 bg-white/95 backdrop-blur-md">
+        <div
+          class="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-3.5 sm:px-8"
+        >
+          <div class="flex min-w-0 items-center gap-3">
             <button
               type="button"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 text-slate-500 hover:bg-slate-100"
-              :class="{ 'border-emerald-200 bg-emerald-50 text-emerald-700': savedSet.has(activeModalItem.id) }"
+              class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 text-xs font-bold text-zinc-800 shadow-2xs transition hover:border-stone-300 hover:bg-stone-50"
+              aria-label="Kembali ke daftar materi"
+              @click="closeModal"
+            >
+              <EduIcon name="arrow_back" class="text-[17px]" />
+              <span class="hidden sm:inline">Kembali</span>
+            </button>
+
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-1.5">
+                <span
+                  class="inline-flex items-center gap-1 rounded-full bg-[#FEBC2C]/18 px-2.5 py-0.5 text-[10px] font-bold text-[#9A6300]"
+                >
+                  <EduIcon
+                    :name="getCategoryStyle(activeModalItem.category).icon"
+                    class="text-[12px]"
+                  />
+                  <span>{{ activeModalItem.category }}</span>
+                </span>
+                <span class="truncate text-[11px] font-medium text-stone-500">
+                  {{ activeModalItem.source }} • {{ activeModalItem.durationOrReadTime }}
+                </span>
+              </div>
+              <h2
+                class="font-heading mt-0.5 truncate text-sm font-extrabold text-zinc-900 sm:text-lg"
+              >
+                {{ activeModalItem.title }}
+              </h2>
+            </div>
+          </div>
+
+          <div class="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-xs font-bold transition"
+              :class="
+                savedSet.has(activeModalItem.id)
+                  ? 'border-[#FEBC2C] bg-[#FEBC2C]/15 text-[#9A6300]'
+                  : 'border-stone-200 bg-white text-zinc-700 hover:bg-stone-50'
+              "
               aria-label="Simpan materi"
               @click="toggleBookmark(activeModalItem.id)"
             >
               <EduIcon
                 :name="savedSet.has(activeModalItem.id) ? 'bookmark' : 'bookmark_border'"
                 :filled="savedSet.has(activeModalItem.id)"
-                class="text-[18px]"
+                class="text-[17px]"
               />
+              <span class="hidden sm:inline">
+                {{ savedSet.has(activeModalItem.id) ? 'Tersimpan' : 'Simpan' }}
+              </span>
             </button>
             <button
               type="button"
-              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Tutup modal"
+              class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-stone-500 transition hover:bg-stone-100 hover:text-zinc-900"
+              aria-label="Tutup tampilan penuh"
               @click="closeModal"
             >
-              <EduIcon name="close" class="text-[20px]" />
+              <EduIcon name="close" class="text-[19px]" />
             </button>
           </div>
         </div>
+      </div>
 
-        <!-- Konten Scrollable Modal -->
-        <div class="flex-1 space-y-5 overflow-y-auto px-4 py-4 sm:px-6 sm:py-5">
+      <!-- Konten Scrollable Full-Page -->
+      <div class="min-h-0 flex-1 overflow-y-auto">
+        <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
+          <div
+            class="space-y-6 rounded-3xl border border-zinc-100 bg-white p-5 shadow-xs sm:p-8"
+          >
+            <h1 class="font-heading text-xl font-extrabold leading-snug text-zinc-900 sm:text-2xl">
+              {{ activeModalItem.title }}
+            </h1>
           <!-- Pemutar Video Lazy Iframe (khusus tipe video) -->
           <div v-if="activeModalItem.type === 'video' && activeModalItem.youtubeId">
             <div
@@ -528,16 +578,19 @@ onUnmounted(() => {
               </li>
             </ul>
           </div>
+          </div>
         </div>
+      </div>
 
-        <!-- Footer Modal + Pintasan Langsung -->
+      <!-- Sticky Footer Bar + Pintasan Langsung -->
+      <div class="shrink-0 border-t border-zinc-200/80 bg-white/95 backdrop-blur-md">
         <div
-          class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 bg-slate-50/80 px-4 py-3 sm:px-6"
+          class="mx-auto flex w-full max-w-5xl flex-wrap items-center justify-between gap-2 px-4 py-3 sm:px-8"
         >
           <RouterLink
             v-if="activeModalItem.relatedRoute"
             :to="activeModalItem.relatedRoute"
-            class="inline-flex items-center gap-1.5 rounded-xl bg-emerald-700 px-4 py-2 text-xs font-bold text-white transition hover:bg-emerald-800"
+            class="inline-flex items-center gap-1.5 rounded-full bg-[#FEBC2C] px-5 py-2 text-xs font-extrabold text-zinc-900 shadow-xs transition hover:brightness-95"
             @click="closeModal"
           >
             <EduIcon name="view_in_ar" class="text-[16px]" />
@@ -547,7 +600,7 @@ onUnmounted(() => {
 
           <button
             type="button"
-            class="cursor-pointer rounded-xl border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 transition hover:bg-slate-100"
+            class="cursor-pointer rounded-full border border-stone-200 bg-white px-4 py-2 text-xs font-bold text-zinc-700 transition hover:bg-stone-100"
             @click="closeModal"
           >
             Tutup

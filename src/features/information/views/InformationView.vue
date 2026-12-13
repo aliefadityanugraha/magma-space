@@ -140,9 +140,29 @@ watch(
   },
 )
 
+function applyDesaQueryFromRoute() {
+  const tab = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
+  const gps = Array.isArray(route.query.gps) ? route.query.gps[0] : route.query.gps
+  if (tab === 'desa') {
+    store.leftSheetOpen = true
+    store.activePanelTab = 'desa'
+    if (gps === '1' || gps === 'true') {
+      store.locateMyGpsInDesaTab()
+    }
+  }
+}
+
+watch(
+  () => [route.query.tab, route.query.gps],
+  () => {
+    applyDesaQueryFromRoute()
+  },
+)
+
 onMounted(async () => {
   await store.fetchLiveMagmaData()
   restoreVolcanoFromRouteQuery(true, true)
+  applyDesaQueryFromRoute()
   // Pembaruan lokal umur cache setiap 30 detik (TANPA request API)
   cacheAgeTimer = setInterval(() => {
     nowTick.value = Date.now()

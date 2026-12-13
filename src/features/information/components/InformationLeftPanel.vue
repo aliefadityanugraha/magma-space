@@ -1,5 +1,6 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRoute } from 'vue-router'
 import { useInformationStore } from '../store/useInformationStore'
 import { useBreakpoint } from '../composables/useBreakpoint'
 import BottomSheet from './BottomSheet.vue'
@@ -141,6 +142,21 @@ function onAreaSearchEnter() {
   showAreaDrop.value = true
   runNominatimSearch(clean)
 }
+
+const route = useRoute()
+
+watch(
+  () => [route.query.tab, route.query.q],
+  ([tab, q]) => {
+    const cleanQ = String(Array.isArray(q) ? q[0] : q || '').trim()
+    if (tab === 'desa' && cleanQ) {
+      areaQuery.value = cleanQ
+      showAreaDrop.value = true
+      runNominatimSearch(cleanQ)
+    }
+  },
+  { immediate: true },
+)
 
 function pickNominatimArea(item) {
   showAreaDrop.value = false

@@ -155,6 +155,36 @@ export default defineConfig(({ mode }) => {
         '@': fileURLToPath(new URL('./src', import.meta.url)),
       },
     },
+    esbuild: {
+      drop: ['debugger'],
+    },
+    build: {
+      chunkSizeWarningLimit: 900,
+      rollupOptions: {
+        output: {
+          manualChunks(id) {
+            if (!id.includes('node_modules')) return
+            if (id.includes('/three/') || id.includes('/gsap/')) {
+              return 'vendor-3d'
+            }
+            if (id.includes('/firebase/') || id.includes('/@firebase/')) {
+              return 'vendor-firebase'
+            }
+            if (id.includes('/leaflet/')) {
+              return 'vendor-leaflet'
+            }
+            if (
+              id.includes('/vue/') ||
+              id.includes('/@vue/') ||
+              id.includes('/vue-router/') ||
+              id.includes('/pinia/')
+            ) {
+              return 'vendor-vue'
+            }
+          },
+        },
+      },
+    },
     server: {
       host: '127.0.0.1',
       port: 5173,

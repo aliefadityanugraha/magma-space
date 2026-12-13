@@ -711,35 +711,44 @@ export function createSceneManager(container, options = {}) {
     controls.removeEventListener('end', handleUserInteractionEnd)
     controls.dispose()
 
-    scene.traverse((obj) => {
-      obj.geometry?.dispose()
-      if (obj.material) {
-        const materials = Array.isArray(obj.material) ? obj.material : [obj.material]
-        materials.forEach(disposeMaterial)
-      }
-      if (obj.isInstancedMesh) obj.dispose()
-    })
+    // Hentikan animasi & lepas DOM seketika agar transisi Vue Router langsung mulus tanpa freeze
+    renderer.domElement.remove()
+    labelRenderer.domElement.replaceChildren()
+    labelRenderer.domElement.remove()
 
     const { uTopColor, uMidColor, uBottomColor } = skyDome.uniforms
     gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
 
-    darkMaterial.dispose()
-    mixPass?.dispose()
-    bloomPass?.dispose()
-    outputPass?.dispose()
-    bloomComposer?.dispose()
-    finalComposer?.dispose()
+    // Tunda pembersihan memori GPU (geometri, material, composer, renderer) ke macrotask berikutnya
+    // dan hindari renderer.forceContextLoss() yang menyebabkan stall sinkron pada main thread Chrome.
+    window.setTimeout(() => {
+      try {
+        scene.traverse((obj) => {
+          obj.geometry?.dispose()
+          if (obj.material) {
+            const materials = Array.isArray(obj.material) ? obj.material : [obj.material]
+            materials.forEach(disposeMaterial)
+          }
+          if (obj.isInstancedMesh) obj.dispose()
+        })
 
-    envRenderTarget?.dispose()
-    scene.background = null
-    scene.environment = null
-    scene.fog = null
+        darkMaterial.dispose()
+        mixPass?.dispose()
+        bloomPass?.dispose()
+        outputPass?.dispose()
+        bloomComposer?.dispose()
+        finalComposer?.dispose()
 
-    renderer.dispose()
-    renderer.forceContextLoss()
-    renderer.domElement.remove()
-    labelRenderer.domElement.replaceChildren()
-    labelRenderer.domElement.remove()
+        envRenderTarget?.dispose()
+        scene.background = null
+        scene.environment = null
+        scene.fog = null
+
+        renderer.dispose()
+      } catch {
+        // Abaikan error saat cleanup asinkron
+      }
+    }, 0)
   }
 
   return {

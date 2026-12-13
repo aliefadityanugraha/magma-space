@@ -5,6 +5,7 @@ import { useInformationStore } from '@/features/information/store/useInformation
 import { usePwaOfflineSync } from '@/composables/usePwaOfflineSync'
 import EduIcon from '@/features/education/components/EduIcon.vue'
 import StatusTickerBar from '@/features/information/components/StatusTickerBar.vue'
+import { isRouteNavigating, prefetchRouteByName } from '@/app/router'
 
 const route = useRoute()
 const router = useRouter()
@@ -58,6 +59,15 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
+  <!-- Indikator progres tipis saat chunk halaman sedang dimuat -->
+  <div
+    v-if="isRouteNavigating"
+    class="pointer-events-none fixed inset-x-0 top-0 z-[100] h-[2.5px] overflow-hidden bg-[#FEBC2C]/25"
+    aria-hidden="true"
+  >
+    <div class="h-full w-1/2 animate-pulse bg-[#FEBC2C]" />
+  </div>
+
   <!-- Global Floating Pill Navbar (fixed overlay transparan; menyatu tanpa jarak dengan ticker di /informasi) -->
   <div
     class="pointer-events-none fixed inset-x-0 top-0 z-50 w-full bg-transparent px-3 pt-2.5 sm:px-6 sm:pt-3"
@@ -108,6 +118,8 @@ onBeforeUnmount(() => {
               ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
               : 'hover:bg-stone-100 hover:text-zinc-900'
           "
+          @mouseenter="prefetchRouteByName('information')"
+          @focus="prefetchRouteByName('information')"
           @click="navigateTo('information')"
         >
           Peta &amp; Pantauan
@@ -148,6 +160,8 @@ onBeforeUnmount(() => {
                   ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
                   : 'font-medium text-zinc-700 hover:bg-stone-50'
               "
+              @mouseenter="prefetchRouteByName(item.name)"
+              @focus="prefetchRouteByName(item.name)"
               @click="navigateTo(item.name)"
             >
               <span class="inline-flex items-center gap-2">
@@ -175,6 +189,8 @@ onBeforeUnmount(() => {
               ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
               : 'hover:bg-stone-100 hover:text-zinc-900'
           "
+          @mouseenter="prefetchRouteByName('evacuation')"
+          @focus="prefetchRouteByName('evacuation')"
           @click="navigateTo('evacuation')"
         >
           Evakuasi
@@ -207,6 +223,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#FFF500] px-3.5 text-xs font-bold text-zinc-900 shadow-xs transition hover:brightness-95 sm:px-4"
+          @mouseenter="prefetchRouteByName('evacuation')"
+          @focus="prefetchRouteByName('evacuation')"
           @click="navigateTo('evacuation')"
         >
           <EduIcon name="emergency_share" class="text-[16px]" />
@@ -234,10 +252,17 @@ onBeforeUnmount(() => {
       />
     </div>
 
-    <!-- Mobile Slide-Down Drawer -->
+    <!-- Backdrop penutup Mobile Drawer -->
     <div
       v-if="mobileMenuOpen"
-      class="fixed inset-x-3 top-[64px] z-50 space-y-2.5 rounded-3xl border border-zinc-100 bg-white/95 p-3.5 text-[13px] shadow-xl backdrop-blur-md md:hidden"
+      class="pointer-events-auto fixed inset-0 z-[55] bg-slate-900/20 backdrop-blur-[1px] md:hidden"
+      @click="mobileMenuOpen = false"
+    />
+
+    <!-- Mobile Slide-Down Drawer (wajib pointer-events-auto karena parent wrapper pointer-events-none) -->
+    <div
+      v-if="mobileMenuOpen"
+      class="pointer-events-auto fixed inset-x-3 top-[72px] z-[60] space-y-2.5 rounded-3xl border border-zinc-100 bg-white/95 p-3.5 text-[13px] shadow-xl backdrop-blur-md md:hidden"
     >
       <div class="grid grid-cols-2 gap-1.5">
         <button
@@ -253,6 +278,8 @@ onBeforeUnmount(() => {
           type="button"
           class="flex min-h-[42px] cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 font-semibold transition"
           :class="route.name === 'information' ? 'bg-[#FEBC2C]/20 text-zinc-900' : 'bg-stone-50 text-zinc-700'"
+          @mouseenter="prefetchRouteByName('information')"
+          @focus="prefetchRouteByName('information')"
           @click="navigateTo('information')"
         >
           <EduIcon name="map" class="text-[18px] text-[#D99600]" />
@@ -281,6 +308,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FFF500] px-4 py-2 text-xs font-bold text-zinc-900 transition hover:brightness-95"
+          @mouseenter="prefetchRouteByName('evacuation')"
+          @focus="prefetchRouteByName('evacuation')"
           @click="navigateTo('evacuation')"
         >
           <EduIcon name="emergency_share" class="text-[18px]" />
