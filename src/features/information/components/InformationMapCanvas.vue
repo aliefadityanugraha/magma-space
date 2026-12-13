@@ -652,8 +652,11 @@ function navigateToTarget(lat, lng, targetZoom, animate = true, onSettled = null
   if (size && size.x > 0 && size.y > 0) {
     const { leftPad, rightPad } = getVisibleAreaPadding()
     const offsetX = (leftPad - rightPad) / 2
+    const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
+    const bottomPad = isCompact && isDetailPanelOpen.value ? Math.round(size.y * 0.48) : 0
+    const offsetY = bottomPad / 2
     const pt = map.project([lat, lng], clampedZoom)
-    offsetLatLng = map.unproject(L.point(pt.x - offsetX, pt.y), clampedZoom)
+    offsetLatLng = map.unproject(L.point(pt.x - offsetX, pt.y + offsetY), clampedZoom)
   }
 
   const seq = ++cameraNavSeq
@@ -669,22 +672,8 @@ function navigateToTarget(lat, lng, targetZoom, animate = true, onSettled = null
     onCameraTransitionSettled(seq, onSettled)
     return
   }
-<<<<<<< HEAD
-
   if (!animate || prefersReducedMotion()) {
     isCameraTransitioning = false
-=======
-  const { leftPad, rightPad } = getVisibleAreaPadding()
-  const offsetX = (leftPad - rightPad) / 2
-  // Di layar mobile/tablet (< lg) saat bottom sheet detail terbuka (~48dvh),
-  // geser pusat peta ke bawah (offsetY) agar titik gunung naik tepat ke tengah area peta atas.
-  const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
-  const bottomPad = isCompact && isDetailPanelOpen.value ? Math.round(size.y * 0.48) : 0
-  const offsetY = bottomPad / 2
-  const pt = map.project([lat, lng], targetZoom)
-  const adjustedCenter = map.unproject(L.point(pt.x - offsetX, pt.y + offsetY), targetZoom)
-  if (animate && !prefersReducedMotion()) {
->>>>>>> 6cce383 (fix(information): mobile bottom sheet snap, auto-minimize, and map framing)
     map.stop()
     map.setView(offsetLatLng, clampedZoom, { animate: false })
     onCameraTransitionSettled(seq, onSettled)
@@ -1745,11 +1734,8 @@ watch(
 )
 
 onMounted(() => {
-<<<<<<< HEAD
   svgRenderer = L.svg({ padding: 0.5 })
-=======
   const isCompactInit = typeof window !== 'undefined' && window.innerWidth < 1024
->>>>>>> 6cce383 (fix(information): mobile bottom sheet snap, auto-minimize, and map framing)
   map = L.map(mapEl.value, {
     renderer: svgRenderer,
     center: [-2.5, 118.0],
