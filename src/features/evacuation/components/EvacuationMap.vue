@@ -831,7 +831,7 @@ onBeforeUnmount(() => {
 
     <!-- Kontrol Atas: Layer & Legenda (sejajar pil MAGMA di desktop, rapi baris ke-2 di mobile, di bawah floating navbar) -->
     <div
-      class="pointer-events-none absolute top-[112px] right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-[74px] md:right-[25.5rem]"
+      class="pointer-events-none absolute top-[124px] right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-[92px] md:right-[25.5rem]"
     >
       <!-- Tombol Layer & Legenda + Reset Indonesia (mobile) -->
       <div class="pointer-events-auto flex items-center gap-1.5">

@@ -730,7 +730,7 @@ onUnmounted(() => {
 
     <!-- 2. TOP BAR: Tombol Panel Kiri + Status MAGMA (Popover) + Tombol Akun (di bawah floating navbar) -->
     <div
-      class="pointer-events-none absolute inset-x-2.5 top-[68px] z-30 flex flex-nowrap items-center justify-between gap-1.5 md:inset-x-4 md:top-[74px] md:gap-2"
+      class="pointer-events-none absolute inset-x-2.5 top-[78px] z-30 flex flex-nowrap items-center justify-between gap-1.5 md:inset-x-4 md:top-[92px] md:gap-2"
     >
       <button
         type="button"
@@ -839,7 +839,7 @@ onUnmounted(() => {
     <!-- 3. SIDEBAR KIRI (Desktop Floating | Mobile Slide-Over Drawer di bawah navbar & menyesuaikan tinggi isi) -->
     <aside
       aria-label="Panel Koordinasi Evakuasi"
-      class="fixed top-[68px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-128px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-br-3xl border-r border-b border-zinc-100 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-[74px] md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-5.75rem)] md:w-88 md:max-w-none md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
+      class="fixed top-[78px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-138px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-br-3xl border-r border-b border-zinc-100 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-[92px] md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-6.75rem)] md:w-88 md:max-w-none md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
       :class="
         isLeftOpen
           ? 'pointer-events-auto translate-x-0 opacity-100'
@@ -1479,7 +1479,7 @@ onUnmounted(() => {
     <aside
       v-if="evacStore.selectedPoint"
       aria-label="Jalur Tercepat Menuju Titik Kumpul"
-      class="fixed inset-x-0 bottom-[56px] z-38 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 md:absolute md:inset-x-auto md:top-[122px] md:right-4 md:bottom-auto md:z-20 md:max-h-[calc(100%-8.5rem)] md:w-84 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl"
+      class="fixed inset-x-0 bottom-[56px] z-38 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 md:absolute md:inset-x-auto md:top-[142px] md:right-4 md:bottom-auto md:z-20 md:max-h-[calc(100%-9.75rem)] md:w-84 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl"
       :class="
         isSheetCollapsed
           ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-y-0 md:opacity-100'
