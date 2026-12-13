@@ -49,6 +49,24 @@ export const useEducationStore = defineStore('education', () => {
   const focusRequest = ref(null)
   let focusNonce = 0
 
+  // Konteks gunung api yang dikirim langsung dari `/informasi` agar 0 request API ganda
+  const initialVolcanoContext = ref(null)
+
+  function setInitialVolcanoContext(volcano, meta = {}) {
+    if (!volcano || !volcano.ga_code) return
+    initialVolcanoContext.value = {
+      volcano,
+      code: String(volcano.ga_code).toUpperCase(),
+      timestamp: Number(meta.timestamp) || Date.now(),
+      dataSource: meta.dataSource || 'cache',
+      isStale: Boolean(meta.isStale),
+    }
+  }
+
+  function clearInitialVolcanoContext() {
+    initialVolcanoContext.value = null
+  }
+
   /** Istilah yang memiliki visualisasi objek fisik 3D (`is3DFeatured === true`). */
   const featured3DTerms = computed(() =>
     glossaryTerms.value.filter(
@@ -218,5 +236,8 @@ export const useEducationStore = defineStore('education', () => {
     setSearchQuery,
     setFilterMode,
     setExpandedLetter,
+    initialVolcanoContext,
+    setInitialVolcanoContext,
+    clearInitialVolcanoContext,
   }
 })

@@ -1,6 +1,10 @@
 import { createServiceClient } from '../core/httpClient'
 import { MAGMA_ENDPOINTS, MAGMA_VERSIONS } from '../endpoints/magmaEndpoints'
-import { adaptLandslideList, extractCollection } from '../adapters/magmaAdapter'
+import {
+  adaptLandslideList,
+  adaptLandslideDetail,
+  extractCollection,
+} from '../adapters/magmaAdapter'
 
 function getClient(version = 'v2') {
   return createServiceClient(MAGMA_VERSIONS[version] || version)
@@ -24,6 +28,10 @@ export const landslideApi = {
   getDetail(id, { version = 'v2', ...config } = {}) {
     if (!id) return Promise.resolve({ ok: false, status: 400, message: 'ID kosong', data: null })
     const safeId = encodeURIComponent(String(id))
-    return getClient(version).get(`${MAGMA_ENDPOINTS.LANDSLIDE.LIST}/${safeId}`, config)
+    return getClient(version).get(
+      `${MAGMA_ENDPOINTS.LANDSLIDE.LIST}/${safeId}`,
+      config,
+      adaptLandslideDetail,
+    )
   },
 }

@@ -6,6 +6,37 @@ import { geohazardApi } from '@/shared/api/modules/geohazardApi'
 import volcanoVarSnapshot from '../data/volcanoVarSnapshot.json'
 import multiHazardSnapshot from '../data/multiHazardSnapshot.json'
 import { formatRelativeAge } from './volcanoVarCache'
+import { informationVolcanoToVarReport } from '../three/varSimulationMapper'
+
+const INFO_SESSION_CACHE_KEY = 'petaSiagaMagmaCache_v6'
+const INFO_SESSION_TTL_MS = 10 * 60 * 1000 // 10 menit sesuai cache Peta Siaga
+
+/**
+ * Membaca daftar gunung dari `sessionStorage` milik Peta Siaga (`/informasi`)
+ * jika masih dalam TTL 10 menit agar cold reload pada `/edukasi/simulasi?code=...`
+ * tidak perlu melakukan request API ganda.
+ */
+export function readInformationSessionVolcanoCache() {
+  try {
+    const raw = window?.sessionStorage?.getItem(INFO_SESSION_CACHE_KEY)
+    if (!raw) return null
+    const parsed = JSON.parse(raw)
+    if (!parsed || !Array.isArray(parsed.volcanoes) || !parsed.volcanoes.length) return null
+    const fetchedAt = Number(parsed.fetchedAt) || 0
+    if (!fetchedAt || Date.now() - fetchedAt > INFO_SESSION_TTL_MS) return null
+    const converted = parsed.volcanoes.map(informationVolcanoToVarReport).filter(Boolean)
+    if (!converted.length) return null
+    return {
+      data: converted,
+      timestamp: fetchedAt,
+      source: 'MAGMA Indonesia, PVMBG (Cache Peta Siaga)',
+      fromCache: true,
+      isFallback: false,
+    }
+  } catch {
+    return null
+  }
+}
 
 const CACHE_TTL_MS = 6 * 60 * 60 * 1000 // 6 Jam
 const REFRESH_COOLDOWN_MS = 5 * 60 * 1000 // 5 Menit
@@ -116,16 +147,30 @@ async function fetchDomainRaw(domain) {
  * @param {{ forceRefresh?: boolean }} [options]
  */
 export async function loadHazardSimulationData(domain, { forceRefresh = false } = {}) {
-  // Domain Gunung Api tetap mendelegasikan ke volcanoApi.getVarList() yang sudah hardened
+  // Domain Gunung Api: prioritaskan cache session Peta Siaga sebelum panggil volcanoApi.getVarList()
   if (domain === 'volcano') {
+    if (!forceRefresh) {
+      const infoSession = readInformationSessionVolcanoCache()
+      if (infoSession) {
+        return {
+          ...infoSession,
+          cooldownBlocked: false,
+          cooldownRemainingMs: Math.max(0, REFRESH_COOLDOWN_MS - (Date.now() - infoSession.timestamp)),
+        }
+      }
+    }
     const res = await volcanoApi.getVarList({ version: 'v2', forceRefresh })
-    const list = Array.isArray(res?.data) && res.data.length ? res.data : getFallbackData('volcano')
+    const usedFallback = !(Array.isArray(res?.data) && res.data.length)
+    const list = usedFallback ? getFallbackData('volcano') : res.data
     const timestamp = Number(res?.timestamp) || Date.now()
     return {
       data: list,
       timestamp,
-      source: res?.source || 'Mode Simulasi / Cache Lokal',
+      source: usedFallback
+        ? 'Snapshot Lokal PVMBG (Bukan Data Terkini)'
+        : res?.source || 'MAGMA Open API v2 (Cache Browser)',
       fromCache: Boolean(res?.fromCache),
+      isFallback: usedFallback,
       cooldownBlocked: Boolean(res?.cooldownBlocked),
       cooldownRemainingMs: Math.max(0, REFRESH_COOLDOWN_MS - (Date.now() - timestamp)),
     }

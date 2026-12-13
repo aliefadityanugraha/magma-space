@@ -1,5 +1,7 @@
 import {
   GLOSSARY_TERM_MATCHERS as BASE_MATCHERS,
+  applyManualLevelPreset,
+  informationVolcanoToVarReport,
   mapVarReportTo3DState,
 } from '../varSimulationMapper'
 
@@ -58,4 +60,4 @@ export function splitCleanRecommendations(raw) {
     .filter(Boolean)
 }
 
-export { mapVarReportTo3DState }
+export { applyManualLevelPreset, informationVolcanoToVarReport, mapVarReportTo3DState }

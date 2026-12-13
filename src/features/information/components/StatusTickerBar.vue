@@ -1,37 +1,92 @@
 <script setup>
 import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
 import { useInformationStore } from '../store/useInformationStore'
+import { haversineKm } from '../utils/geoHelpers'
 
 const store = useInformationStore()
 
 const tickerIdx = ref(0)
 const tickerPaused = ref(false)
-const tickerMode = ref('jauh') // 'jauh' | 'dekat'
+const tickerMode = ref('jauh') // 'jauh' (Nasional) | 'dekat' (Sekitar <= 50 km)
 const tickerHover = ref(false)
+const showFilterPopover = ref(false)
 let tickerTimer = null
 
-const tickerItems = computed(() => {
-  const items = store.volcanoes
-    .filter((v) => v.ga_status >= 3)
-    .map((v) => ({
-      code: v.ga_code,
-      badge: v.ga_status === 4 ? 'AWAS · L4' : 'SIAGA · L3',
-      name: `Gunung ${v.ga_nama_gapi}`,
-      rest: ` · ${v.ga_prov_gapi} · radius resmi ${v.radiusKm} km · ${v.distanceFromUser}`,
-    }))
+const userCoords = computed(() => {
+  const a = store.selectedArea
+  if (a && Number.isFinite(a.lat) && Number.isFinite(a.lng)) {
+    return { lat: a.lat, lng: a.lng, label: a.name }
+  }
+  return null
+})
 
-  store.watchedAreas.forEach((wId) => {
-    const a = store.areas.find((x) => x.id === wId)
-    if (a) {
-      items.push({
-        code: a.volCode,
-        badge: 'PANTAUAN',
-        name: a.name,
-        rest: ` (${a.regency}) · ${a.krb} · ${a.groundMove}`,
-      })
+function formatVolcanoDistance(v) {
+  if (userCoords.value && Number.isFinite(v.ga_lat_gapi) && Number.isFinite(v.ga_lon_gapi)) {
+    const km = Math.round(
+      haversineKm(userCoords.value.lat, userCoords.value.lng, v.ga_lat_gapi, v.ga_lon_gapi),
+    )
+    return `± ${km} km`
+  }
+  return ''
+}
+
+const tickerItems = computed(() => {
+  const activeVols = store.volcanoes.filter((v) => v.ga_status >= 3)
+  const list = activeVols.map((v) => {
+    const dist = formatVolcanoDistance(v)
+    const parts = [
+      v.ga_prov_gapi || '',
+      v.radiusKm ? `Radius ${v.radiusKm} km` : '',
+      dist,
+    ].filter(Boolean)
+    return {
+      code: v.ga_code,
+      status: v.ga_status,
+      badge: v.ga_status === 4 ? 'AWAS · L4' : 'SIAGA · L3',
+      name: `G. ${v.ga_nama_gapi}`,
+      rest: parts.length ? ` · ${parts.join(' · ')}` : '',
     }
   })
-  return items
+
+  if (tickerMode.value === 'dekat' && userCoords.value) {
+    const nearby = store.volcanoes
+      .filter((v) => Number.isFinite(v.ga_lat_gapi) && Number.isFinite(v.ga_lon_gapi))
+      .map((v) => ({
+        v,
+        km: haversineKm(userCoords.value.lat, userCoords.value.lng, v.ga_lat_gapi, v.ga_lon_gapi),
+      }))
+      .filter((x) => x.km <= 50)
+      .sort((a, b) => a.km - b.km)
+
+    if (nearby.length) {
+      return nearby.map(({ v, km }) => {
+        const levelWord = ['NORMAL', 'WASPADA', 'SIAGA', 'AWAS'][v.ga_status - 1] || 'NORMAL'
+        const parts = [
+          v.ga_prov_gapi || '',
+          v.radiusKm ? `Radius ${v.radiusKm} km` : '',
+          `± ${Math.round(km)} km`,
+        ].filter(Boolean)
+        return {
+          code: v.ga_code,
+          status: v.ga_status,
+          badge: `${levelWord} · L${v.ga_status}`,
+          name: `G. ${v.ga_nama_gapi}`,
+          rest: parts.length ? ` · ${parts.join(' · ')}` : '',
+        }
+      })
+    }
+    return [
+      {
+        code: null,
+        status: 1,
+        badge: 'SEKITAR',
+        name: 'Tidak ada gunung api dalam 50 km',
+        rest: ' · Ganti ke Nasional',
+      },
+    ]
+  }
+
+  return list
 })
 
 const activeTickerItem = computed(() => {
@@ -39,6 +94,14 @@ const activeTickerItem = computed(() => {
   if (!items.length) return null
   const idx = tickerIdx.value >= items.length ? 0 : tickerIdx.value
   return items[idx]
+})
+
+const statusTextClass = computed(() => {
+  const st = activeTickerItem.value?.status
+  if (st === 4) return 'text-lvl4'
+  if (st === 3) return 'text-lvl3'
+  if (st === 2) return 'text-lvl2'
+  return 'text-lvl1'
 })
 
 function nextTicker() {
@@ -52,9 +115,17 @@ function prevTicker() {
 }
 
 function handleTickerClick() {
-  const targetCode =
-    tickerMode.value === 'dekat' ? 'SMR' : activeTickerItem.value?.code || 'SMR'
-  store.selectVolcano(targetCode, true)
+  const code = activeTickerItem.value?.code
+  if (code) store.selectVolcano(code, true)
+}
+
+function setMode(mode) {
+  tickerMode.value = mode
+  tickerIdx.value = 0
+  showFilterPopover.value = false
+  if (mode === 'dekat' && !userCoords.value) {
+    store.locateMyGpsInDesaTab()
+  }
 }
 
 onMounted(() => {
@@ -62,8 +133,8 @@ onMounted(() => {
     if (
       !tickerPaused.value &&
       !window.matchMedia('(prefers-reduced-motion: reduce)').matches &&
-      tickerMode.value === 'jauh' &&
-      !tickerHover.value
+      !tickerHover.value &&
+      tickerItems.value.length > 1
     ) {
       nextTicker()
     }
@@ -79,98 +150,117 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <!-- Calm Status Ticker (Compact 1-Line Strip) -->
+  <!-- Status Ticker Bar: Fixed 32px Single-Line Strip -->
   <div
-    :class="
-      tickerMode === 'dekat'
-        ? 'shrink-0 z-30 bg-lvl3/15 border-b border-lvl3/25 text-lvl3 transition-colors'
-        : 'shrink-0 z-30 bg-lvl3/[0.08] border-b border-lvl3/15 text-lvl3 transition-colors'
-    "
+    class="relative h-8 shrink-0 z-30 bg-[#F7EFE6] border-b border-[#E7D8C9] text-ink"
     @mouseenter="tickerHover = true"
     @mouseleave="tickerHover = false"
   >
-    <div class="px-3.5 sm:px-5 py-1.5 flex items-center justify-between gap-2.5 text-xs">
+    <div class="h-full px-3.5 md:px-5 flex items-center justify-between gap-2 text-[13px]">
       <button
         type="button"
-        class="flex-1 min-w-0 text-left flex items-center gap-2 hover:underline decoration-lvl3/50 underline-offset-2 focus:outline-none overflow-hidden cursor-pointer"
-        title="Klik untuk melihat gunung api ini di peta"
+        class="flex-1 min-w-0 text-left flex items-center gap-2 hover:underline decoration-lvl3/50 underline-offset-2 focus-visible:outline-2 focus-visible:outline-basalt rounded overflow-hidden cursor-pointer"
+        title="Klik untuk membuka detail gunung api ini"
         @click="handleTickerClick"
       >
-        <span
-          class="inline-flex items-center px-2 py-0.5 rounded-md font-mono text-[10px] font-bold bg-lvl3 text-white shrink-0"
-        >
-          {{ tickerMode === 'dekat' ? 'SIAGA · DEKAT' : activeTickerItem?.badge || 'SIAGA · L3' }}
+        <span :class="['font-bold shrink-0 text-[12px] tracking-tight', statusTextClass]">
+          {{ activeTickerItem?.badge || 'SIAGA III' }}
         </span>
-        <span v-if="tickerMode === 'dekat'" class="font-medium text-ink truncate">
-          <strong>12 km dari G. {{ store.volcanoes[0]?.ga_nama_gapi }}</strong>
-          ({{ store.volcanoes[0]?.levelName }}) · Radius {{ store.volcanoes[0]?.radiusKm }} km ·
-          <strong>Di luar radius</strong>
-        </span>
-        <span v-else-if="activeTickerItem" class="font-medium text-ink truncate">
-          <strong>{{ activeTickerItem.name }}</strong>{{ activeTickerItem.rest }}
+        <span v-if="activeTickerItem" class="truncate text-ink">
+          <strong class="font-semibold">{{ activeTickerItem.name }}</strong
+          ><span class="text-slatex">{{ activeTickerItem.rest }}</span>
         </span>
       </button>
 
-      <div class="flex items-center gap-1.5 shrink-0">
-        <div
-          class="inline-flex items-center bg-white/95 border border-lvl3/20 rounded-lg p-0.5 text-[10px] font-semibold"
-        >
+      <div class="flex items-center gap-1 shrink-0">
+        <!-- Scope Filter Icon Button (Nasional / Sekitar Saya) -->
+        <div class="relative">
           <button
             type="button"
-            :class="
-              tickerMode === 'jauh'
-                ? 'px-2 py-0.5 rounded-md bg-lvl3 text-white transition-colors cursor-pointer'
-                : 'px-2 py-0.5 rounded-md text-lvl3 hover:bg-lvl3/10 transition-colors cursor-pointer'
+            aria-label="Filter cakupan pita notifikasi (Nasional atau Sekitar Saya)"
+            :title="
+              tickerMode === 'dekat'
+                ? 'Cakupan aktif: Sekitar Saya (≤50 km)'
+                : 'Cakupan aktif: Nasional'
             "
-            @click="tickerMode = 'jauh'"
-          >
-            Nasional
-          </button>
-          <button
-            type="button"
+            class="w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer"
             :class="
               tickerMode === 'dekat'
-                ? 'px-2 py-0.5 rounded-md bg-lvl3 text-white transition-colors cursor-pointer'
-                : 'px-2 py-0.5 rounded-md text-lvl3 hover:bg-lvl3/10 transition-colors cursor-pointer'
+                ? 'bg-basalt text-white'
+                : 'bg-white/90 border border-[#E2D2C2] text-slatex hover:text-ink'
             "
-            @click="tickerMode = 'dekat'"
+            @click="showFilterPopover = !showFilterPopover"
           >
-            Sekitar (≤50 km)
+            <span class="ms-icon !text-[15px]" aria-hidden="true">tune</span>
           </button>
+
+          <div
+            v-if="showFilterPopover"
+            class="absolute right-0 top-8 w-44 bg-white border border-hairline rounded-[14px] shadow-float py-1 z-50 text-[13px]"
+          >
+            <button
+              type="button"
+              class="w-full text-left px-3 py-1.5 flex items-center justify-between hover:bg-paper cursor-pointer"
+              :class="tickerMode === 'jauh' ? 'text-basalt font-semibold' : 'text-ink'"
+              @click="setMode('jauh')"
+            >
+              <span>Nasional</span>
+              <span v-if="tickerMode === 'jauh'" class="ms-icon !text-[16px]" aria-hidden="true">
+                check
+              </span>
+            </button>
+            <button
+              type="button"
+              class="w-full text-left px-3 py-1.5 flex items-center justify-between hover:bg-paper cursor-pointer"
+              :class="tickerMode === 'dekat' ? 'text-basalt font-semibold' : 'text-ink'"
+              @click="setMode('dekat')"
+            >
+              <span>Sekitar Saya (≤50 km)</span>
+              <span v-if="tickerMode === 'dekat'" class="ms-icon !text-[16px]" aria-hidden="true">
+                check
+              </span>
+            </button>
+          </div>
         </div>
 
-        <div v-if="tickerMode === 'jauh'" class="flex items-center gap-1">
-          <span class="font-mono tabular-nums text-[10px] text-lvl3 font-semibold px-0.5">
-            {{ (tickerIdx % Math.max(1, tickerItems.length)) + 1 }}/{{ tickerItems.length }}
+        <span
+          v-if="tickerItems.length > 0"
+          class="tabular-nums text-[12px] text-slatex font-medium px-1"
+        >
+          {{ (tickerIdx % Math.max(1, tickerItems.length)) + 1 }}/{{ tickerItems.length }}
+        </span>
+
+        <button
+          type="button"
+          aria-label="Notifikasi sebelumnya"
+          title="Sebelumnya"
+          class="hidden sm:flex w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
+          @click="prevTicker"
+        >
+          <span class="ms-icon !text-[16px]" aria-hidden="true">chevron_left</span>
+        </button>
+
+        <button
+          type="button"
+          aria-label="Notifikasi berikutnya"
+          title="Berikutnya"
+          class="hidden sm:flex w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
+          @click="nextTicker"
+        >
+          <span class="ms-icon !text-[16px]" aria-hidden="true">chevron_right</span>
+        </button>
+
+        <button
+          type="button"
+          :aria-label="tickerPaused ? 'Lanjutkan rotasi notifikasi' : 'Jeda rotasi notifikasi'"
+          :title="tickerPaused ? 'Lanjutkan' : 'Jeda'"
+          class="w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink flex items-center justify-center cursor-pointer"
+          @click="tickerPaused = !tickerPaused"
+        >
+          <span class="ms-icon !text-[15px]" aria-hidden="true">
+            {{ tickerPaused ? 'play_arrow' : 'pause' }}
           </span>
-          <button
-            type="button"
-            aria-label="Sebelumnya"
-            class="w-6 h-6 rounded-md bg-white border border-lvl3/20 hover:bg-lvl3/10 text-lvl3 flex items-center justify-center cursor-pointer"
-            @click="prevTicker"
-          >
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="m15 18-6-6 6-6" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            aria-label="Berikutnya"
-            class="w-6 h-6 rounded-md bg-white border border-lvl3/20 hover:bg-lvl3/10 text-lvl3 flex items-center justify-center cursor-pointer"
-            @click="nextTicker"
-          >
-            <svg class="w-3 h-3" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4">
-              <path d="m9 18 6-6-6-6" />
-            </svg>
-          </button>
-          <button
-            type="button"
-            class="h-6 px-2 rounded-md bg-white border border-lvl3/20 text-[10px] font-semibold hover:bg-lvl3/10 text-lvl3 cursor-pointer"
-            @click="tickerPaused = !tickerPaused"
-          >
-            {{ tickerPaused ? 'Lanjut' : 'Jeda' }}
-          </button>
-        </div>
+        </button>
       </div>
     </div>
   </div>

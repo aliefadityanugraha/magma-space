@@ -24,13 +24,96 @@ const WIND_DIR_DEGREES = [
 
 function toText(value, fallback = '') {
   if (value === undefined || value === null) return fallback
-  return String(value).trim() || fallback
+  return String(value).replace(/\s+/g, ' ').trim() || fallback
+}
+
+/**
+ * Membersihkan nama pelapor yang terduplikasi/menempel dari API (mis. "Tri MujiyantoTri Mujiyanto").
+ */
+function sanitizePersonName(value) {
+  const clean = toText(value)
+  if (!clean) return ''
+  // API MAGMA kadang memisahkan beberapa pelapor dengan '#' atau mengulang nama yang sama
+  const hashParts = clean
+    .split(/[#;]+/)
+    .map((p) => {
+      const t = p.trim()
+      const dupMatch = t.match(/^(.{3,}?)\s*\1$/i)
+      return dupMatch ? dupMatch[1].trim() : t
+    })
+    .filter(Boolean)
+  if (hashParts.length > 0) {
+    return [...new Set(hashParts)].join(', ')
+  }
+  const dupMatch = clean.match(/^(.{3,}?)\s*\1$/i)
+  return dupMatch ? dupMatch[1].trim() : clean
+}
+
+/**
+ * Merapikan arah mata angin gabungan pada label UI non-rekomendasi (mis. "BaratLaut" -> "Barat Laut").
+ */
+function formatCardinalSpacing(value) {
+  const clean = toText(value)
+  if (!clean) return ''
+  return clean
+    .replace(/\bBaratLaut\b/g, 'Barat Laut')
+    .replace(/\bBaratDaya\b/g, 'Barat Daya')
+    .replace(/\bTimurLaut\b/g, 'Timur Laut')
 }
 
 function toNumber(value) {
   if (value === undefined || value === null || value === '') return null
-  const num = Number(value)
+  const normalized = typeof value === 'string' ? value.trim().replace(',', '.') : value
+  const num = Number(normalized)
   return Number.isFinite(num) ? num : null
+}
+
+function decimalPrecision(value) {
+  if (value === undefined || value === null || value === '') return -1
+  const s = String(value).trim().replace(',', '.')
+  const dot = s.indexOf('.')
+  return dot === -1 ? 0 : s.length - dot - 1
+}
+
+/**
+ * Memilih koordinat resmi berpresisi tertinggi dari respons LIVE API MAGMA (volcano/list vs volcano/var),
+ * tanpa pembulatan dan memvalidasi rentang Indonesia (lat: -12..7, lng: 94..142) agar tidak tertukar.
+ */
+function pickOfficialCoordPair(listLat, listLng, varLat, varLng, fbLat, fbLng) {
+  const candidates = [
+    { lat: listLat, lng: listLng, live: true },
+    { lat: varLat, lng: varLng, live: true },
+    { lat: fbLat, lng: fbLng, live: false },
+  ]
+
+  const normalizePair = (rawLat, rawLng) => {
+    let lat = toNumber(rawLat)
+    let lng = toNumber(rawLng)
+    if (lat === null || lng === null) return null
+    // Guard jika lat/lng tertukar
+    if (lat > 90 && lng >= -15 && lng <= 15) {
+      ;[lat, lng] = [lng, lat]
+    }
+    if (lat < -12 || lat > 7 || lng < 94 || lng > 142) return null
+    return {
+      lat,
+      lng,
+      precision: decimalPrecision(rawLat) + decimalPrecision(rawLng),
+    }
+  }
+
+  // Prioritaskan pasangan LIVE dengan presisi desimal tertinggi (jangan pernah timpa live dengan fallback)
+  let bestLive = null
+  for (const c of candidates.filter((x) => x.live)) {
+    const parsed = normalizePair(c.lat, c.lng)
+    if (parsed && (!bestLive || parsed.precision > bestLive.precision)) {
+      bestLive = parsed
+    }
+  }
+  if (bestLive) return { lat: bestLive.lat, lng: bestLive.lng }
+
+  const fbParsed = normalizePair(fbLat, fbLng)
+  return fbParsed ? { lat: fbParsed.lat, lng: fbParsed.lng } : { lat: null, lng: null }
 }
 
 /**
@@ -52,6 +135,60 @@ export function decodeHtmlEntities(text) {
     .replace(/&nbsp;/gi, ' ')
     .replace(/&#(\d+);/g, (_, code) => String.fromCharCode(Number(code)))
     .replace(/&#x([0-9a-f]+);/gi, (_, hex) => String.fromCharCode(parseInt(hex, 16)))
+}
+
+export function stripHtmlToText(html) {
+  const decoded = decodeHtmlEntities(html)
+  if (!decoded) return ''
+  return decoded
+    .replace(/<\s*br\s*\/?>/gi, '\n')
+    .replace(/<\/\s*(p|div|li|h[1-6])\s*>/gi, '\n')
+    .replace(/<[^>]+>/g, '')
+    .replace(/[ \t]+\n/g, '\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+}
+
+function calcHaversineKm(lat1, lng1, lat2, lng2) {
+  const R = 6371
+  const toR = (d) => (d * Math.PI) / 180
+  const dLat = toR(lat2 - lat1)
+  const dLng = toR(lng2 - lng1)
+  const a =
+    Math.sin(dLat / 2) ** 2 +
+    Math.cos(toR(lat1)) * Math.cos(toR(lat2)) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)))
+}
+
+export function enrichEarthquakesWithNearestVolcano(earthquakes = [], volcanoes = []) {
+  if (!Array.isArray(earthquakes) || !earthquakes.length) return []
+  const validVols = (volcanoes || []).filter(
+    (v) => Number.isFinite(v?.ga_lat_gapi) && Number.isFinite(v?.ga_lon_gapi),
+  )
+  return earthquakes.map((eq) => {
+    if (!Number.isFinite(eq.lat) || !Number.isFinite(eq.lng) || !validVols.length) {
+      return { ...eq, nearestVolcano: null }
+    }
+    let best = null
+    let bestDist = Infinity
+    for (const v of validVols) {
+      const d = calcHaversineKm(eq.lat, eq.lng, v.ga_lat_gapi, v.ga_lon_gapi)
+      if (d < bestDist) {
+        bestDist = d
+        best = v
+      }
+    }
+    return {
+      ...eq,
+      nearestVolcano: best
+        ? {
+            code: best.ga_code,
+            name: best.ga_nama_gapi,
+            distanceKm: Math.round(bestDist),
+          }
+        : null,
+    }
+  })
 }
 
 /**
@@ -177,7 +314,7 @@ export function mergeVolcanoListAndVar(listRaw, varRaw, fallbackVolcanoes = []) 
         ? {
             noticenumber: toText(laporanRaw.noticenumber),
             tanggal: toText(laporanRaw.tanggal),
-            dibuat_oleh: toText(laporanRaw.dibuat_oleh),
+            dibuat_oleh: sanitizePersonName(laporanRaw.dibuat_oleh),
             visual: {
               deskripsi: decodeHtmlEntities(laporanRaw.visual?.deskripsi || ''),
               lainnya: decodeHtmlEntities(laporanRaw.visual?.lainnya || 'NIHIL'),
@@ -194,7 +331,24 @@ export function mergeVolcanoListAndVar(listRaw, varRaw, fallbackVolcanoes = []) 
             // Teks rekomendasi resmi PVMBG dipertahankan utuh tanpa pemotongan/modifikasi
             rekomendasi: rekomendasiAsli,
           }
-        : fb.laporan_terakhir || null
+        : fb.laporan_terakhir || {
+            noticenumber: '',
+            tanggal: '',
+            dibuat_oleh: '',
+            visual: { deskripsi: '', lainnya: 'NIHIL', foto: null },
+            klimatologi: { deskripsi: '' },
+            gempa: { deskripsi: [] },
+            rekomendasi: '',
+          }
+
+      const coordPair = pickOfficialCoordPair(
+        item.ga_lat_gapi,
+        item.ga_lon_gapi,
+        varEntry?.gunung_api?.koordinat?.latitude,
+        varEntry?.gunung_api?.koordinat?.longitude,
+        fb.ga_lat_gapi,
+        fb.ga_lon_gapi,
+      )
 
       return {
         ...fb,
@@ -202,18 +356,26 @@ export function mergeVolcanoListAndVar(listRaw, varRaw, fallbackVolcanoes = []) 
         ga_nama_gapi: toText(item.ga_nama_gapi || varEntry?.gunung_api?.nama || fb.ga_nama_gapi, code),
         ga_kab_gapi: toText(item.ga_kab_gapi || fb.ga_kab_gapi),
         ga_prov_gapi: toText(item.ga_prov_gapi || fb.ga_prov_gapi),
-        ga_elev_gapi: toNumber(item.ga_elev_gapi ?? varEntry?.gunung_api?.elevation ?? fb.ga_elev_gapi),
-        ga_lat_gapi: toNumber(
-          item.ga_lat_gapi ?? varEntry?.gunung_api?.koordinat?.latitude ?? fb.ga_lat_gapi,
-        ),
-        ga_lon_gapi: toNumber(
-          item.ga_lon_gapi ?? varEntry?.gunung_api?.koordinat?.longitude ?? fb.ga_lon_gapi,
-        ),
+        ga_elev_gapi: toNumber(item.ga_elev_gapi ?? varEntry?.gunung_api?.elevation ?? fb.ga_elev_gapi) ?? 0,
+        ga_lat_gapi: coordPair.lat,
+        ga_lon_gapi: coordPair.lng,
         ga_status: statusNum,
         levelName: LEVEL_NAMES[statusNum] || 'Level I (Normal)',
         since: toText(item.since?.date || item.since || fb.since),
         has_vona: Boolean(item.has_vona ?? fb.has_vona ?? false),
-        radiusKm: extractedRadius ?? fb.radiusKm ?? (statusNum >= 3 ? 3 : statusNum === 2 ? 2 : 1),
+        vonaCode: toText(fb.vonaCode),
+        sectorNote: toText(fb.sectorNote),
+        distanceFromUser: toText(fb.distanceFromUser),
+        weatherShort: toText(fb.weatherShort),
+        tempShort: toText(fb.tempShort),
+        fogShort: toText(fb.fogShort),
+        profile: toText(fb.profile),
+        regionalLesson: toText(fb.regionalLesson),
+        hazards: Array.isArray(fb.hazards) ? fb.hazards : [],
+        eruptionHistory: Array.isArray(fb.eruptionHistory) ? fb.eruptionHistory : [],
+        hoaxAlerts: Array.isArray(fb.hoaxAlerts) ? fb.hoaxAlerts : [],
+        // Ekstrak murni dari teks rekomendasi VAR; jangan mengarang angka default bila tidak disebutkan
+        radiusKm: extractedRadius ?? fb.radiusKm ?? null,
         windDirLabel: windInfo.windDirLabel || fb.windDirLabel || 'Variatif',
         windDeg: windInfo.windDeg ?? fb.windDeg ?? 180,
         laporan_terakhir,
@@ -250,18 +412,26 @@ export function adaptVolcanoList(raw) {
 export function adaptVenItem(raw) {
   const item = extractObject(raw)
   if (!item) return null
+  const dateStr = `${toText(item.local_date)} ${toText(item.local_time)} ${toText(item.time_zone)}`.trim()
+  const summary = decodeHtmlEntities(item.deskripsi?.visual || item.deskripsi?.instrumental || '')
   return {
     id: `ven-${toText(item.id)}`,
-    type: 'eruption',
+    type: 'ven',
+    badge: 'LETUSAN (VEN)',
+    bg: '#FEF3F2',
+    color: '#B42318',
     title: `Letusan ${toText(item.nama_gunung_api, item.code_ga)}`,
+    volCode: toText(item.code_ga).toUpperCase(),
     volcanoCode: toText(item.code_ga).toUpperCase(),
     volcanoName: toText(item.nama_gunung_api),
     level: normalizeLevel(item.tingkat_aktivitas),
     lat: toNumber(item.latitude),
     lng: toNumber(item.longitude),
-    date: `${toText(item.local_date)} ${toText(item.local_time)} ${toText(item.time_zone)}`.trim(),
+    date: dateStr,
+    time: dateStr,
     isoDatetime: toText(item.iso_datetime),
-    summary: decodeHtmlEntities(item.deskripsi?.visual || item.deskripsi?.instrumental || ''),
+    summary,
+    detail: summary,
   }
 }
 
@@ -291,6 +461,87 @@ export function adaptVonaList(raw) {
   return extractCollection(raw).map(adaptVonaItem).filter(Boolean)
 }
 
+/**
+ * Menormalisasi respons GET /api/v2/volcano/visual (CCTV / IRCAM / Thermal resmi PVMBG).
+ */
+export function adaptVolcanoVisualList(raw) {
+  const list = Array.isArray(raw?.data?.data)
+    ? raw.data.data
+    : Array.isArray(raw?.data)
+      ? raw.data
+      : Array.isArray(raw)
+        ? raw
+        : []
+
+  return list
+    .map((item) => {
+      if (!item || typeof item !== 'object') return null
+      const urls = Array.isArray(item.urls)
+        ? item.urls.filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+        : []
+      if (!urls.length) return null
+      const station = toText(item.station, 'Pos')
+      const sensor = toText(item.sensor, 'CCTV').toUpperCase()
+      return {
+        id: toText(item.id, `${item.volcano_code}-${station}-${sensor}`),
+        volcanoCode: toText(item.volcano_code).toUpperCase(),
+        volcanoName: toText(item.volcano_name),
+        station,
+        sensor,
+        label: `${station} · ${sensor}`,
+        capturedAt: toText(item.captured_at),
+        url: urls[0].trim(),
+        urls,
+        sourceType: 'cctv',
+      }
+    })
+    .filter(Boolean)
+}
+
+/**
+ * Menormalisasi respons GET /api/v2/volcano/var/:code untuk linimasa Rekam Jejak VAR (maks 5 entri).
+ */
+export function adaptVarHistoryList(raw) {
+  const list = extractCollection(raw)
+  return list
+    .slice(0, 5)
+    .map((entry) => {
+      const lap = entry?.laporan_terakhir || entry
+      if (!lap || typeof lap !== 'object') return null
+      const notice = toText(lap.noticenumber)
+      const tanggal = toText(lap.tanggal)
+      const statusNum = normalizeStatusNumber(entry?.gunung_api?.status ?? lap.status ?? 1)
+      let timeLabel = ''
+      const digits = notice.replace(/^\D+/, '')
+      if (digits.length >= 12) {
+        timeLabel = `${digits.slice(8, 10)}:${digits.slice(10, 12)} WIB`
+      }
+      const datePretty = tanggal
+        ? (() => {
+            const d = new Date(tanggal)
+            if (Number.isNaN(d.getTime())) return tanggal
+            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+          })()
+        : ''
+      const visualDesc = decodeHtmlEntities(lap.visual?.deskripsi || '').trim()
+      const seismicArr = Array.isArray(lap.gempa?.deskripsi) ? lap.gempa.deskripsi : []
+      const seismicSummary = seismicArr.length
+        ? `${seismicArr.length} jenis kegempaan terekam`
+        : ''
+      const note =
+        visualDesc || seismicSummary || decodeHtmlEntities(lap.visual?.lainnya || '') || 'Laporan rutin pos pengamatan.'
+      return {
+        noticeNumber: notice,
+        date: [datePretty, timeLabel].filter(Boolean).join(' · ') || tanggal || '-',
+        status: `L${statusNum}`,
+        levelNum: statusNum,
+        note,
+        photo: toText(lap.visual?.foto || entry?.share?.photo),
+      }
+    })
+    .filter(Boolean)
+}
+
 export function adaptPressReleaseItem(raw) {
   const item = extractObject(raw)
   if (!item) return null
@@ -317,27 +568,71 @@ export function adaptEarthquakeItem(raw) {
   if (!item) return null
 
   const mag = toNumber(item.magnitude ?? item.mag)
+  const depthKm = toNumber(item.kedalaman ?? item.depth_km ?? item.depth)
+  const lat = toNumber(item.latitude ?? item.lat)
+  const lng = toNumber(item.longitude ?? item.lng ?? item.lon)
   const intensity = toText(item.intensitas)
-  const region = toText(item.lokasi ?? item.kota_terdekat ?? item.region ?? item.wilayah)
+  const keterangan = formatCardinalSpacing(
+    item.lokasi ?? item.region ?? item.wilayah ?? item.kota_terdekat,
+  )
+  const area = formatCardinalSpacing(
+    item.kota_terdekat ?? item.lokasi ?? item.judul ?? item.region ?? 'Wilayah Indonesia',
+  )
+
+  const dateStr = toText(
+    item.local_datetime
+      ? `${item.local_datetime} ${item.time_zone || item.zone || 'WIB'}`.trim()
+      : item.date || item.occurred_at,
+  )
+
+  const descClean = stripHtmlToText(item.deskripsi ?? item.summary ?? item.description ?? '')
+  const recClean = stripHtmlToText(item.rekomendasi ?? '')
+  const analysisParts = [descClean, recClean].filter(Boolean)
+  const geologicalAnalysis = analysisParts.length ? analysisParts.join('\n\n') : null
+
+  const tsunamiPotential = Boolean(
+    item.berpotensi_tsunami ?? item.tsunami_potential ?? item.tsunamiPotential ?? false,
+  )
+  const tsunamiStatus = tsunamiPotential
+    ? 'Berpotensi tsunami — ikuti arahan resmi BMKG & PVMBG.'
+    : 'Tidak berpotensi tsunami.'
+
+  const magColor =
+    mag !== null && mag >= 6.0 ? '#B42318' : mag !== null && mag >= 5.0 ? '#D97706' : '#0284C7'
+  const magBg =
+    mag !== null && mag >= 6.0 ? '#FEF3F2' : mag !== null && mag >= 5.0 ? '#FFFBEB' : '#F0F9FF'
 
   return {
     id: `eq-${toText(item.id ?? item.event_id)}`,
     type: 'quake',
-    title: toText(item.judul ?? item.title ?? region, 'Gempa Bumi'),
-    region,
+    badge: mag !== null ? `GEMPA M${mag}` : 'GEMPA BUMI',
+    bg: magBg,
+    color: magColor,
+    title: toText(item.judul ?? item.title ?? (mag !== null ? `M ${mag} · ${area}` : area), 'Gempa Bumi'),
+    area,
+    lokasi: area,
+    keterangan: keterangan || area,
+    wilayah: keterangan || area,
+    region: keterangan || area,
     magnitude: mag,
-    depthKm: toNumber(item.kedalaman ?? item.depth_km ?? item.depth),
+    depthKm,
     intensity,
-    tsunamiPotential: Boolean(item.berpotensi_tsunami ?? item.tsunami_potential ?? item.tsunamiPotential ?? false),
+    tsunamiPotential,
+    tsunamiStatus,
+    geologicalAnalysis,
     level: normalizeLevel(item.level ?? item.status),
-    summary: decodeHtmlEntities(item.deskripsi ?? item.summary ?? item.description ?? item.potensi),
-    recommendation: decodeHtmlEntities(item.rekomendasi),
-    lat: toNumber(item.latitude ?? item.lat),
-    lng: toNumber(item.longitude ?? item.lng ?? item.lon),
-    latitude: toNumber(item.latitude ?? item.lat),
-    longitude: toNumber(item.longitude ?? item.lng ?? item.lon),
-    date: toText(item.local_datetime ? `${item.local_datetime} ${item.time_zone || ''}`.trim() : item.occurred_at),
-    occurredAt: toText(item.local_datetime ?? item.occurred_at ?? item.occurredAt ?? item.datetime),
+    summary: descClean || keterangan || area,
+    detail: keterangan || descClean || area,
+    recommendation: recClean,
+    lat,
+    lng,
+    latitude: lat,
+    longitude: lng,
+    datetime: dateStr,
+    date: dateStr,
+    time: dateStr,
+    occurredAt: toText(item.local_datetime ?? item.date ?? item.occurred_at ?? item.datetime),
+    nearestVolcano: null,
   }
 }
 
@@ -345,35 +640,183 @@ export function adaptEarthquakeList(raw) {
   return extractCollection(raw).map(adaptEarthquakeItem).filter(Boolean)
 }
 
+function formatTitleCaseRegion(raw) {
+  const s = toText(raw).replace(/\s+/g, ' ').trim()
+  if (!s) return ''
+  const upperWords = new Set(['DKI', 'DIY', 'NTB', 'NTT', 'II', 'III', 'IV'])
+  return s
+    .split(' ')
+    .map((word) => {
+      const clean = word.toUpperCase()
+      if (clean === 'KABUPATEN') return 'Kab.'
+      if (clean === 'KOTA') return 'Kota'
+      if (upperWords.has(clean)) return clean
+      return clean.charAt(0) + clean.slice(1).toLowerCase()
+    })
+    .join(' ')
+}
+
+function formatLandslideDateParts(rawDatetime, tz = 'WIB') {
+  const clean = toText(rawDatetime)
+  if (!clean) return { datetime: '', shortDate: '' }
+  const normalized = clean.includes('T') ? clean : clean.replace(' ', 'T')
+  const d = new Date(normalized)
+  if (Number.isNaN(d.getTime())) {
+    return {
+      datetime: tz && !clean.includes(tz) ? `${clean} ${tz}`.trim() : clean,
+      shortDate: clean.split(' ')[0] || clean,
+    }
+  }
+  const shortDate = d.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  })
+  const hasTime = /\d{2}:\d{2}/.test(clean)
+  if (!hasTime) return { datetime: shortDate, shortDate }
+  const timeStr = d.toLocaleTimeString('id-ID', {
+    hour: '2-digit',
+    minute: '2-digit',
+  })
+  return {
+    datetime: `${shortDate}, ${timeStr} ${tz || 'WIB'}`.trim(),
+    shortDate,
+  }
+}
+
+function detectLandslideCategory(title, rawCategory) {
+  const explicit = toText(rawCategory)
+  if (explicit) return explicit
+  const t = String(title || '').toLowerCase()
+  if (/relokasi|huntap/.test(t)) return 'Pemeriksaan Lahan Relokasi'
+  if (/penyelidikan|kajian/.test(t)) return 'Penyelidikan Geologi'
+  if (/tanggapan|kejadian|longsor|gerakan tanah/.test(t)) return 'Tanggapan Kejadian'
+  return 'Laporan Gerakan Tanah'
+}
+
+function trimCleanWords(text, maxLen = 45) {
+  const s = toText(text).replace(/\s+/g, ' ').trim()
+  if (s.length <= maxLen) return s
+  const cut = s.slice(0, maxLen)
+  const lastSpace = cut.lastIndexOf(' ')
+  return (lastSpace > 18 ? cut.slice(0, lastSpace) : cut).trim()
+}
+
 export function adaptLandslideItem(raw) {
   const item = extractObject(raw)
   if (!item) return null
 
-  const regionParts = [item.kelurahan, item.kecamatan, item.kabupaten_kota, item.provinsi]
-    .map((p) => toText(p))
-    .filter(Boolean)
+  const rawId = toText(item.id ?? item.report_id)
+  const title = toText(
+    item.judul ?? item.title ?? item.location ?? item.lokasi,
+    'Laporan Gerakan Tanah',
+  )
+    .replace(/\s+/g, ' ')
+    .trim()
+
+  const village = formatTitleCaseRegion(item.kelurahan)
+  const district = formatTitleCaseRegion(item.kecamatan)
+  const regency = formatTitleCaseRegion(item.kabupaten_kota)
+  const province = formatTitleCaseRegion(item.provinsi)
+
+  const shortLocParts = [district ? `Kec. ${district}` : '', regency].filter(Boolean)
+  const shortLocation =
+    shortLocParts.join(', ') ||
+    [regency, province].filter(Boolean).join(', ') ||
+    trimCleanWords(title, 45)
+
+  const regionParts = [village, district ? `Kec. ${district}` : '', regency, province].filter(Boolean)
+  const { datetime, shortDate } = formatLandslideDateParts(
+    item.local_datetime ?? item.iso_datetime ?? item.updated_at,
+    toText(item.time_zone, 'WIB'),
+  )
+
+  const description = stripHtmlToText(item.deskripsi ?? item.summary ?? item.description ?? '')
+  const geologicalCondition = stripHtmlToText(item.kerentanan ?? item.kondisi_geologi ?? '')
+  const impact = stripHtmlToText(item.dampak ?? '')
+  const recommendations = stripHtmlToText(
+    Array.isArray(item.rekomendasi) ? item.rekomendasi.join('\n') : (item.rekomendasi ?? ''),
+  )
+  const photoUrl = toText(item.thumbnail ?? item.foto_sosialisasi ?? '')
+  const photos = [
+    photoUrl,
+    ...(Array.isArray(item.foto_kejadian) ? item.foto_kejadian : []),
+  ].filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+
+  const lat = toNumber(item.latitude ?? item.lat)
+  const lng = toNumber(item.longitude ?? item.lng ?? item.lon)
 
   return {
-    id: `ls-${toText(item.id ?? item.report_id)}`,
+    id: rawId ? `ls-${rawId}` : `ls-${lat ?? 'x'}-${lng ?? 'y'}`,
+    rawId,
     type: 'landslide',
-    title: toText(item.judul ?? item.title ?? item.location ?? item.lokasi, 'Gerakan Tanah'),
+    badge: 'GERAKAN TANAH',
+    bg: '#FEF3C7',
+    color: '#92400E',
+    title,
+    shortLocation,
+    village,
+    district,
+    regency,
+    province,
     region: regionParts.join(', ') || toText(item.region ?? item.province ?? item.wilayah),
-    vulnerability: toText(item.kerentanan),
+    category: detectLandslideCategory(title, item.kategori ?? item.category),
+    vulnerability: geologicalCondition,
+    geologicalCondition,
+    impact,
     level: normalizeLevel(item.kerentanan ?? item.level ?? item.risk_level ?? item.status),
-    summary: decodeHtmlEntities(item.deskripsi ?? item.summary ?? item.description ?? item.dampak),
-    recommendation: decodeHtmlEntities(item.rekomendasi),
-    reporter: toText(item.pelapor),
-    lat: toNumber(item.latitude ?? item.lat),
-    lng: toNumber(item.longitude ?? item.lng ?? item.lon),
-    latitude: toNumber(item.latitude ?? item.lat),
-    longitude: toNumber(item.longitude ?? item.lng ?? item.lon),
-    date: toText(item.local_datetime ? `${item.local_datetime} ${item.time_zone || ''}`.trim() : item.updated_at),
+    summary: description,
+    description,
+    detail: description || regionParts.join(', '),
+    recommendation: recommendations,
+    recommendations,
+    reportNumber: toText(item.nomor_surat ?? item.report_number),
+    reporter: toText(item.pelapor ?? item.author),
+    author: toText(item.pelapor ?? item.author),
+    photoUrl: /^https?:\/\//i.test(photoUrl) ? photoUrl : '',
+    photos: [...new Set(photos)],
+    shareUrl: toText(item.share?.url),
+    lat,
+    lng,
+    latitude: lat,
+    longitude: lng,
+    datetime,
+    shortDate,
+    date: datetime,
+    time: datetime,
     updatedAt: toText(item.local_datetime ?? item.updated_at ?? item.updatedAt ?? item.reported_at),
   }
 }
 
 export function adaptLandslideList(raw) {
   return extractCollection(raw).map(adaptLandslideItem).filter(Boolean)
+}
+
+export function adaptLandslideDetail(raw) {
+  const obj = extractObject(raw)
+  if (!obj) return null
+  const lap = obj.laporan && typeof obj.laporan === 'object' ? obj.laporan : obj
+  const description = stripHtmlToText(lap.deskripsi ?? '')
+  const recommendations = stripHtmlToText(
+    Array.isArray(obj.rekomendasi)
+      ? obj.rekomendasi.join('\n')
+      : (obj.rekomendasi ?? lap.rekomendasi ?? ''),
+  )
+  const photoCandidates = [
+    lap.foto_sosialisasi,
+    ...(Array.isArray(lap.foto_kejadian) ? lap.foto_kejadian : []),
+  ].filter((u) => typeof u === 'string' && /^https?:\/\//i.test(u.trim()))
+
+  return {
+    rawId: toText(lap.id),
+    title: toText(lap.judul).replace(/\s+/g, ' ').trim(),
+    author: toText(lap.pelapor),
+    updatedAtNarrative: toText(lap.updated_at),
+    description,
+    recommendations,
+    photos: [...new Set(photoCandidates.map((u) => u.trim()))],
+    shareUrl: toText(obj.share?.url),
+  }
 }
 
 export function adaptDashboardStatistics(raw) {

@@ -10,8 +10,8 @@ const route = useRoute()
   <div
     :class="
       route.meta?.fullWidth
-        ? 'h-screen flex flex-col overflow-hidden bg-[#E6ECEB] text-ink font-sans'
-        : 'min-h-screen flex flex-col bg-paper text-ink font-sans'
+        ? 'h-screen h-[100dvh] flex flex-col overflow-hidden bg-[#F4F3EF] text-ink font-sans'
+        : 'min-h-screen min-h-[100dvh] flex flex-col bg-paper text-ink font-sans'
     "
   >
     <AppNavbar />

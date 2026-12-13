@@ -40,3 +40,26 @@ npm run dev
 ```sh
 npm run build
 ```
+
+## Sumber Data, Basemap & Lisensi Komponen
+
+### Sumber Data Kebencanaan Resmi
+- **MAGMA Indonesia, PVMBG (Badan Geologi — Kementerian ESDM)**:
+  - Data aktivitas gunung api, laporan VAR, VEN, VONA, gempa bumi & tsunami, gerakan tanah, visual/CCTV resmi, serta kesadaran lokasi publik melalui **MAGMA OPEN API v2** (menggunakan cache lokal TTL 10 menit, tanpa polling otomatis, dan tanpa menyimpan secret key di frontend).
+  - Layer poligon kebencanaan resmi melalui **WMS PVMBG (`pmbgi:*`)** (`KRB_GA_2023_KSP`, `ga_rek`, `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`).
+- **Penafian:** *Aplikasi ini bukan kanal peringatan resmi PVMBG.* Seluruh informasi disajikan sebagai media informasi dan edukasi kesiapsiagaan berdasarkan rujukan resmi `magma.esdm.go.id`.
+
+### Peta Dasar (Basemap)
+1. **Esri World Imagery (Satelit — Default)** — Esri Terms of Use (layanan publik gratis dengan atribusi: `© Esri, Maxar, Earthstar Geographics`).
+2. **OpenTopoMap (Topografi)** — Lisensi **CC-BY-SA** (`© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors`, dikunci pada `maxNativeZoom: 15`).
+3. **OpenStreetMap (OSM)** — Lisensi **ODbL** (`© OpenStreetMap contributors (ODbL)`).
+
+### Library & Ikon Open-Source
+- **Vue 3** (`^3.5.13`) — MIT License
+- **Vue Router** (`^4.5.0`) — MIT License
+- **Pinia** (`^2.3.1`) — MIT License
+- **Leaflet** (`^1.9.4`) — BSD-2-Clause License
+- **Tailwind CSS** (`^4.0.0`) — MIT License
+- **Axios** (`^1.7.9`) — MIT License
+- **Google Material Symbols** — Apache-2.0 License
+- **Komponen Responsif Internal (tanpa dependensi baru):** `useBreakpoint.js` (composable breakpoint mobile-first) & `BottomSheet.vue` (sheet 3 posisi dengan pointer drag, aksesibilitas keyboard, `100dvh`, dan safe-area inset).
