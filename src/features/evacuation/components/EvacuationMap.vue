@@ -2,6 +2,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
+import '@/features/information/styles/information.css'
 import EduIcon from '@/features/education/components/EduIcon.vue'
 import {
   WMS_PUBLIC_URL,
@@ -9,6 +10,10 @@ import {
   WMS_LAYER_LABELS,
   getWmsLegendUrl,
 } from '@/shared/api'
+import {
+  buildVolcanoMarkerIcon,
+  getVolcanoPinSize,
+} from '@/features/information/utils/mapMarkerIcons'
 
 const BASEMAP_STORAGE_KEY = 'petaSiagaBasemap'
 const VALID_BASEMAPS = new Set(['satellite', 'topo', 'osm'])
@@ -473,15 +478,19 @@ function renderVolcanoes() {
       }).addTo(volcanoLayer)
     }
 
-    const distTag = v.distKm !== null ? ` • ±${v.distKm} km` : ''
-    const icon = L.divIcon({
-      className: 'evac-volcano-marker',
-      iconSize: [24, 24],
-      iconAnchor: [12, 12],
-      html: `<div style="position:relative;width:24px;height:24px;display:flex;align-items:center;justify-content:center;">
-        <div style="width:0;height:0;border-left:10px solid transparent;border-right:10px solid transparent;border-bottom:18px solid ${color};filter:drop-shadow(0 2px 4px rgba(15,23,42,0.55));"></div>
-        <div style="position:absolute;top:22px;left:50%;transform:translateX(-50%);white-space:nowrap;background:rgba(15,23,42,0.86);color:#ffffff;padding:1px 7px;border-radius:9999px;font-size:10px;font-weight:700;border:1px solid rgba(255,255,255,0.28);box-shadow:0 2px 6px rgba(15,23,42,0.35);pointer-events:none;">${escapeHtml(v.name)}${isNearest ? distTag : ''}</div>
-      </div>`,
+    const isLowZoom = map ? map.getZoom() <= 6 : false
+    const pinSize = getVolcanoPinSize(level, isLowZoom, isNearest)
+    const distTag = v.distKm !== null ? ` · ±${v.distKm} km` : ''
+    const selectedLabelHtml = isNearest
+      ? `<span style="position:absolute;left:${pinSize + 8}px;top:50%;transform:translateY(-50%);background:#ffffff;border:1px solid #E2E0D8;color:#181A19;font:700 11.5px/1 'Plus Jakarta Sans',sans-serif;padding:4px 8px;border-radius:8px;box-shadow:0 3px 10px rgba(24,26,25,.16);white-space:nowrap;pointer-events:none;display:inline-flex;align-items:center;">${escapeHtml(v.name)}<span style="color:${color};font-family:'JetBrains Mono',monospace;font-size:10px;font-weight:700;margin-left:5px;padding-left:5px;border-left:1px solid #E2E0D8;">${distTag.replace(/^ · /, '')}</span></span>`
+      : ''
+
+    const icon = buildVolcanoMarkerIcon(L, {
+      status: level,
+      isLowZoom,
+      isSelected: isNearest,
+      hasRecentVen: level >= 3,
+      selectedLabelHtml,
     })
 
     const distLine =
@@ -531,6 +540,50 @@ function renderPeerLocations() {
   peerLayer.clearLayers()
   if (!Array.isArray(props.peerLocations) || !props.peerLocations.length) return
 
+  // Kumpulkan posisi layar marker yang sudah menempati label (dimulai dari Lokasi Saya di sisi 'top')
+  const placedLabels = []
+  const selfOrigin = props.userCoords || props.originCoords
+  if (
+    map &&
+    selfOrigin &&
+    Number.isFinite(Number(selfOrigin.lat)) &&
+    Number.isFinite(Number(selfOrigin.lng))
+  ) {
+    const pt = map.latLngToContainerPoint([Number(selfOrigin.lat), Number(selfOrigin.lng)])
+    placedLabels.push({ x: pt.x, y: pt.y, pos: 'top' })
+  }
+
+  const POS_OFFSETS = {
+    top: { dx: 0, dy: -26 },
+    bottom: { dx: 0, dy: 28 },
+    left: { dx: -72, dy: 0 },
+    right: { dx: 72, dy: 0 },
+  }
+  const CANDIDATE_POS = ['top', 'bottom', 'left', 'right']
+
+  function pickLabelPlacement(pt) {
+    if (!pt) return { labelPos: 'top', staggerPx: 0 }
+    for (const pos of CANDIDATE_POS) {
+      const off = POS_OFFSETS[pos]
+      const cx = pt.x + off.dx
+      const cy = pt.y + off.dy
+      const collides = placedLabels.some((other) => {
+        const oOff = POS_OFFSETS[other.pos] || POS_OFFSETS.top
+        const ox = other.x + oOff.dx
+        const oy = other.y + oOff.dy + (other.staggerPx || 0)
+        return Math.abs(cx - ox) < 118 && Math.abs(cy - oy) < 28
+      })
+      if (!collides) {
+        return { labelPos: pos, staggerPx: 0 }
+      }
+    }
+    // Jika 4 arah penuh di titik yang sangat padat, geser vertikal bertingkat di sisi bawah
+    const bottomCount = placedLabels.filter(
+      (o) => Math.abs(o.x - pt.x) < 118 && Math.abs(o.y - pt.y) < 60 && o.pos === 'bottom',
+    ).length
+    return { labelPos: 'bottom', staggerPx: (bottomCount + 1) * 24 }
+  }
+
   props.peerLocations.forEach((peer) => {
     const lat = Number(peer.lat)
     const lng = Number(peer.lng)
@@ -551,12 +604,20 @@ function renderPeerLocations() {
     const shortName = String(peer.displayName || 'Warga').trim().slice(0, 18)
     const pillLabel = status === 'SOS' ? `SOS • ${shortName}` : shortName
 
+    const screenPt = map ? map.latLngToContainerPoint([lat, lng]) : null
+    const { labelPos, staggerPx } = pickLabelPlacement(screenPt)
+    if (screenPt) {
+      placedLabels.push({ x: screenPt.x, y: screenPt.y, pos: labelPos, staggerPx })
+    }
+
     const marker = L.marker([lat, lng], {
       icon: createOriginMarkerIcon({
         label: pillLabel,
         color,
         pulse: status === 'SOS',
         glyph: status === 'SOS' ? '!' : 'P',
+        labelPos,
+        staggerPx,
       }),
       zIndexOffset: status === 'SOS' ? 820 : 650,
     })
@@ -568,15 +629,30 @@ function renderPeerLocations() {
   })
 }
 
-function createOriginMarkerIcon({ label, color, pulse = true, glyph = '●' }) {
+function createOriginMarkerIcon({
+  label,
+  color,
+  pulse = true,
+  glyph = '●',
+  labelPos = 'top',
+  staggerPx = 0,
+}) {
   const ring = pulse
     ? `<span class="evac-pulse-ring" style="border-color:${color};"></span>`
     : ''
+  let labelPosCss = `top:${-25 - staggerPx}px;left:50%;transform:translateX(-50%);`
+  if (labelPos === 'bottom') {
+    labelPosCss = `top:${30 + staggerPx}px;left:50%;transform:translateX(-50%);`
+  } else if (labelPos === 'left') {
+    labelPosCss = `top:50%;right:32px;transform:translateY(-50%);`
+  } else if (labelPos === 'right') {
+    labelPosCss = `top:50%;left:32px;transform:translateY(-50%);`
+  }
   return L.divIcon({
     className: 'evac-origin-marker',
     iconSize: [28, 28],
     iconAnchor: [14, 14],
-    html: `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">${ring}<div style="position:relative;z-index:2;width:20px;height:20px;border-radius:9999px;background:${color};border:3px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.38);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:800;font-size:9px;">${glyph}</div><div style="position:absolute;top:-25px;left:50%;transform:translateX(-50%);white-space:nowrap;background:${color};color:#ffffff;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:800;border:1.5px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.32);pointer-events:none;">${escapeHtml(label)}</div></div>`,
+    html: `<div style="position:relative;width:28px;height:28px;display:flex;align-items:center;justify-content:center;">${ring}<div style="position:relative;z-index:2;width:20px;height:20px;border-radius:9999px;background:${color};border:3px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.38);display:flex;align-items:center;justify-content:center;color:#ffffff;font-weight:800;font-size:9px;">${glyph}</div><div style="position:absolute;${labelPosCss}white-space:nowrap;background:${color};color:#ffffff;padding:2px 8px;border-radius:9999px;font-size:10px;font-weight:800;border:1.5px solid #ffffff;box-shadow:0 3px 10px rgba(15,23,42,0.32);pointer-events:none;">${escapeHtml(label)}</div></div>`,
   })
 }
 
@@ -770,6 +846,9 @@ onMounted(() => {
     showLayerPopover.value = false
     emit('map-interact')
   })
+  map.on('zoomend', () => {
+    renderPeerLocations()
+  })
   map.on('click', (e) => {
     showLayerPopover.value = false
     if (props.pickMode && e?.latlng) {
@@ -825,13 +904,13 @@ onBeforeUnmount(() => {
   <div class="relative isolate z-0 h-full w-full">
     <div
       ref="mapHostRef"
-      class="h-full w-full bg-[#0B2239]"
+      class="information-workspace h-full w-full bg-[#0B2239]"
       :class="{ 'cursor-crosshair': pickMode }"
     />
 
     <!-- Kontrol Atas: Layer & Legenda (sejajar pil MAGMA di desktop, rapi baris ke-2 di mobile, di bawah floating navbar) -->
     <div
-      class="pointer-events-none absolute top-[124px] right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-[92px] md:right-[25.5rem]"
+      class="pointer-events-none absolute top-[124px] right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-[92px] md:right-[23.5rem]"
     >
       <!-- Tombol Layer & Legenda + Reset Indonesia (mobile) -->
       <div class="pointer-events-auto flex items-center gap-1.5">

@@ -19,13 +19,13 @@ let cacheAgeTimer = null
 const isAnyDetailOpen = computed(() =>
   Boolean(
     (store.selectedVolcanoCode && store.trayMode !== 'closed') ||
-      store.selectedEarthquake ||
-      store.selectedLandslide,
+    store.selectedEarthquake ||
+    store.selectedLandslide,
   ),
 )
 
 const cacheStatusTooltip =
-  'Data API MAGMA disimpan di cache lokal selama 10 menit (tanpa polling otomatis) sesuai batas penggunaan API.'
+  'Data API MAGMA disimpan di cache selama 10 menit (tanpa polling otomatis) sesuai batas penggunaan API.'
 
 function formatDetailedDateTime(ts) {
   if (!ts) return null
@@ -123,7 +123,9 @@ watch(isAnyDetailOpen, (detailOpen) => {
 
 function restoreVolcanoFromRouteQuery(shouldAnimate = true, forcePan = false) {
   const rawCode = Array.isArray(route.query.volcano) ? route.query.volcano[0] : route.query.volcano
-  const code = String(rawCode || '').trim().toUpperCase()
+  const code = String(rawCode || '')
+    .trim()
+    .toUpperCase()
   if (!code) return false
   const exists = store.volcanoes.some((v) => String(v.ga_code || '').toUpperCase() === code)
   if (!exists) return false
@@ -232,10 +234,7 @@ onBeforeUnmount(() => {
 
     <!-- Full-Viewport Map Workspace with Floating Left "Jelajah", Bottom-Left Scale+Attribution & Right "Detail" Panels -->
     <main class="relative flex-1 min-h-0 w-full overflow-hidden bg-paper flex flex-col">
-      <InformationMapCanvas
-        @bounds-change="mapBounds = $event"
-        @scale-change="mapScale = $event"
-      />
+      <InformationMapCanvas @bounds-change="mapBounds = $event" @scale-change="mapScale = $event" />
 
       <!-- Top-Left Compact Scale Pill for Mobile & Tablet Portrait (< 1024px) -->
       <div
@@ -294,7 +293,10 @@ onBeforeUnmount(() => {
           <!-- Baris 2: Waktu Pembaruan Lengkap & Status Cache -->
           <div
             :title="cacheStatusTooltip"
-            :class="['flex items-center gap-1.5 text-[10px] tabular-nums', cacheStatusMeta.textClass]"
+            :class="[
+              'flex items-center gap-1.5 text-[10px] tabular-nums',
+              cacheStatusMeta.textClass,
+            ]"
           >
             <span
               class="w-1.5 h-1.5 rounded-full shrink-0"

@@ -1,5 +1,5 @@
 <script setup>
-import { computed, ref } from 'vue'
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import EduIcon from '@/features/education/components/EduIcon.vue'
 import { useInformationStore } from '@/features/information/store/useInformationStore'
@@ -46,7 +46,7 @@ const INNOVATION_CARDS = [
     title: 'Peta Interaktif',
     desc: 'Pantau radius bahaya gunung api, gempa bumi dan potensi tsunami secara langsung.',
     cta: 'Buka Peta',
-    image: '/images/main/informasi-bencana-alam.jpg',
+    image: '/gif/INFORMATION.gif',
     routeName: 'information',
   },
   {
@@ -54,7 +54,7 @@ const INNOVATION_CARDS = [
     title: 'Glosarium 3D',
     desc: 'Pahami struktur lempeng tektonik, tipe letusan, dan istilah geologi melalui visual interaktif.',
     cta: 'Jelajahi Materi',
-    image: '/images/main/simulasi-3d.jpg',
+    image: '/gif/3DSIMULASI.gif',
     routeName: 'education-glossary',
   },
   {
@@ -62,7 +62,7 @@ const INNOVATION_CARDS = [
     title: 'Jalur Evakuasi',
     desc: 'Temukan rute penyelamatan tercepat dan lokasi posko pengungsian terdekat dari posisi Anda.',
     cta: 'Cek Rute Aman',
-    image: '/images/main/rute-evakuasi.jpg',
+    image: '/gif/EVAKUASI.gif',
     routeName: 'evacuation',
   },
   {
@@ -70,7 +70,7 @@ const INNOVATION_CARDS = [
     title: 'Tas Siaga 3D',
     desc: 'Checklist interaktif 3D Tas Siaga Bencana 72 jam serta kumpulan video & artikel resmi PVMBG.',
     cta: 'Buka Checklist',
-    image: '/images/main/bromo.jpg',
+    image: '/gif/TASSIAGA.gif',
     routeName: 'education-bag',
   },
 ]
@@ -80,10 +80,42 @@ const visibleInnovationCards = computed(() => {
   return [0, 1, 2].map((offset) => INNOVATION_CARDS[(innovationStart.value + offset) % total])
 })
 
+const innovationPaused = ref(false)
+let innovationAutoTimer = null
+
+function startInnovationAutoScroll() {
+  stopInnovationAutoScroll()
+  innovationAutoTimer = window.setInterval(() => {
+    if (!innovationPaused.value) {
+      shiftInnovationCards(1)
+    }
+  }, 4500)
+}
+
+function stopInnovationAutoScroll() {
+  if (innovationAutoTimer) {
+    window.clearInterval(innovationAutoTimer)
+    innovationAutoTimer = null
+  }
+}
+
 function shiftInnovationCards(delta) {
   const total = INNOVATION_CARDS.length
   innovationStart.value = (innovationStart.value + delta + total) % total
 }
+
+function handleManualShiftInnovation(delta) {
+  shiftInnovationCards(delta)
+  startInnovationAutoScroll()
+}
+
+onMounted(() => {
+  startInnovationAutoScroll()
+})
+
+onBeforeUnmount(() => {
+  stopInnovationAutoScroll()
+})
 
 const HERO_STATS = [
   { value: '127+', label: 'Gunung Api', icon: 'volcano' },
@@ -429,7 +461,7 @@ async function handleInstallPwa() {
             type="button"
             aria-label="Kartu sebelumnya"
             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-stone-50"
-            @click="shiftInnovationCards(-1)"
+            @click="handleManualShiftInnovation(-1)"
           >
             <EduIcon name="arrow_back" class="text-[18px]" />
           </button>
@@ -437,15 +469,21 @@ async function handleInstallPwa() {
             type="button"
             aria-label="Kartu berikutnya"
             class="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-stone-50"
-            @click="shiftInnovationCards(1)"
+            @click="handleManualShiftInnovation(1)"
           >
             <EduIcon name="arrow_forward" class="text-[18px]" />
           </button>
         </div>
       </div>
 
-      <!-- Main Row: 3 Kartu Putih Bergambar + 1 Kolom Kanan (Judul + Kartu Kuning) -->
-      <div class="mt-6 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4">
+      <!-- Main Row: 3 Kartu Putih Bergambar (Auto-Scroll 4 Kartu) + 1 Kolom Kanan (Judul + Kartu Kuning) -->
+      <div
+        class="mt-6 grid grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        @mouseenter="innovationPaused = true"
+        @mouseleave="innovationPaused = false"
+        @focusin="innovationPaused = true"
+        @focusout="innovationPaused = false"
+      >
         <div
           v-for="card in visibleInnovationCards"
           :key="card.title"

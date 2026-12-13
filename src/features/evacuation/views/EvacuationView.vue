@@ -1278,38 +1278,38 @@ onUnmounted(() => {
         <!-- ==================== TAB 1: TITIK KUMPUL TERDEKAT ==================== -->
         <template v-if="activeTab === 'points'">
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[11px] font-bold text-slate-500">
+            <span class="whitespace-nowrap text-[11px] font-bold text-stone-500">
               {{ showAllPoints ? 'Semua Titik' : 'Titik Terdekat' }} ({{
                 displayedAssemblyPoints.length
               }})
             </span>
-            <div class="flex items-center gap-1.5">
+            <div class="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 :disabled="isDetectingGps"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-lg border px-2 py-1 text-[10.5px] font-bold transition disabled:opacity-60"
+                class="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-[10.5px] font-bold transition disabled:opacity-60"
                 :class="
                   evacStore.userCoordsSource === 'gps'
-                    ? 'border-sky-300 bg-sky-50 text-sky-800 hover:bg-sky-100'
-                    : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+                    ? 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100'
+                    : 'border-stone-200 bg-white text-zinc-700 hover:bg-stone-50'
                 "
                 title="Gunakan lokasi GPS perangkat sebagai Lokasi Saya"
                 @click="handleUseMyGpsLocation"
               >
                 <EduIcon
                   name="my_location"
-                  class="text-[14px]"
+                  class="text-[13px]"
                   :class="isDetectingGps ? 'animate-spin text-sky-600' : 'text-sky-600'"
                 />
-                <span>{{ isDetectingGps ? 'Mencari GPS...' : 'Gunakan Lokasi GPS Saya' }}</span>
+                <span>{{ isDetectingGps ? 'Mencari...' : 'GPS Saya' }}</span>
               </button>
               <button
                 v-if="evacStore.canManageAssemblyPoints"
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-[10.5px] font-bold text-emerald-800 hover:bg-emerald-100"
+                class="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 text-[10.5px] font-bold text-emerald-800 transition hover:bg-emerald-100"
                 @click="showVolunteerForm = !showVolunteerForm"
               >
-                <EduIcon name="add_location_alt" class="text-[14px]" />
+                <EduIcon name="add_location_alt" class="text-[13px]" />
                 <span>{{ showVolunteerForm ? 'Tutup' : '+ Posko' }}</span>
               </button>
             </div>

@@ -1,65 +1,96 @@
-# ./
+# MAGMA SPACE
 
-This template should help get you started developing with Vue 3 in Vite.
+Aplikasi web progresif (PWA) untuk pemantauan aktivitas kebencanaan geologi Indonesia, simulasi edukasi 3D, dan koordinasi rute evakuasi berbasis data resmi **PVMBG / MAGMA Indonesia (Kementerian ESDM)**.
 
-## Recommended IDE Setup
+![Tampilan MAGMA SPACE](./screenshot.png)
 
-[VS Code](https://code.visualstudio.com/) + [Vue (Official)](https://marketplace.visualstudio.com/items?itemName=Vue.volar) (and disable Vetur).
+## Fitur Utama
 
-## Recommended Browser Setup
+- **Beranda (`/`)** — Ringkasan status gunung api dan gempa terkini, pencarian cepat zona bahaya desa/GPS, serta pintasan ke seluruh modul.
+- **Peta & Pantauan (`/informasi`)** — Peta interaktif Leaflet untuk 69+ gunung api aktif, laporan VAR/VEN/VONA, kegempaan 24 jam, gerakan tanah, layer WMS Kawasan Rawan Bencana (KRB) PVMBG, serta fitur **Cek Desa** terhadap radius bahaya.
+- **Edukasi & Simulasi 3D (`/edukasi/*`)**
+  - **Simulasi Multi-Bahaya 3D (`/edukasi/simulasi`)** — Visualisasi 3D erupsi gunung api, gerakan tanah, serta gempa bumi & tsunami berdasarkan data laporan PVMBG.
+  - **Glosarium Geologi 3D (`/edukasi/glosarium`)** — Diorama 3D 12 fenomena geologi dan kamus istilah kebencanaan.
+  - **Tas Siaga Bencana 3D (`/edukasi/tas-siaga`)** — Panduan 3D interaktif 11 perlengkapan darurat standar BPBD dengan checklist pribadi yang tersimpan di perangkat.
+  - **Video & Artikel Edukasi (`/edukasi/materi`)** — Kumpulan video edukasi dan artikel mitigasi kebencanaan dengan mode baca layar penuh dan bookmark luring.
+- **Evakuasi & Posko (`/evakuasi`)** — Deteksi posisi GPS terhadap zona bahaya, notifikasi status zona rawan/aman, rute evakuasi tercepat menuju titik kumpul/estimasi luar radius KRB, tombol buka langsung di Google Maps, berbagi lokasi darurat real-time (Firebase Auth + RTDB, retensi maksimal 24 jam), serta paket siaga luring (kontak darurat 112, BNPB, BPBD, Basarnas).
+- **PWA Offline-First** — Dapat dipasang langsung di Android, iOS, Windows, dan macOS dengan cache aset dan data penting agar tetap dapat diakses saat jaringan terganggu.
 
-- Chromium-based browsers (Chrome, Edge, Brave, etc.):
-  - [Vue.js devtools](https://chromewebstore.google.com/detail/vuejs-devtools/nhdogjmejiglipccpnnnanhbledajbpd)
-  - [Turn on Custom Object Formatter in Chrome DevTools](http://bit.ly/object-formatters)
-- Firefox:
-  - [Vue.js devtools](https://addons.mozilla.org/en-US/firefox/addon/vue-js-devtools/)
-  - [Turn on Custom Object Formatter in Firefox DevTools](https://fxdx.dev/firefox-devtools-custom-object-formatters/)
+## Teknologi
 
-## Type Support for `.vue` Imports in TS
+- **Frontend:** Vue 3 (`<script setup>`), Vite, Vue Router, Pinia, Tailwind CSS v4
+- **Peta & Visualisasi 3D:** Leaflet, Three.js, GSAP
+- **Autentikasi & Real-time:** Firebase Auth (Email/Password & Google Sign-In), Backend Fastify + Firebase Realtime Database
+- **PWA & Deploy:** `vite-plugin-pwa` (Workbox), Vercel Serverless Function (`api/magma.js`)
 
-TypeScript cannot handle type information for `.vue` imports by default, so we replace the `tsc` CLI with `vue-tsc` for type checking. In editors, we need [Volar](https://marketplace.visualstudio.com/items?itemName=Vue.volar) to make the TypeScript language service aware of `.vue` types.
+## Struktur Proyek
 
-## Customize configuration
+```text
+├── api/
+│   └── magma.js                  # Proxy server-side untuk MAGMA API v2 di Vercel
+├── public/                       # Aset statis, ikon PWA, robots.txt, sitemap.xml
+└── src/
+    ├── app/                      # Router & layout utama
+    ├── composables/              # PWA offline sync & deteksi jaringan
+    ├── features/
+    │   ├── information/          # Peta pemantauan, layer WMS, Cek Desa
+    │   ├── education/            # Simulasi 3D, Glosarium 3D, Tas Siaga 3D, Materi
+    │   └── evacuation/           # Rute evakuasi, titik kumpul, share lokasi darurat
+    ├── shared/                   # Navbar, klien API, komponen bersama
+    └── views/                    # Halaman Beranda (LandingView)
+```
 
-See [Vite Configuration Reference](https://vite.dev/config/).
+## Menjalankan Secara Lokal
 
-## Project Setup
+### 1. Instalasi Dependensi
 
-```sh
+```bash
 npm install
 ```
 
-### Compile and Hot-Reload for Development
+### 2. Konfigurasi Environment
 
-```sh
+Salin `.env.example` menjadi `.env`, lalu isi variabel yang dibutuhkan:
+
+```env
+# Token MAGMA Open API v2 (hanya dipakai di server proxy, tidak diekspos ke browser)
+MAGMA_BEARER_TOKEN=
+
+# Backend Evakuasi (dev proxy)
+VITE_EVAC_API_BASE=
+VITE_EVAC_API_PROXY_TARGET=https://magma.pfspace.my.id
+
+# Firebase Web SDK (untuk login di halaman /evakuasi)
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+VITE_FIREBASE_DATABASE_URL=
+```
+
+### 3. Perintah Pengembangan & Build
+
+```bash
+# Menjalankan server development (http://127.0.0.1:5173)
 npm run dev
-```
 
-### Type-Check, Compile and Minify for Production
-
-```sh
+# Build produksi
 npm run build
+
+# Pratinjau hasil build
+npm run preview
 ```
 
-## Sumber Data, Basemap & Lisensi Komponen
+## Deploy ke Vercel
 
-### Sumber Data Kebencanaan Resmi
-- **MAGMA Indonesia, PVMBG (Badan Geologi — Kementerian ESDM)**:
-  - Data aktivitas gunung api, laporan VAR, VEN, VONA, gempa bumi & tsunami, gerakan tanah, visual/CCTV resmi, serta kesadaran lokasi publik melalui **MAGMA OPEN API v2** (menggunakan cache lokal TTL 10 menit, tanpa polling otomatis, dan tanpa menyimpan secret key di frontend).
-  - Layer poligon kebencanaan resmi melalui **WMS PVMBG (`pmbgi:*`)** (`KRB_GA_2023_KSP`, `ga_rek`, `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`).
-- **Penafian:** *Aplikasi ini bukan kanal peringatan resmi PVMBG.* Seluruh informasi disajikan sebagai media informasi dan edukasi kesiapsiagaan berdasarkan rujukan resmi `magma.esdm.go.id`.
+Konfigurasi routing SPA, header keamanan, cache aset, serta proxy `/api/v1/*` dan `/api/v2/*` sudah diatur di `vercel.json` dan `api/magma.js`. Sebelum deploy, pastikan variabel `MAGMA_BEARER_TOKEN` dan seluruh `VITE_FIREBASE_*` telah ditambahkan pada **Settings → Environment Variables** di proyek Vercel (tanpa tanda kutip).
 
-### Peta Dasar (Basemap)
-1. **Esri World Imagery (Satelit — Default)** — Esri Terms of Use (layanan publik gratis dengan atribusi: `© Esri, Maxar, Earthstar Geographics`).
-2. **OpenTopoMap (Topografi)** — Lisensi **CC-BY-SA** (`© OpenTopoMap (CC-BY-SA) · © OpenStreetMap contributors`, dikunci pada `maxNativeZoom: 15`).
-3. **OpenStreetMap (OSM)** — Lisensi **ODbL** (`© OpenStreetMap contributors (ODbL)`).
+## Sumber Data & Atribusi
 
-### Library & Ikon Open-Source
-- **Vue 3** (`^3.5.13`) — MIT License
-- **Vue Router** (`^4.5.0`) — MIT License
-- **Pinia** (`^2.3.1`) — MIT License
-- **Leaflet** (`^1.9.4`) — BSD-2-Clause License
-- **Tailwind CSS** (`^4.0.0`) — MIT License
-- **Axios** (`^1.7.9`) — MIT License
-- **Google Material Symbols** — Apache-2.0 License
-- **Komponen UI & Kartografi Internal (tanpa dependensi eksternal baru):** `useBreakpoint.js` (composable breakpoint mobile-first), `BottomSheet.vue` (sheet 3 posisi dengan pointer drag, aksesibilitas keyboard, `100dvh`, dan safe-area inset), `CompassRose.vue` (kompas SVG inline interaktif sinkron azimuth kamera Three.js), `RincianDrawer.vue` (panel rincian data VAR/Parameter/Simulasi di dalam halaman Edukasi dengan focus trap & sinkronisasi query `?rincian=`), dan `SimulationDisclaimerModal.vue` (modal "Tentang simulasi ini" dengan focus trap dan penanda kunjungan pertama di `localStorage`).
+- **MAGMA Indonesia — PVMBG, Badan Geologi (Kementerian ESDM):** Data gunung api, VAR, VEN, VONA, gempa bumi, gerakan tanah, visual kawah, serta layer WMS kebencanaan (`KRB_GA_2023_KSP`, `ga_rek`, `zkgt_indonesia`, `krb_gempa_bumi_indonesia`, `krb_tsunami_indonesia`, `peta_potensi_tsunami_indonesia`).
+- **Basemap:** Esri World Imagery (`© Esri, Maxar, Earthstar Geographics`), OpenTopoMap (`© OpenTopoMap CC-BY-SA`), dan OpenStreetMap (`© OpenStreetMap contributors ODbL`).
+- **Ikon:** Google Material Symbols (Apache-2.0).
+
+> **Catatan:** Aplikasi ini bukan kanal peringatan resmi PVMBG. Seluruh informasi disajikan untuk membantu akses informasi publik dan edukasi kesiapsiagaan; selalu ikuti arahan resmi PVMBG dan BPBD setempat saat kondisi darurat.

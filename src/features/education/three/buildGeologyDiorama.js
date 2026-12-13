@@ -736,21 +736,24 @@ function buildPyroclasticFlow(rand, atlasTexture, isMobile = false) {
 }
 
 function buildAshColumn(rand, atlasTexture, isMobile = false) {
-  const maxCount = isMobile ? 72 : 180
+  const maxCount = isMobile ? 105 : 240
   const positions = new Float32Array(maxCount * 3)
   const phases = new Float32Array(maxCount)
   const jitters = new Float32Array(maxCount * 3)
   const scales = new Float32Array(maxCount)
+  const rotations = new Float32Array(maxCount * 2) // [initAngle, rotSpeed]
 
   for (let i = 0; i < maxCount; i++) {
     positions[i * 3] = 0
-    positions[i * 3 + 1] = 7.35
+    positions[i * 3 + 1] = 7.25
     positions[i * 3 + 2] = -1.0
-    phases[i] = i / maxCount + rand() * 0.02
-    jitters[i * 3] = (rand() - 0.5) * 1.15
-    jitters[i * 3 + 1] = (rand() - 0.5) * 0.45
-    jitters[i * 3 + 2] = (rand() - 0.5) * 1.15
-    scales[i] = 0.72 + rand() * 0.56
+    phases[i] = i / maxCount + rand() * 0.018
+    jitters[i * 3] = (rand() - 0.5) * 1.25
+    jitters[i * 3 + 1] = (rand() - 0.5) * 0.52
+    jitters[i * 3 + 2] = (rand() - 0.5) * 1.25
+    scales[i] = 0.78 + rand() * 0.62
+    rotations[i * 2] = rand() * Math.PI * 2
+    rotations[i * 2 + 1] = (rand() - 0.5) * 0.75
   }
 
   const geometry = new THREE.BufferGeometry()
@@ -758,15 +761,16 @@ function buildAshColumn(rand, atlasTexture, isMobile = false) {
   geometry.setAttribute('aPhase', new THREE.BufferAttribute(phases, 1))
   geometry.setAttribute('aJitter', new THREE.BufferAttribute(jitters, 3))
   geometry.setAttribute('aScale', new THREE.BufferAttribute(scales, 1))
+  geometry.setAttribute('aRotation', new THREE.BufferAttribute(rotations, 2))
 
   const uniforms = {
     uTime: { value: 0 },
     uHeight: { value: 0.6 },
     uWindDir: { value: new THREE.Vector2(1, 0) },
-    uOpacity: { value: 0.3 },
-    uColor: { value: new THREE.Color(0xf4f7fa) },
+    uOpacity: { value: 0.5 },
+    uColor: { value: new THREE.Color(0xcbd5e1) },
     uAtlas: { value: atlasTexture },
-    uPointScale: { value: isMobile ? 250 : 320 },
+    uPointScale: { value: isMobile ? 275 : 355 },
   }
 
   const material = new THREE.ShaderMaterial({
@@ -782,35 +786,53 @@ function buildAshColumn(rand, atlasTexture, isMobile = false) {
       attribute float aPhase;
       attribute vec3 aJitter;
       attribute float aScale;
+      attribute vec2 aRotation;
       varying float vAlpha;
       varying float vHeightRatio;
+      varying float vAngle;
 
       void main() {
-        float speed = 0.048 + uOpacity * 0.032;
+        float speed = 0.044 + uOpacity * 0.034;
         float p = fract(aPhase + uTime * speed);
 
-        // Kurva kolom asap lembut: naik dari bibir kawah (0, 7.15, -1) lalu melengkung halus mengikuti arah angin
-        vec3 p0 = vec3(0.0, 7.15, -1.0);
-        vec3 p1 = vec3(uWindDir.x * (0.45 + uHeight * 0.35), 7.15 + 2.35 * uHeight, -1.0 + uWindDir.y * (0.45 + uHeight * 0.35));
-        vec3 p2 = vec3(uWindDir.x * (1.85 + 2.35 * uHeight), 7.15 + 3.75 * uHeight, -1.0 + uWindDir.y * (1.85 + 2.35 * uHeight));
+        // Kurva kolom asap natural: naik tegak dari kawah lalu melengkung halus mengikuti arah angin API
+        vec3 p0 = vec3(0.0, 7.1, -1.0);
+        vec3 p1 = vec3(
+          uWindDir.x * (0.4 + uHeight * 0.45),
+          7.1 + 2.6 * uHeight,
+          -1.0 + uWindDir.y * (0.4 + uHeight * 0.45)
+        );
+        vec3 p2 = vec3(
+          uWindDir.x * (2.1 + 2.6 * uHeight),
+          7.1 + 4.1 * uHeight,
+          -1.0 + uWindDir.y * (2.1 + 2.6 * uHeight)
+        );
 
         float inv = 1.0 - p;
         vec3 bezierPos = inv * inv * p0 + 2.0 * inv * p * p1 + p * p * p2;
 
-        float swirl = sin(uTime * 1.15 + aPhase * 22.0) * 0.16 * p;
-        vec3 spread = vec3(aJitter.x * (0.2 + p * 1.05) + swirl, aJitter.y * p, aJitter.z * (0.2 + p * 1.05) - swirl);
+        // Turbulensi multi-frekuensi agar kepulan asap bergulung organik
+        float swirlX = sin(uTime * 1.1 + aPhase * 24.0) * 0.22 * p + cos(uTime * 0.65 + aPhase * 11.0) * 0.14 * p;
+        float swirlZ = cos(uTime * 0.95 + aPhase * 19.0) * 0.22 * p - sin(uTime * 0.55 + aPhase * 13.0) * 0.14 * p;
+        float radiusSpread = 0.18 + pow(p, 0.85) * (1.05 + uOpacity * 0.35);
+        vec3 spread = vec3(
+          aJitter.x * radiusSpread + swirlX,
+          aJitter.y * (0.25 + p * 0.9),
+          aJitter.z * radiusSpread + swirlZ
+        );
         vec3 worldPos = bezierPos + spread;
 
-        // Fade sangat halus agar asap menyatu natural dari kawah hingga terbawa angin
-        float fadeIn = smoothstep(0.0, 0.1, p);
-        float fadeOut = 1.0 - smoothstep(0.6, 1.0, p);
+        // Muncul pekat dari kawah dan memudar halus saat terbawa angin
+        float fadeIn = smoothstep(0.0, 0.08, p);
+        float fadeOut = 1.0 - smoothstep(0.58, 1.0, p);
         vAlpha = fadeIn * fadeOut;
         vHeightRatio = p;
+        vAngle = aRotation.x + uTime * aRotation.y + p * 1.4;
 
         vec4 mvPosition = modelViewMatrix * vec4(worldPos, 1.0);
-        float thicknessScale = 0.85 + uOpacity * 0.65;
-        float size = (1.05 + p * 2.55) * aScale * thicknessScale;
-        gl_PointSize = clamp(size * uPointScale / max(-mvPosition.z, 1.0), 8.0, 140.0);
+        float thicknessScale = 0.92 + uOpacity * 0.72;
+        float size = (1.15 + pow(p, 0.78) * 2.85) * aScale * thicknessScale;
+        gl_PointSize = clamp(size * uPointScale / max(-mvPosition.z, 1.0), 10.0, 165.0);
         gl_Position = projectionMatrix * mvPosition;
       }
     `,
@@ -820,18 +842,32 @@ function buildAshColumn(rand, atlasTexture, isMobile = false) {
       uniform float uOpacity;
       varying float vAlpha;
       varying float vHeightRatio;
+      varying float vAngle;
 
       void main() {
-        // Kuadran (0,0): puff asap super lembut (x: 0.0..0.5, y: 0.5..1.0)
-        vec2 uv = vec2(gl_PointCoord.x * 0.5, 0.5 + (1.0 - gl_PointCoord.y) * 0.5);
+        // Putar setiap partikel asap agar tidak tampak seragam
+        vec2 centered = gl_PointCoord - vec2(0.5);
+        float c = cos(vAngle);
+        float s = sin(vAngle);
+        vec2 rotCoord = vec2(centered.x * c - centered.y * s, centered.x * s + centered.y * c) + vec2(0.5);
+        if (rotCoord.x < 0.0 || rotCoord.x > 1.0 || rotCoord.y < 0.0 || rotCoord.y > 1.0) discard;
+
+        // Kuadran (0,0): puff asap lembut (x: 0.0..0.5, y: 0.5..1.0)
+        vec2 uv = vec2(rotCoord.x * 0.5, 0.5 + (1.0 - rotCoord.y) * 0.5);
         vec4 tex = texture2D(uAtlas, uv);
         if (tex.a < 0.015) discard;
 
-        // Gradasi lembut: dasar sedikit hangat/berisi, puncak terang tertimpa cahaya langit
-        vec3 baseTint = uColor * 0.9;
-        vec3 tint = mix(baseTint, min(vec3(1.0), uColor + vec3(0.06)), vHeightRatio * 0.6);
-        float layeredAlpha = tex.a * vAlpha * clamp(uOpacity * 0.88, 0.42, 0.78);
-        gl_FragColor = vec4(tint, layeredAlpha);
+        // Pencahayaan volumetrik: sisi bawah kepulan lebih teduh/berisi agar kontras jelas di langit terang
+        float lightGrad = clamp(dot(normalize(centered + vec2(0.0001)), normalize(vec2(0.32, -0.82))) * 0.5 + 0.5, 0.0, 1.0);
+        vec3 shadowCol = uColor * vec3(0.64, 0.67, 0.73);
+        vec3 litCol = min(vec3(0.99), uColor * vec3(1.02, 1.01, 1.0) + vec3(0.04));
+        vec3 puffColor = mix(shadowCol, litCol, smoothstep(0.15, 0.85, lightGrad));
+
+        // Inti dekat kawah sedikit lebih pekat & berdimensi, puncak membaur lembut ke langit
+        vec3 finalColor = mix(puffColor * 0.92, puffColor, smoothstep(0.0, 0.65, vHeightRatio));
+        float densityFactor = clamp(0.52 + uOpacity * 0.55, 0.48, 0.92);
+        float layeredAlpha = pow(tex.a, 0.82) * vAlpha * densityFactor;
+        gl_FragColor = vec4(finalColor, layeredAlpha);
       }
     `,
   })
@@ -842,14 +878,14 @@ function buildAshColumn(rand, atlasTexture, isMobile = false) {
   mesh.userData.skipBloomPass = true
 
   function setQualityScale(ratio = 1) {
-    const active = Math.max(36, Math.round(maxCount * ratio))
+    const active = Math.max(48, Math.round(maxCount * ratio))
     geometry.setDrawRange(0, active)
   }
 
   function update(elapsed, simState = null) {
     uniforms.uTime.value = elapsed
-    const hScale = simState ? Math.max(0.45, simState.ashColumnHeight ?? 0.72) : 0.82
-    const density = simState ? Math.max(0.48, Math.min(0.82, simState.ashDensity ?? 0.55)) : 0.62
+    const hScale = simState ? Math.max(0.48, simState.ashColumnHeight ?? 0.75) : 0.82
+    const density = simState ? Math.max(0.35, Math.min(0.95, simState.ashDensity ?? 0.58)) : 0.62
     const angle = simState ? simState.windDirectionAngle ?? -0.05 : -0.05
 
     uniforms.uHeight.value = hScale
@@ -1997,19 +2033,19 @@ function buildFumarole() {
   ventRim.position.set(fx, fy + 0.04, fz)
   group.add(ventRim)
 
-  // Kepulan uap air putih 3D bergaya diorama yang naik berulang
-  const puffMat = new THREE.MeshStandardMaterial({
-    color: 0xf8fafc,
-    roughness: 0.95,
-    transparent: true,
-    opacity: 0.72,
-    flatShading: true,
-  })
-  const puffGeo = new THREE.IcosahedronGeometry(0.16, 1)
-  const puffs = Array.from({ length: 7 }, (_, idx) => {
-    const mesh = new THREE.Mesh(puffGeo, puffMat)
+  // Kepulan uap air natural di celah fumarola (fade halus per partikel agar tidak seperti bola bertumpuk)
+  const puffGeo = new THREE.IcosahedronGeometry(0.13, 2)
+  const puffs = Array.from({ length: 8 }, (_, idx) => {
+    const mat = new THREE.MeshStandardMaterial({
+      color: 0xe2e8f0,
+      roughness: 1.0,
+      transparent: true,
+      opacity: 0.5,
+      depthWrite: false,
+    })
+    const mesh = new THREE.Mesh(puffGeo, mat)
     group.add(mesh)
-    return { mesh, phase: idx / 7 }
+    return { mesh, mat, phase: idx / 8 }
   })
 
   let steamVisible = true
@@ -2022,15 +2058,19 @@ function buildFumarole() {
 
   function update(elapsedTime) {
     if (!steamVisible) return
-    puffs.forEach(({ mesh, phase }) => {
-      const t = (elapsedTime * 0.42 + phase) % 1
+    puffs.forEach(({ mesh, mat, phase }) => {
+      const t = (elapsedTime * 0.34 + phase) % 1
       mesh.position.set(
-        fx + Math.sin(elapsedTime * 1.4 + phase * 6) * 0.12 + t * 0.35,
-        fy + 0.15 + t * 1.35,
-        fz + Math.cos(elapsedTime * 1.1 + phase * 5) * 0.08,
+        fx + Math.sin(elapsedTime * 1.2 + phase * 6.5) * (0.06 + t * 0.16) + t * 0.42,
+        fy + 0.12 + t * 1.45,
+        fz + Math.cos(elapsedTime * 0.95 + phase * 5.2) * (0.05 + t * 0.14),
       )
-      const s = 0.6 + t * 1.65
-      mesh.scale.setScalar(s)
+      mesh.rotation.set(elapsedTime * 0.4 + phase * 3, elapsedTime * 0.3, 0)
+      const s = 0.5 + Math.pow(t, 0.75) * 1.85
+      mesh.scale.set(s * 1.15, s * 0.9, s * 1.15)
+      const fadeIn = Math.min(1, t / 0.16)
+      const fadeOut = Math.max(0, 1 - Math.max(0, (t - 0.45) / 0.55))
+      mat.opacity = 0.52 * fadeIn * fadeOut
     })
   }
 

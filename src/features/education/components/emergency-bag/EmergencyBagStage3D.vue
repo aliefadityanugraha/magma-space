@@ -194,6 +194,13 @@ const activeViewModeIndex = computed(() => {
 
 const activeViewModeMeta = computed(() => VIEW_MODES[activeViewModeIndex.value] || VIEW_MODES[0])
 
+function handleCloseMobileChecklist() {
+  isMobileChecklistOpen.value = false
+  if (!isRightVisible.value) {
+    mobileSheetHeightPx.value = 0
+  }
+}
+
 function cycleMobileViewMode() {
   const nextIdx = (activeViewModeIndex.value + 1) % VIEW_MODES.length
   setMode(VIEW_MODES[nextIdx].id)
@@ -1422,10 +1429,7 @@ onUnmounted(() => {
               type="button"
               aria-label="Tutup checklist"
               class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
-              @click="
-                isMobileChecklistOpen = false
-                if (!isRightVisible) mobileSheetHeightPx = 0
-              "
+              @click="handleCloseMobileChecklist"
             >
               <EduIcon name="close" class="text-[18px]" />
             </button>

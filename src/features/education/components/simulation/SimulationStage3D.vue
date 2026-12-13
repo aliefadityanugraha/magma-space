@@ -238,9 +238,9 @@ const domainLists = ref({
   earthquake: [],
 })
 const domainCacheMeta = ref({
-  volcano: { timestamp: Date.now(), source: 'Mode Simulasi / Cache Lokal', isFallback: false },
-  landslide: { timestamp: Date.now(), source: 'Mode Simulasi / Cache Lokal', isFallback: false },
-  earthquake: { timestamp: Date.now(), source: 'Mode Simulasi / Cache Lokal', isFallback: false },
+  volcano: { timestamp: Date.now(), source: 'Mode Simulasi', isFallback: false },
+  landslide: { timestamp: Date.now(), source: 'Mode Simulasi', isFallback: false },
+  earthquake: { timestamp: Date.now(), source: 'Mode Simulasi', isFallback: false },
 })
 const selectedIds = ref({
   volcano: String(savedPrefs?.selectedIds?.volcano || ''),
@@ -565,7 +565,9 @@ function formatIndoDateShort(rawDate = '') {
     const year = isoMatch[1]
     const mon = months[Math.max(0, Math.min(11, Number(isoMatch[2]) - 1))]
     const day = String(Number(isoMatch[3]))
-    const hhmm = isoMatch[4] && isoMatch[5] ? `, ${isoMatch[4]}.${isoMatch[5]} WIB` : ''
+    const tzMatch = s.match(/\b(WIB|WITA|WIT)\b/i)
+    const tz = tzMatch ? tzMatch[1].toUpperCase() : 'WIB'
+    const hhmm = isoMatch[4] && isoMatch[5] ? `, ${isoMatch[4]}.${isoMatch[5]} ${tz}` : ''
     return `${day} ${mon} ${year}${hhmm}`
   }
   return s
@@ -889,7 +891,10 @@ function buildPinsForMode(mode, state) {
   const pins = []
 
   if (state.hasExplicitRadius && state.officialRadiusKm != null) {
-    const km = Math.max(0.5, Math.min(20, Number(state.officialRadiusKm) || Number(state.dangerRadiusKm) || 1))
+    const km = Math.max(
+      0.5,
+      Math.min(20, Number(state.officialRadiusKm) || Number(state.dangerRadiusKm) || 1),
+    )
     const radiusUnits = 1.6 + ((km - 0.5) / 19.5) * 4.9
     const angle = 0.48
     const pinX = Math.max(-10.5, Math.min(10.5, Math.cos(angle) * radiusUnits))
@@ -1560,9 +1565,15 @@ function rebuildDynamicPins(mode, state) {
             y: Math.max(1.1, targetPos.y + (ny / len) * dist + 1.2),
             z: targetPos.z + (nz / len) * dist,
           }
-          cameraDirectorMod.flyToTarget(sceneManager.camera, sceneManager.controls, camPos, targetPos, {
-            duration: prefersReducedMotionLocal() ? 0.05 : 0.8,
-          })
+          cameraDirectorMod.flyToTarget(
+            sceneManager.camera,
+            sceneManager.controls,
+            camPos,
+            targetPos,
+            {
+              duration: prefersReducedMotionLocal() ? 0.05 : 0.8,
+            },
+          )
         }
       }
     }
@@ -1970,50 +1981,6 @@ onBeforeUnmount(() => {
 
     <!-- Lapisan 2B (Desktop md+) dipindahkan ke Lapisan 2D agar tidak pernah bertumpuk -->
 
-<<<<<<< HEAD
-    <!-- Lapisan 2B-M (Mobile <768px): Bilah Atas Ramping di bawah AppNavbar (Tanpa Mengulang Nama Gunung) -->
-    <div class="pointer-events-none absolute top-[78px] right-3 left-3 z-25 flex items-center justify-between gap-2 lg:hidden">
-      <div class="pointer-events-auto flex min-w-0 flex-1 items-center gap-2 rounded-2xl border border-zinc-200/90 bg-white/95 px-2.5 py-1.5 shadow-md backdrop-blur-md">
-        <button
-          type="button"
-          aria-label="Kembali ke Peta"
-          class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-700 active:scale-95"
-          @click="goBackToMap"
-        >
-          <EduIcon name="arrow_back" class="text-[17px]" />
-        </button>
-        <div class="min-w-0 flex-1">
-          <p class="truncate text-xs font-extrabold leading-tight" :class="activeMode === 'volcano' ? officialStatusTextClass : 'text-slate-900'">
-            <template v-if="activeMode === 'volcano'">Level {{ activeVolcanoState.romanLevel }} resmi</template>
-            <template v-else-if="activeMode === 'landslide'">{{ activeLandslideState.statusLabel }} resmi</template>
-            <template v-else>M {{ activeEarthquakeState.magnitude }} resmi</template>
-          </p>
-          <p class="truncate text-[10px] font-medium text-slate-500">
-            Ilustrasi 3D · bukan prediksi
-          </p>
-        </div>
-        <button
-          type="button"
-          aria-label="Tentang simulasi ini"
-          class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 active:scale-95"
-          @click="openAboutModal"
-        >
-          <EduIcon name="info" class="text-[17px]" />
-        </button>
-        <button
-          type="button"
-          aria-label="Reset kamera ke sudut awal"
-          class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 active:scale-95"
-          @click="handleResetCamera"
-        >
-          <EduIcon name="center_focus_strong" class="text-[17px]" />
-        </button>
-      </div>
-    </div>
-
-    <!-- Lapisan 2C (Mobile <768px): Kompas, Putar Otomatis & Efek Hemat di Kanan Atas -->
-    <div class="absolute top-[134px] right-3 z-25 flex flex-col items-center gap-2 lg:hidden">
-=======
     <!-- Lapisan 2B-M (Mobile <1024px): Tombol Kembali Mengambang Ringkas di Kiri Atas -->
     <button
       type="button"
@@ -2027,7 +1994,6 @@ onBeforeUnmount(() => {
 
     <!-- Lapisan 2C (Mobile <1024px): Kompas, Reset Kamera, Putar Otomatis, Efek Hemat & Info di Kanan Atas -->
     <div class="absolute top-[82px] right-3 z-25 flex flex-col items-center gap-2 lg:hidden">
->>>>>>> 469fbe4 (fix: bug ui mobile adn responsive)
       <CompassRose :azimuth-rad="cameraAzimuthRad" size="sm" @reset-north="handleFlyToNorth" />
       <button
         type="button"
@@ -2464,7 +2430,7 @@ onBeforeUnmount(() => {
                 Kedalaman {{ state.depthKm }} km ({{ state.depthCategory }})
               </p>
               <p class="mt-0.5 whitespace-normal pl-3.5 text-[10px] leading-snug text-slate-400">
-                {{ state.datetimeLabel }}
+                {{ formatIndoDateShort(state.datetimeLabel) || state.datetimeLabel }}
               </p>
             </div>
             <span
@@ -2792,28 +2758,19 @@ onBeforeUnmount(() => {
           <span>{{ fullReportButtonLabel }}</span>
         </button>
 
-<<<<<<< HEAD
-        <!-- Footer Atribusi & Penafian (Ikut tergulir di bagian paling bawah konten) -->
-        <div class="mt-2 space-y-0.5 rounded-xl border border-slate-200/80 bg-slate-50/90 px-3 py-2 text-[10px] leading-snug text-slate-600">
-=======
         <!-- Keterangan Sumber (Scrollable di bagian paling bawah konten) -->
         <div
           class="space-y-0.5 border-t border-slate-200/80 pt-3 text-[10px] leading-snug text-slate-600"
         >
->>>>>>> 469fbe4 (fix: bug ui mobile adn responsive)
           <p class="whitespace-normal tabular-nums">
             <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
             <template v-if="activeMode === 'volcano' && activeVolcanoState.noticeNumber">
               · <span class="font-mono">VAR #{{ activeVolcanoState.noticeNumber }}</span>
             </template>
             · {{ updatedWibLabel }}
-<<<<<<< HEAD
-            <span v-if="currentCacheMeta.isFallback" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
-=======
             <span v-if="currentCacheMeta.isFallback" class="font-semibold text-amber-800">
               (Snapshot Lokal)</span
             >
->>>>>>> 469fbe4 (fix: bug ui mobile adn responsive)
           </p>
           <p class="whitespace-normal text-slate-500">
             Aplikasi ini bukan kanal peringatan resmi PVMBG.
@@ -3164,7 +3121,7 @@ onBeforeUnmount(() => {
                   {{ state.location }}
                 </div>
                 <div class="whitespace-normal text-[11px] leading-snug text-slate-500">
-                  {{ state.datetimeLabel }}
+                  {{ formatIndoDateShort(state.datetimeLabel) || state.datetimeLabel }}
                 </div>
               </div>
               <span class="shrink-0 font-mono text-xs font-bold text-rose-700"
@@ -3193,14 +3150,22 @@ onBeforeUnmount(() => {
               </template>
               <template v-else-if="activeMode === 'landslide'">
                 {{
-                  [activeLandslideState.location, activeLandslideState.datetimeLabel]
+                  [
+                    activeLandslideState.location,
+                    formatIndoDateShort(activeLandslideState.datetimeLabel) ||
+                      activeLandslideState.datetimeLabel,
+                  ]
                     .filter(Boolean)
                     .join(' · ')
                 }}
               </template>
               <template v-else>
                 {{
-                  [activeEarthquakeState.location, activeEarthquakeState.datetimeLabel]
+                  [
+                    activeEarthquakeState.location,
+                    formatIndoDateShort(activeEarthquakeState.datetimeLabel) ||
+                      activeEarthquakeState.datetimeLabel,
+                  ]
                     .filter(Boolean)
                     .join(' · ')
                 }}
@@ -3413,8 +3378,10 @@ onBeforeUnmount(() => {
         activeMode === 'volcano'
           ? activeVolcanoState.reportDate
           : activeMode === 'landslide'
-            ? activeLandslideState.datetimeLabel
-            : activeEarthquakeState.datetimeLabel
+            ? formatIndoDateShort(activeLandslideState.datetimeLabel) ||
+              activeLandslideState.datetimeLabel
+            : formatIndoDateShort(activeEarthquakeState.datetimeLabel) ||
+              activeEarthquakeState.datetimeLabel
       "
       :updated-wib-label="updatedWibLabel"
       @close="closeAboutModal"
