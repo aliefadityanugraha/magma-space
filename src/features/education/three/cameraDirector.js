@@ -28,7 +28,15 @@ export const HAZARD_MODE_CAMERAS = {
   },
 }
 
-const FLY_DURATION = 1.3
+const FLY_DURATION = 0.75
+
+export function prefersReducedMotion() {
+  return (
+    typeof window !== 'undefined' &&
+    typeof window.matchMedia === 'function' &&
+    window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  )
+}
 
 /**
  * Mengonversi koordinat `{ x, y, z }` atau `[x, y, z]` secara aman menjadi `{ x, y, z }`.
@@ -109,15 +117,27 @@ export function flyToTarget(camera, controls, camPos, targetPos, options = {}) {
 
   killCameraTweens(camera, controls)
   controls.autoRotate = false
-  controls.enabled = false
   options.onStart?.()
+
+  if (options.instant || prefersReducedMotion()) {
+    camera.position.set(cam.x, cam.y, cam.z)
+    controls.target.set(target.x, target.y, target.z)
+    controls.enabled = true
+    if (options.resumeAutoRotate) controls.autoRotate = true
+    controls.update()
+    options.onComplete?.()
+    return
+  }
+
+  controls.enabled = false
+  const duration = Number.isFinite(options.duration) ? options.duration : FLY_DURATION
 
   gsap.to(camera.position, {
     x: cam.x,
     y: cam.y,
     z: cam.z,
-    duration: FLY_DURATION,
-    ease: 'power3.inOut',
+    duration,
+    ease: 'power2.out',
     onUpdate: () => controls.update(),
     onComplete: () => {
       controls.enabled = true
@@ -131,8 +151,36 @@ export function flyToTarget(camera, controls, camPos, targetPos, options = {}) {
     x: target.x,
     y: target.y,
     z: target.z,
-    duration: FLY_DURATION,
-    ease: 'power3.inOut',
+    duration,
+    ease: 'power2.out',
+  })
+}
+
+/**
+ * Mengarahkan kamera menghadap tepat ke Utara (-Z) sambil mempertahankan jarak & ketinggian saat ini.
+ *
+ * @param {import('three').PerspectiveCamera} camera
+ * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls} controls
+ * @param {{ onStart?: Function, onComplete?: Function, resumeAutoRotate?: boolean }} [options={}]
+ */
+export function flyToNorth(camera, controls, options = {}) {
+  if (!camera || !controls) return
+  const target = {
+    x: controls.target.x,
+    y: controls.target.y,
+    z: controls.target.z,
+  }
+  const dx = camera.position.x - target.x
+  const dz = camera.position.z - target.z
+  const horizRadius = Math.max(4, Math.hypot(dx, dz))
+  const northCamPos = {
+    x: target.x,
+    y: camera.position.y,
+    z: target.z + horizRadius,
+  }
+  flyToTarget(camera, controls, northCamPos, target, {
+    duration: 0.65,
+    ...options,
   })
 }
 

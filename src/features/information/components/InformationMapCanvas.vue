@@ -63,6 +63,7 @@ const store = useInformationStore()
 
 const mapEl = ref(null)
 let map = null
+let svgRenderer = null
 let currentTileLayer = null
 let areaFocusLayer = null
 let areaFocusZoneCircle = null
@@ -71,6 +72,12 @@ let areaDistMarker = null
 let areaRadiusLabelMarker = null
 let areaFocusMeta = null
 let resizeObserver = null
+let resizeDebounceTimer = null
+let pendingResizeInvalidate = false
+let isCameraTransitioning = false
+let cameraSettleTimer = null
+let cameraNavSeq = 0
+let pendingAreaFocusDraw = null
 const eventMarkers = {}
 
 const layerGroups = {
@@ -516,49 +523,151 @@ function prefersReducedMotion() {
   )
 }
 
-function fitIndonesiaView(animate = true) {
+function closeAllMapTooltips() {
   if (!map) return
+  map.eachLayer((layer) => {
+    if (typeof layer.closeTooltip === 'function') {
+      layer.closeTooltip()
+    }
+  })
+}
+
+function clearCameraSettleTimer() {
+  if (cameraSettleTimer) {
+    clearTimeout(cameraSettleTimer)
+    cameraSettleTimer = null
+  }
+}
+
+function flushPendingResizeInvalidate() {
+  if (!pendingResizeInvalidate || !map) return
+  pendingResizeInvalidate = false
   map.invalidateSize({ animate: false, pan: false })
   syncDynamicPanBounds()
+}
+
+function onCameraTransitionSettled(seq, onSettled) {
+  if (seq !== cameraNavSeq) return
+  clearCameraSettleTimer()
+  isCameraTransitioning = false
+  if (map) {
+    currentZoom.value = Math.round(map.getZoom())
+  }
+  if (typeof onSettled === 'function') {
+    onSettled()
+  }
+  if (pendingAreaFocusDraw) {
+    const drawFn = pendingAreaFocusDraw
+    pendingAreaFocusDraw = null
+    drawFn(true)
+  } else if (store.selectedVolcanoCode && store.trayMode !== 'closed' && !store.focusedAreaId) {
+    renderSelectedVolcanoRadius(true)
+    syncMapLayers()
+  }
+  flushPendingResizeInvalidate()
+}
+
+function scheduleCameraMoveEnd(seq, fallbackMs, onSettled) {
+  clearCameraSettleTimer()
+  if (!map) return
+  const handleEnd = () => {
+    map?.off('moveend', handleEnd)
+    onCameraTransitionSettled(seq, onSettled)
+  }
+  map.once('moveend', handleEnd)
+  cameraSettleTimer = setTimeout(() => {
+    map?.off('moveend', handleEnd)
+    onCameraTransitionSettled(seq, onSettled)
+  }, fallbackMs)
+}
+
+function fitIndonesiaView(animate = true) {
+  if (!map) return
+  syncDynamicPanBounds()
+  closeAllMapTooltips()
+  layerGroups.radius.clearLayers()
   const { leftPad, rightPad } = getVisibleAreaPadding()
   const opts = {
     paddingTopLeft: [leftPad + 16, 64],
     paddingBottomRight: [rightPad + 16, 48],
   }
+  const seq = ++cameraNavSeq
   if (animate && !prefersReducedMotion()) {
+    isCameraTransitioning = true
     map.stop()
+    scheduleCameraMoveEnd(seq, 950)
     map.flyToBounds(INDONESIA_FIT_BOUNDS, {
       ...opts,
-      duration: 0.9,
-      easeLinearity: 0.25,
+      duration: 0.72,
+      easeLinearity: 0.45,
+      noMoveStart: false,
     })
   } else {
+    isCameraTransitioning = false
     map.fitBounds(INDONESIA_FIT_BOUNDS, { ...opts, animate: false })
   }
 }
 
-function centerMapInVisibleArea(lat, lng, targetZoom, animate = true) {
+/**
+ * Transisi kamera peta presisi dengan kompensasi lebar panel kiri & kanan sebelum animasi berjalan.
+ * - zoomDiff <= 2: setView halus (0.45s)
+ * - zoomDiff >= 3: flyTo kurva landai (0.72s, easeLinearity 0.45) tanpa tile melar 64x
+ * - prefers-reduced-motion: langsung setView tanpa animasi
+ */
+function navigateToTarget(lat, lng, targetZoom, animate = true, onSettled = null) {
   if (!map || !Number.isFinite(lat) || !Number.isFinite(lng)) return
-  map.invalidateSize({ animate: false, pan: false })
   syncDynamicPanBounds()
+  closeAllMapTooltips()
+
+  const clampedZoom = Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), Math.round(targetZoom)))
   const size = map.getSize()
-  if (!size || size.x <= 0 || size.y <= 0) {
-    map.setView([lat, lng], targetZoom, { animate: false })
+  let offsetLatLng = L.latLng(lat, lng)
+  if (size && size.x > 0 && size.y > 0) {
+    const { leftPad, rightPad } = getVisibleAreaPadding()
+    const offsetX = (leftPad - rightPad) / 2
+    const pt = map.project([lat, lng], clampedZoom)
+    offsetLatLng = map.unproject(L.point(pt.x - offsetX, pt.y), clampedZoom)
+  }
+
+  const seq = ++cameraNavSeq
+  const currentZ = map.getZoom()
+  const zoomDiff = Math.abs(currentZ - clampedZoom)
+  const currCenterPt = map.project(map.getCenter(), clampedZoom)
+  const targetCenterPt = map.project(offsetLatLng, clampedZoom)
+  const pixelShift = currCenterPt.distanceTo(targetCenterPt)
+
+  // Jika kamera sudah tepat di titik & zoom target, langsung tampilkan overlay tajam tanpa menunggu moveend
+  if (zoomDiff < 0.05 && pixelShift < 2) {
+    isCameraTransitioning = false
+    onCameraTransitionSettled(seq, onSettled)
     return
   }
-  const { leftPad, rightPad } = getVisibleAreaPadding()
-  const offsetX = (leftPad - rightPad) / 2
-  const pt = map.project([lat, lng], targetZoom)
-  const adjustedCenter = map.unproject(L.point(pt.x - offsetX, pt.y), targetZoom)
-  if (animate && !prefersReducedMotion()) {
+
+  if (!animate || prefersReducedMotion()) {
+    isCameraTransitioning = false
     map.stop()
-    map.flyTo(adjustedCenter, targetZoom, {
+    map.setView(offsetLatLng, clampedZoom, { animate: false })
+    onCameraTransitionSettled(seq, onSettled)
+    return
+  }
+
+  isCameraTransitioning = true
+  map.stop()
+  if (zoomDiff <= 2) {
+    scheduleCameraMoveEnd(seq, 700, onSettled)
+    map.setView(offsetLatLng, clampedZoom, {
       animate: true,
-      duration: 1.05,
+      duration: 0.45,
       easeLinearity: 0.25,
     })
   } else {
-    map.setView(adjustedCenter, targetZoom, { animate: false })
+    scheduleCameraMoveEnd(seq, 1050, onSettled)
+    map.flyTo(offsetLatLng, clampedZoom, {
+      animate: true,
+      duration: 0.72,
+      easeLinearity: 0.45,
+      noMoveStart: false,
+    })
   }
 }
 
@@ -582,14 +691,15 @@ function buildVolcanoTooltip(v, c, totalSeismic) {
   </div>`
 }
 
-function getRadiusCircleStyle(c, defaultFillOpacity = 0.14) {
+function getRadiusCircleStyle(c, defaultFillOpacity = 0.14, withReveal = false) {
   const wmsGaRekDominant = Boolean(store.layerState.radius) && currentZoom.value >= 12
   return {
+    renderer: svgRenderer || undefined,
     color: c.hex,
     weight: wmsGaRekDominant ? 1.8 : 2.5,
     opacity: wmsGaRekDominant ? 0.8 : 0.95,
     dashArray: '8 6',
-    className: 'ps-dash',
+    className: withReveal ? 'ps-dash ps-radius-path ps-radius-reveal' : 'ps-dash ps-radius-path',
     fillColor: c.hex,
     fillOpacity: wmsGaRekDominant ? 0.06 : defaultFillOpacity,
   }
@@ -597,6 +707,65 @@ function getRadiusCircleStyle(c, defaultFillOpacity = 0.14) {
 
 function buildRadiusCircleTooltip(radiusKm, volcanoName) {
   return `Radius indikatif ${radiusKm} km dari titik koordinat katalog PVMBG (G. ${escapeHtml(volcanoName)})`
+}
+
+function renderSelectedVolcanoRadius(withReveal = false) {
+  layerGroups.radius.clearLayers()
+  if (!map || isCameraTransitioning || store.focusedAreaId) return
+  if (!store.selectedVolcanoCode || store.trayMode === 'closed') return
+
+  const v = store.volcanoes.find((item) => item.ga_code === store.selectedVolcanoCode)
+  if (!v || !(v.radiusKm > 0)) return
+
+  const latNum = Number(v.ga_lat_gapi)
+  const lngNum = Number(v.ga_lon_gapi)
+  if (!Number.isFinite(latNum) || !Number.isFinite(lngNum)) return
+
+  const latLng = [latNum, lngNum]
+  const c = levelMeta(v.ga_status)
+  const northPt = destPoint(latNum, lngNum, 0, v.radiusKm)
+  const pCenter = map.latLngToContainerPoint(latLng)
+  const pEdge = map.latLngToContainerPoint(northPt)
+  const radiusPx = Math.hypot(pEdge.x - pCenter.x, pEdge.y - pCenter.y)
+
+  L.circle(latLng, {
+    renderer: svgRenderer || undefined,
+    radius: v.radiusKm * 1000,
+    color: '#ffffff',
+    weight: 5,
+    opacity: 0.65,
+    fill: false,
+    interactive: false,
+    className: withReveal ? 'ps-radius-path ps-radius-reveal' : 'ps-radius-path',
+  }).addTo(layerGroups.radius)
+
+  L.circle(latLng, {
+    radius: v.radiusKm * 1000,
+    ...getRadiusCircleStyle(c, 0.14, withReveal),
+    interactive: true,
+  })
+    .bindTooltip(buildRadiusCircleTooltip(v.radiusKm, v.ga_nama_gapi), {
+      sticky: true,
+      direction: 'top',
+      offset: [0, -8],
+      opacity: 0.98,
+      className: 'volcano-hover-tooltip',
+    })
+    .addTo(layerGroups.radius)
+
+  // Tampilkan pill "Radius resmi X km" terpisah di tepi atas lingkaran HANYA jika ruang piksel cukup (radiusPx >= 34)
+  if (radiusPx >= 34) {
+    L.marker(northPt, {
+      icon: L.divIcon({
+        className: '',
+        html: `<span class="ps-tag ps-rad-tag${withReveal ? ' ps-radius-reveal' : ''}" style="background:${c.hex};transform:translate(-50%, calc(-100% - 6px));">Radius resmi ${v.radiusKm} km</span>`,
+        iconSize: [0, 0],
+      }),
+      interactive: false,
+      keyboard: false,
+      zIndexOffset: 510,
+    }).addTo(layerGroups.radius)
+  }
 }
 
 function clusterNormalVolcanoes(normalList, gridDeg = 2.4) {
@@ -663,7 +832,7 @@ function renderVolcanoMarkers() {
           className: 'volcano-hover-tooltip',
         })
         .on('click', () => {
-          if (map) map.setView([avgLat, avgLng], Math.min(8, currentZoom.value + 2), { animate: true })
+          navigateToTarget(avgLat, avgLng, Math.min(8, currentZoom.value + 2), true)
         })
         .addTo(layerGroups.volcano)
     })
@@ -691,53 +860,15 @@ function renderVolcanoMarkers() {
     const isLowZoom = currentZoom.value <= 6
     const pinSize = getVolcanoPinSize(v.ga_status, isLowZoom)
 
-    // Lingkaran radius indikatif animasi putus-putus (.ps-dash) skala nyata untuk gunung terpilih
+    // Cek ruang piksel radius untuk menentukan apakah label inline "R X km" perlu tampil di sebelah nama gunung
     let showSeparateRadiusTag = false
-    if (isSelected && v.radiusKm > 0 && !store.focusedAreaId) {
+    if (isSelected && v.radiusKm > 0 && !store.focusedAreaId && map) {
       const northPt = destPoint(latNum, lngNum, 0, v.radiusKm)
-      let radiusPx = 0
-      if (map) {
-        const pCenter = map.latLngToContainerPoint(latLng)
-        const pEdge = map.latLngToContainerPoint(northPt)
-        radiusPx = Math.hypot(pEdge.x - pCenter.x, pEdge.y - pCenter.y)
-      }
-
-      L.circle(latLng, {
-        radius: v.radiusKm * 1000,
-        color: '#ffffff',
-        weight: 5,
-        opacity: 0.65,
-        fill: false,
-        interactive: false,
-      }).addTo(layerGroups.radius)
-
-      L.circle(latLng, {
-        radius: v.radiusKm * 1000,
-        ...getRadiusCircleStyle(c, 0.14),
-        interactive: true,
-      })
-        .bindTooltip(buildRadiusCircleTooltip(v.radiusKm, v.ga_nama_gapi), {
-          sticky: true,
-          direction: 'top',
-          offset: [0, -8],
-          opacity: 0.98,
-          className: 'volcano-hover-tooltip',
-        })
-        .addTo(layerGroups.radius)
-
-      // Tampilkan pill "Radius resmi X km" terpisah di tepi atas lingkaran HANYA jika ruang piksel cukup (radiusPx >= 34)
+      const pCenter = map.latLngToContainerPoint(latLng)
+      const pEdge = map.latLngToContainerPoint(northPt)
+      const radiusPx = Math.hypot(pEdge.x - pCenter.x, pEdge.y - pCenter.y)
       if (radiusPx >= 34) {
         showSeparateRadiusTag = true
-        L.marker(northPt, {
-          icon: L.divIcon({
-            className: '',
-            html: `<span class="ps-tag ps-rad-tag" style="background:${c.hex};transform:translate(-50%, calc(-100% - 6px));">Radius resmi ${v.radiusKm} km</span>`,
-            iconSize: [0, 0],
-          }),
-          interactive: false,
-          keyboard: false,
-          zIndexOffset: 510,
-        }).addTo(layerGroups.radius)
       }
     }
 
@@ -827,6 +958,10 @@ function renderVolcanoMarkers() {
       .on('click', () => store.selectVolcano(v.ga_code, true))
       .addTo(layerGroups.volcano)
   })
+
+  if (!isCameraTransitioning) {
+    renderSelectedVolcanoRadius(false)
+  }
 }
 
 function renderEarthquakeMarkers() {
@@ -971,6 +1106,7 @@ function syncMapLayers() {
 }
 
 function clearAreaFocusLocal() {
+  pendingAreaFocusDraw = null
   if (areaFocusLayer && map) {
     map.removeLayer(areaFocusLayer)
     areaFocusLayer = null
@@ -1193,58 +1329,16 @@ function focusAreaLocal(id) {
   const V = [Number(v.ga_lat_gapi), Number(v.ga_lon_gapi)]
   const P = [Number(a.lat), Number(a.lng)]
 
+  // Hapus radius lama & tooltip segera sebelum kamera mulai bergerak
+  layerGroups.radius.clearLayers()
+  closeAllMapTooltips()
   clearAreaFocusLocal()
   if (window.innerWidth < 1024) store.leftSheetOpen = false
   map.getContainer().classList.add('ps-focus')
   const grp = (areaFocusLayer = L.layerGroup().addTo(map))
 
-  let zone = null
-  if (g.R > 0) {
-    // Halo putih tipis agar lingkaran radius tetap kontras di atas citra satelit gelap
-    L.circle(V, {
-      radius: g.R * 1000,
-      color: '#FFFFFF',
-      weight: 5,
-      opacity: 0.72,
-      fill: false,
-      interactive: false,
-    }).addTo(grp)
-
-    zone = L.circle(V, {
-      radius: g.R * 1000,
-      ...getRadiusCircleStyle(c, 0.16),
-      interactive: true,
-    })
-      .bindTooltip(buildRadiusCircleTooltip(g.R, v.ga_nama_gapi), {
-        sticky: true,
-        direction: 'top',
-        offset: [0, -8],
-        opacity: 0.98,
-        className: 'volcano-hover-tooltip',
-      })
-      .addTo(grp)
-    areaFocusZoneCircle = zone
-  }
-
   // Garis putus-putus berhenti rapi di tepi lingkaran radius bila lokasi berada di luar radius
   const lineStart = !g.inside && g.R > 0 ? destPoint(V[0], V[1], g.brg, g.R) : V
-
-  L.polyline([lineStart, P], {
-    color: '#FFFFFF',
-    weight: 6,
-    opacity: 0.85,
-    interactive: false,
-  }).addTo(grp)
-
-  L.polyline([lineStart, P], {
-    color: g.inside ? c.hex : '#0F6E56',
-    weight: 3,
-    dashArray: '8 6',
-    className: 'ps-flow',
-    opacity: 0.95,
-    interactive: false,
-  }).addTo(grp)
-
   const liveData = store.areaLiveHazards[a.id]?.data || null
   areaFocusMeta = { a, g, v, c, lineStart }
 
@@ -1257,31 +1351,116 @@ function focusAreaLocal(id) {
   pin.bindPopup(buildAreaPopupHtml(a, g, v, c, liveData), { offset: [0, -28], maxWidth: 250 })
   areaPinMarker = pin
 
-  renderVolcanoMarkers()
-  updateFocusOverlayLayout()
+  // Gambar lingkaran radius & garis fokus SVG tajam SETELAH moveend selesai (cegah blur 64x saat zoom)
+  const drawCrispAreaVectors = (withReveal = true) => {
+    if (!map || areaFocusLayer !== grp) return
+    if (g.R > 0) {
+      L.circle(V, {
+        renderer: svgRenderer || undefined,
+        radius: g.R * 1000,
+        color: '#FFFFFF',
+        weight: 5,
+        opacity: 0.72,
+        fill: false,
+        interactive: false,
+        className: withReveal ? 'ps-radius-path ps-focus-radius-layer ps-radius-reveal' : 'ps-radius-path ps-focus-radius-layer',
+      }).addTo(grp)
 
-  setTimeout(() => {
-    if (!map) return
-    map.invalidateSize({ animate: false, pan: false })
+      areaFocusZoneCircle = L.circle(V, {
+        radius: g.R * 1000,
+        ...getRadiusCircleStyle(c, 0.16, withReveal),
+        interactive: true,
+      })
+        .bindTooltip(buildRadiusCircleTooltip(g.R, v.ga_nama_gapi), {
+          sticky: true,
+          direction: 'top',
+          offset: [0, -8],
+          opacity: 0.98,
+          className: 'volcano-hover-tooltip',
+        })
+        .addTo(grp)
+    }
+
+    L.polyline([lineStart, P], {
+      renderer: svgRenderer || undefined,
+      color: '#FFFFFF',
+      weight: 6,
+      opacity: 0.85,
+      interactive: false,
+      className: withReveal ? 'ps-radius-path ps-radius-reveal' : 'ps-radius-path',
+    }).addTo(grp)
+
+    L.polyline([lineStart, P], {
+      renderer: svgRenderer || undefined,
+      color: g.inside ? c.hex : '#0F6E56',
+      weight: 3,
+      dashArray: '8 6',
+      className: withReveal ? 'ps-flow ps-radius-path ps-radius-reveal' : 'ps-flow ps-radius-path',
+      opacity: 0.95,
+      interactive: false,
+    }).addTo(grp)
+
+    updateFocusOverlayLayout()
+  }
+
+  // Hitung bounding box target secara matematis tanpa perlu menggambar lingkaran dulu
+  const boundsPts = [V, P]
+  if (g.R > 0) {
+    boundsPts.push(
+      destPoint(V[0], V[1], 0, g.R),
+      destPoint(V[0], V[1], 90, g.R),
+      destPoint(V[0], V[1], 180, g.R),
+      destPoint(V[0], V[1], 270, g.R),
+    )
+  }
+  const bounds = L.latLngBounds(boundsPts)
+
+  isCameraTransitioning = true
+  pendingAreaFocusDraw = drawCrispAreaVectors
+  renderVolcanoMarkers()
+
+  nextTick(() => {
+    if (!map || areaFocusLayer !== grp) return
+    syncDynamicPanBounds()
     const { leftPad, rightPad } = getVisibleAreaPadding()
-    const bounds = zone ? zone.getBounds().extend(P) : L.latLngBounds([V, P])
     const fitOpts = {
       paddingTopLeft: [leftPad + 24, 68],
       paddingBottomRight: [rightPad + 24, 68],
       maxZoom: 12,
     }
-    if (!prefersReducedMotion()) {
+    const seq = ++cameraNavSeq
+    const targetZoom = Math.min(
+      12,
+      map.getBoundsZoom(bounds, false, L.point(leftPad + rightPad + 48, 136)),
+    )
+    const zoomDiff = Math.abs(map.getZoom() - targetZoom)
+
+    if (prefersReducedMotion()) {
+      isCameraTransitioning = false
       map.stop()
-      map.flyToBounds(bounds, {
+      map.fitBounds(bounds, { ...fitOpts, animate: false })
+      onCameraTransitionSettled(seq)
+    } else if (zoomDiff <= 2) {
+      scheduleCameraMoveEnd(seq, 700)
+      map.stop()
+      map.fitBounds(bounds, {
         ...fitOpts,
-        duration: 0.95,
+        animate: true,
+        duration: 0.45,
         easeLinearity: 0.25,
       })
     } else {
-      map.fitBounds(bounds, { ...fitOpts, animate: false })
+      scheduleCameraMoveEnd(seq, 1050)
+      map.stop()
+      map.flyToBounds(bounds, {
+        ...fitOpts,
+        animate: true,
+        duration: 0.72,
+        easeLinearity: 0.45,
+        noMoveStart: false,
+      })
     }
-    updateFocusOverlayLayout()
-  }, 180)
+  })
 }
 
 function handleToggleLayer(k) {
@@ -1353,6 +1532,29 @@ function emitVisibleMapBounds() {
   })
 }
 
+// Watcher panCommand didaftarkan SEBELUM watcher selectedVolcanoCode agar radius lama
+// langsung dibersihkan & transisi ditandai sebelum marker dirender ulang (mencegah blur 64x)
+watch(
+  () => store.panCommand,
+  (cmd) => {
+    if (!cmd || !map) return
+    layerGroups.radius.clearLayers()
+    closeAllMapTooltips()
+    isCameraTransitioning = true
+    nextTick(() => {
+      if (!map) return
+      const targetZoom = cmd.useMaxZoom ? Math.max(map.getZoom(), cmd.zoom) : cmd.zoom
+      const evId = store.openEventPopupId && eventMarkers[store.openEventPopupId]
+        ? store.openEventPopupId
+        : null
+      if (evId) store.openEventPopupId = null
+      navigateToTarget(cmd.lat, cmd.lng, targetZoom, cmd.animate, () => {
+        if (evId) eventMarkers[evId]?.openPopup()
+      })
+    })
+  },
+)
+
 watch(
   () => store.activeBasemap,
   (key) => {
@@ -1410,26 +1612,6 @@ watch(
   () => {
     renderLandslideMarkers()
     syncMapLayers()
-  },
-)
-
-watch(
-  () => store.panCommand,
-  (cmd) => {
-    if (!cmd || !map) return
-    nextTick(() => {
-      setTimeout(() => {
-        if (!map) return
-        map.invalidateSize({ animate: false, pan: false })
-        const targetZoom = cmd.useMaxZoom ? Math.max(map.getZoom(), cmd.zoom) : cmd.zoom
-        centerMapInVisibleArea(cmd.lat, cmd.lng, targetZoom, cmd.animate)
-        if (store.openEventPopupId && eventMarkers[store.openEventPopupId]) {
-          const evId = store.openEventPopupId
-          store.openEventPopupId = null
-          setTimeout(() => eventMarkers[evId]?.openPopup(), 420)
-        }
-      }, 60)
-    })
   },
 )
 
@@ -1495,11 +1677,23 @@ watch(
   },
 )
 
+function scheduleDebouncedInvalidateSize() {
+  if (resizeDebounceTimer) clearTimeout(resizeDebounceTimer)
+  resizeDebounceTimer = setTimeout(() => {
+    resizeDebounceTimer = null
+    if (!map) return
+    if (isCameraTransitioning) {
+      pendingResizeInvalidate = true
+      return
+    }
+    map.invalidateSize({ animate: false, pan: false })
+    syncDynamicPanBounds()
+    emitVisibleMapBounds()
+  }, 150)
+}
+
 function onResize() {
-  if (!map) return
-  map.invalidateSize({ animate: false, pan: false })
-  syncDynamicPanBounds()
-  emitVisibleMapBounds()
+  scheduleDebouncedInvalidateSize()
 }
 
 watch(
@@ -1511,7 +1705,9 @@ watch(
 )
 
 onMounted(() => {
+  svgRenderer = L.svg({ padding: 0.5 })
   map = L.map(mapEl.value, {
+    renderer: svgRenderer,
     center: [-2.5, 118.0],
     zoom: 5,
     minZoom: 5,
@@ -1521,6 +1717,7 @@ onMounted(() => {
     wheelPxPerZoomLevel: 60,
     wheelDebounceTime: 40,
     zoomAnimation: true,
+    zoomAnimationThreshold: 3,
     fadeAnimation: true,
     maxBounds: [
       [BASE_PAN_BOUNDS.south, BASE_PAN_BOUNDS.west],
@@ -1563,6 +1760,7 @@ onMounted(() => {
     updateFocusOverlayLayout()
     emitVisibleMapBounds()
   }
+  map.on('zoomstart', closeAllMapTooltips)
   map.on('zoomend', zoomCls)
   map.on('moveend', emitVisibleMapBounds)
   map.on('click', (e) => {
@@ -1584,7 +1782,7 @@ onMounted(() => {
 
   if (typeof ResizeObserver !== 'undefined' && mapEl.value) {
     resizeObserver = new ResizeObserver(() => {
-      if (map) map.invalidateSize({ animate: false, pan: false })
+      scheduleDebouncedInvalidateSize()
     })
     resizeObserver.observe(mapEl.value)
   }
@@ -1593,6 +1791,11 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   window.removeEventListener('resize', onResize)
+  clearCameraSettleTimer()
+  if (resizeDebounceTimer) {
+    clearTimeout(resizeDebounceTimer)
+    resizeDebounceTimer = null
+  }
   clearAllLayerToasts()
   store.abortActiveLocationRequest?.()
   if (resizeObserver) {
@@ -1603,6 +1806,7 @@ onBeforeUnmount(() => {
     map.remove()
     map = null
   }
+  svgRenderer = null
 })
 </script>
 

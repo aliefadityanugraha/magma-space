@@ -113,52 +113,165 @@ function formatReportPeriod(noticeNumber = '') {
   return 'Laporan Berkala PVMBG'
 }
 
-function parsePlumeMetrics(visualText = '', statusLevel = 1) {
-  const text = String(visualText || '')
+/**
+ * Parser kata kunci visual asap kawah langsung dari teks VAR (`visual.deskripsi`):
+ * - Ketebalan: tipis (0.30), sedang (0.50), tebal (0.70)
+ * - Warna: putih (#f1f5f9), kelabu (#94a3b8 / campuran putih-kelabu #cbd5e1), coklat (#a8927c), hitam (#334155)
+ * - Tinggi: "setinggi X m" / "X-Y m"
+ * - Jika tidak terbaca / "tidak teramati" / "nihil": tanpa asap (`hasPlume: false`)
+ */
+function parsePlumeMetrics(visualText = '') {
+  const text = String(visualText || '').replace(/\s+/g, ' ').trim()
   const lower = text.toLowerCase()
 
-  if (lower.includes('asap kawah nihil') || lower.includes('tidak teramati')) {
-    return {
-      plumeHeight: statusLevel >= 3 ? 0.25 : 0.12,
-      plumeOpacity: statusLevel >= 3 ? 0.35 : 0.16,
-      ashHeightLabel: 'Nihil / Sangat Tipis',
-    }
+  const noPlumeReturn = {
+    hasPlume: false,
+    plumeHeight: 0,
+    plumeOpacity: 0,
+    plumeColorHex: 0xf1f5f9,
+    plumeThicknessLabel: '',
+    plumeColorLabel: '',
+    ashHeightLabel: 'Tidak ada keterangan di laporan',
+    plumeQuote: '',
   }
 
-  const rangeMatch = text.match(/(\d[\d.,]*)\s*(?:-|s\.?d\.?|hingga)\s*(\d[\d.,]*)\s*(?:meter|m\b)/i)
+  if (!text) return noPlumeReturn
+
+  // Cek apakah asap eksplisit nihil / tidak teramati dan tidak ada deskripsi asap lain
+  const mentionsSmoke = /(?:asap\s+kawah|kolom\s+abu|asap\s+berwarna|teramati\s+asap|asap\s+(?:putih|kelabu|coklat|cokelat|hitam|tipis|sedang|tebal))/i.test(
+    text,
+  )
+  const isNotObserved =
+    /asap(?:\s+(?:kawah|utama|samping|berwarna|putih|kelabu)){0,4}\s+(?:nihil|tidak\s+teramati|tidak\s+ada)|tidak\s+(?:teramati|ada)\s+asap/i.test(
+      lower,
+    ) || (!mentionsSmoke && /tidak\s+teramati|tertutup\s+kabut/i.test(lower))
+
+  if (isNotObserved || !mentionsSmoke) {
+    return noPlumeReturn
+  }
+
+  // 1. Intensitas / Opasitas (tipis 0.25-0.35, sedang 0.5, tebal 0.7)
+  let plumeOpacity = 0.3
+  let plumeThicknessLabel = 'tipis'
+  if (/tebal|pekat/i.test(lower)) {
+    plumeOpacity = 0.7
+    plumeThicknessLabel = 'tebal'
+  } else if (/sedang/i.test(lower)) {
+    plumeOpacity = 0.5
+    plumeThicknessLabel = 'sedang'
+  } else if (/tipis/i.test(lower)) {
+    plumeOpacity = 0.3
+    plumeThicknessLabel = 'tipis'
+  }
+
+  // 2. Warna asap (JANGAN pakai kelabu pekat kecuali laporan menyebutnya)
+  const hasWhite = /putih/i.test(lower)
+  const hasGray = /kelabu|abu-abu/i.test(lower)
+  const hasBrown = /coklat|cokelat/i.test(lower)
+  const hasBlack = /hitam/i.test(lower)
+
+  let plumeColorHex = 0xf1f5f9 // putih lembut default bila asap teramati tanpa warna gelap
+  let plumeColorLabel = hasWhite ? 'putih' : ''
+
+  if (hasBlack) {
+    plumeColorHex = 0x3f4854
+    plumeColorLabel = hasGray ? 'kelabu-hitam' : 'hitam'
+  } else if (hasBrown) {
+    plumeColorHex = hasGray ? 0x9b8e82 : 0xb39c86
+    plumeColorLabel = hasGray ? 'kelabu-cokelat' : 'cokelat'
+  } else if (hasGray && hasWhite) {
+    plumeColorHex = 0xcbd5e1
+    plumeColorLabel = 'putih-kelabu'
+  } else if (hasGray) {
+    plumeColorHex = 0x9aa4b2
+    plumeColorLabel = 'kelabu'
+  } else if (hasWhite) {
+    plumeColorHex = 0xf4f7fa
+    plumeColorLabel = 'putih'
+  }
+
+  // 3. Tinggi asap ("setinggi X m" / "X-Y m")
+  const rangeMatch = text.match(/(\d[\d.,]*)\s*(?:-|–|s\.?d\.?|hingga)\s*(\d[\d.,]*)\s*(?:meter|m\b)/i)
   const singleMatch =
-    text.match(/tinggi\s*(?:sekitar\s*)?(\d[\d.,]*)\s*(?:meter|m\b)/i) ||
+    text.match(/(?:setinggi|tinggi)\s*(?:sekitar\s*)?(\d[\d.,]*)\s*(?:meter|m\b)/i) ||
     text.match(/(\d[\d.,]*)\s*(?:meter|m\b)/i)
 
   const parseNum = (raw) => Number(String(raw).replace(/\./g, '').replace(',', '.')) || 0
 
   let maxMeters = 0
-  let label = 'Tipis'
+  let heightText = ''
 
   if (rangeMatch) {
     const lo = parseNum(rangeMatch[1])
     const hi = parseNum(rangeMatch[2])
     maxMeters = Math.max(lo, hi)
-    label = `${lo.toLocaleString('id-ID')}–${hi.toLocaleString('id-ID')} m`
+    heightText = `${lo.toLocaleString('id-ID')}–${hi.toLocaleString('id-ID')} m`
   } else if (singleMatch) {
     maxMeters = parseNum(singleMatch[1])
-    label = `±${maxMeters.toLocaleString('id-ID')} m`
-  } else {
-    maxMeters = statusLevel === 4 ? 1800 : statusLevel === 3 ? 500 : statusLevel === 2 ? 120 : 25
-    label = statusLevel >= 3 ? 'Tebal' : 'Tipis'
+    heightText = `${maxMeters.toLocaleString('id-ID')} m`
   }
 
-  const isThick = /tebal|kelabu|hitam|letusan|kolom abu/i.test(lower)
-  const isMedium = /sedang/i.test(lower)
+  const effectiveMeters = maxMeters > 0 ? maxMeters : plumeOpacity >= 0.7 ? 450 : plumeOpacity >= 0.5 ? 200 : 75
+  const plumeHeight = Math.min(1.55, Math.max(0.28, 0.28 + (Math.min(effectiveMeters, 2500) / 2500) * 1.27))
 
-  const plumeHeight = Math.min(1.65, Math.max(0.22, 0.22 + (Math.min(maxMeters, 2500) / 2500) * 1.43))
-  const plumeOpacity = isThick ? 1.0 : isMedium ? 0.72 : 0.42
+  // Susun kutipan ringkas langsung dari kata kunci yang tertulis di laporan
+  const quoteParts = ['Asap kawah', plumeColorLabel, plumeThicknessLabel, heightText ? `±${heightText}` : ''].filter(
+    Boolean,
+  )
+  const plumeQuote = quoteParts.join(' ')
 
   return {
+    hasPlume: true,
     plumeHeight: Number(plumeHeight.toFixed(2)),
     plumeOpacity,
-    ashHeightLabel: label,
+    plumeColorHex,
+    plumeThicknessLabel,
+    plumeColorLabel,
+    ashHeightLabel: heightText || `${plumeColorLabel ? `${plumeColorLabel} ` : ''}${plumeThicknessLabel}`.trim(),
+    plumeQuote,
   }
+}
+
+function extractReportQuote(sourceText = '', regex, maxLen = 72) {
+  const clean = String(sourceText || '').replace(/\s+/g, ' ').trim()
+  if (!clean) return ''
+  const m = clean.match(regex)
+  if (!m) return ''
+  const idx = m.index ?? 0
+  // Ambil potongan kalimat di sekitar kecocokan kata kunci laporan
+  const start = Math.max(0, clean.lastIndexOf('.', idx) + 1)
+  const endDot = clean.indexOf('.', idx + m[0].length)
+  const slice = clean.slice(start, endDot > -1 ? endDot : clean.length).trim()
+  if (slice.length <= maxLen) return slice
+  // Potong rapi di sekitar kecocokan pada batas kata agar tidak hanya 1 kata
+  const winStart = Math.max(start, idx - 30)
+  const winEnd = Math.min(endDot > -1 ? endDot : clean.length, idx + m[0].length + Math.max(24, maxLen - 30))
+  let snippet = clean.slice(winStart, winEnd).trim()
+  if (winStart > start) {
+    const firstSpace = snippet.indexOf(' ')
+    if (firstSpace > 0 && firstSpace < 16) snippet = snippet.slice(firstSpace + 1)
+    snippet = `…${snippet}`
+  }
+  if (winEnd < (endDot > -1 ? endDot : clean.length)) {
+    const lastSpace = snippet.lastIndexOf(' ')
+    if (lastSpace > snippet.length - 16) snippet = snippet.slice(0, lastSpace)
+    snippet = `${snippet}…`
+  }
+  return snippet
+}
+
+function extractRadiusQuote(rekomendasiText = '', officialRadiusKm = null) {
+  const clean = String(rekomendasiText || '').replace(/\s+/g, ' ').trim()
+  if (officialRadiusKm != null && Number.isFinite(Number(officialRadiusKm))) {
+    return `Radius rekomendasi ${officialRadiusKm} km dari puncak sesuai laporan VAR resmi`
+  }
+  if (!clean) return 'Mengikuti batas kawasan rawan sesuai rekomendasi PVMBG'
+  const sentences = clean.split(/(?<=[.!?])\s+/)
+  const radiusSentence = sentences.find((s) =>
+    /\b(?:radius|jarak)\b/i.test(s) && /\d+(?:[.,]\d+)?\s*(?:km|kilometer|meter|m)\b/i.test(s)
+  )
+  if (radiusSentence && radiusSentence.length <= 140) return radiusSentence.trim()
+  return 'Mengikuti batas kawasan rawan sesuai rekomendasi PVMBG'
 }
 
 function parseWeatherType(klimatologiText = '') {
@@ -183,6 +296,7 @@ function parseWindDirection(klimatologiText = '', officialWindDeg = null, offici
       windAngleRad: compassDegToThreeRad(deg),
       windDeg: Math.round(deg),
       windDirectionLabel: cleanLabel,
+      hasWindData: true,
     }
   }
   const text = String(klimatologiText || '')
@@ -192,6 +306,7 @@ function parseWindDirection(klimatologiText = '', officialWindDeg = null, offici
         windAngleRad: rule.angle,
         windDeg: threeRadToCompassDeg(rule.angle),
         windDirectionLabel: rule.label,
+        hasWindData: true,
       }
     }
   }
@@ -201,9 +316,15 @@ function parseWindDirection(klimatologiText = '', officialWindDeg = null, offici
       windAngleRad: compassDegToThreeRad(deg),
       windDeg: Math.round(deg),
       windDirectionLabel: cleanLabel || 'Variatif',
+      hasWindData: Boolean(cleanLabel) && cleanLabel.toLowerCase() !== 'variatif',
     }
   }
-  return { windAngleRad: 0, windDeg: 90, windDirectionLabel: cleanLabel || 'Variatif' }
+  return {
+    windAngleRad: 0,
+    windDeg: 90,
+    windDirectionLabel: cleanLabel || 'Variatif',
+    hasWindData: false,
+  }
 }
 
 function parseDangerRadiusKm(rekomendasiText = '') {
@@ -305,7 +426,7 @@ export function mapVarReportTo3DState(varReport) {
 
   const statusLevel = detectStatusLevel(gunung.status)
   const meta = STATUS_META[statusLevel] || STATUS_META[1]
-  const plume = parsePlumeMetrics(visualText, statusLevel)
+  const plume = parsePlumeMetrics(visualText)
   const wind = parseWindDirection(
     klimatoText,
     varReport?.officialWindDeg,
@@ -326,16 +447,29 @@ export function mapVarReportTo3DState(varReport) {
     ? `${officialRadiusKm} km`
     : 'Sesuai PVMBG'
 
-  const pyroSource = `${visualText} ${visualExtra} ${rekomendasiText}`.toLowerCase()
-  const pyroclasticFlow =
-    statusLevel >= 4 || /awan panas|guguran lava/i.test(pyroSource)
-
-  const laharFlow =
-    /hujan/i.test(klimatoText) || /lahar/i.test(rekomendasiText)
-
-  const seismicPulse =
-    /letusan|erupsi|vulkanik dalam|vulkanik dangkal|tremor/i.test(gempaText)
+  // Efek bahaya HANYA aktif jika benar-benar disebut pada teks laporan resmi (visual.deskripsi / visual.lainnya)
+  const visualCombined = `${visualText} ${visualExtra}`
+  const pyroSource = visualCombined
+  const pyroclasticFlow = /awan\s+panas|guguran\s+(?:lava|awan\s+panas)/i.test(pyroSource)
+  const lavaIncandescence = /lava\s+pijar|sinar\s+api|guguran\s+lava|api\s+diam|lontaran\s+batu\s+pijar/i.test(
+    visualCombined,
+  )
+  const laharFlow = /lahar/i.test(`${visualCombined} ${rekomendasiText}`)
   const seismicSummary = parseSeismicSummary(gempaLines)
+  // Seismik bawah tanah hanya berdenyut bila total kejadian gempa VAR > 0
+  const seismicPulse = seismicSummary.totalCount > 0
+
+  const hazardQuotes = {
+    plume: plume.plumeQuote,
+    pyro: extractReportQuote(pyroSource, /awan\s+panas(?:\s+guguran)?|guguran\s+lava/i),
+    lava: extractReportQuote(visualCombined, /lava\s+pijar|sinar\s+api|api\s+diam|guguran\s+lava/i),
+    lahar: extractReportQuote(`${visualCombined} ${rekomendasiText}`, /(?:banjir\s+|aliran\s+)?lahar(?:\s+hujan)?/i),
+    seismic: '',
+  }
+
+  if (seismicSummary.summaryText) {
+    hazardQuotes.seismic = seismicSummary.summaryText
+  }
   const hasVona = Boolean(varReport?.hasVona)
   const vonaCode = String(varReport?.vonaCode || '').trim().toUpperCase()
   const vonaStatusLabel = hasVona
@@ -366,14 +500,20 @@ export function mapVarReportTo3DState(varReport) {
     badgeClass: meta.badgeClass,
     dotClass: meta.dotClass,
 
-    // Parameter visual 3D utama
-    magmaGlow: meta.magmaGlow,
+    // Parameter visual 3D utama (berbasis data VAR asli)
+    isSimulatedScenario: false,
+    magmaGlow: lavaIncandescence ? meta.magmaGlow : 0.25,
+    hasPlume: plume.hasPlume,
     plumeHeight: plume.plumeHeight,
     plumeOpacity: plume.plumeOpacity,
+    plumeColorHex: plume.plumeColorHex,
+    plumeThicknessLabel: plume.plumeThicknessLabel,
+    plumeColorLabel: plume.plumeColorLabel,
     ashHeightLabel: plume.ashHeightLabel,
     windAngleRad: wind.windAngleRad,
     windDeg: wind.windDeg,
     windDirectionLabel: wind.windDirectionLabel,
+    hasWindData: wind.hasWindData,
     weatherType,
     weatherShort: String(varReport?.weatherShort || '').trim(),
     tempShort: String(varReport?.tempShort || '').trim(),
@@ -388,19 +528,31 @@ export function mapVarReportTo3DState(varReport) {
     dangerRadiusKm,
     dangerRadiusLabel,
     dangerRadiusShortLabel,
+    hazardQuotes,
+    evidence: {
+      plumeSource: visualText,
+      plumeMentionsFog: /kabut/i.test(visualText),
+      pyroSource: hazardQuotes.pyro,
+      lavaSource: hazardQuotes.lava,
+      windSource: klimatoText,
+      radiusSource: hasExplicitRadius ? extractRadiusQuote(rekomendasiText, officialRadiusKm) : '',
+    },
     activePhenomena: {
       pyroclasticFlow,
+      lavaIncandescence,
       laharFlow,
       seismicPulse,
     },
 
     // Alias kompatibel untuk `buildGeologyDiorama.applySimulationState()`
-    magmaGlowIntensity: meta.magmaGlow,
+    magmaGlowIntensity: lavaIncandescence ? meta.magmaGlow : 0.25,
     ashColumnHeight: plume.plumeHeight,
     ashDensity: plume.plumeOpacity,
+    ashColorHex: plume.plumeColorHex,
     windDirectionAngle: wind.windAngleRad,
     activeHazards: {
       hasPyroclasticFlow: pyroclasticFlow,
+      hasLavaGlow: lavaIncandescence,
       hasLaharRisk: laharFlow,
       hasSeismicTremor: seismicPulse,
     },
@@ -489,32 +641,39 @@ export function applyManualLevelPreset(baseState, manualLevel) {
   }
   const lvl = Math.min(4, Math.max(1, Number(manualLevel) || 1))
   const meta = STATUS_META[lvl] || STATUS_META[1]
+  // Preset edukasi simulasi manual (selalu berlabel "SIMULASI, bukan status resmi")
   const presetVisual = {
-    1: { plumeHeight: 0.24, plumeOpacity: 0.28, pyro: false, seismic: false },
-    2: { plumeHeight: 0.58, plumeOpacity: 0.58, pyro: false, seismic: true },
-    3: { plumeHeight: 1.05, plumeOpacity: 0.85, pyro: true, seismic: true },
-    4: { plumeHeight: 1.55, plumeOpacity: 1.0, pyro: true, seismic: true },
+    1: { hasPlume: true, plumeHeight: 0.3, plumeOpacity: 0.28, colorHex: 0xf4f7fa, pyro: false, lava: false, seismic: false },
+    2: { hasPlume: true, plumeHeight: 0.55, plumeOpacity: 0.45, colorHex: 0xe2e8f0, pyro: false, lava: false, seismic: true },
+    3: { hasPlume: true, plumeHeight: 0.98, plumeOpacity: 0.55, colorHex: 0x9aa4b2, pyro: true, lava: true, seismic: true },
+    4: { hasPlume: true, plumeHeight: 1.45, plumeOpacity: 0.7, colorHex: 0x64748b, pyro: true, lava: true, seismic: true },
   }[lvl]
 
   return {
     ...baseState,
+    isSimulatedScenario: true,
     statusLevel: lvl,
     themeColor: meta.themeColor,
     themeHex: meta.themeHex,
-    magmaGlow: meta.magmaGlow,
-    magmaGlowIntensity: meta.magmaGlow,
+    magmaGlow: presetVisual.lava ? meta.magmaGlow : 0.25,
+    magmaGlowIntensity: presetVisual.lava ? meta.magmaGlow : 0.25,
+    hasPlume: presetVisual.hasPlume,
     plumeHeight: presetVisual.plumeHeight,
     ashColumnHeight: presetVisual.plumeHeight,
     plumeOpacity: presetVisual.plumeOpacity,
     ashDensity: presetVisual.plumeOpacity,
+    plumeColorHex: presetVisual.colorHex,
+    ashColorHex: presetVisual.colorHex,
     activePhenomena: {
       ...baseState.activePhenomena,
       pyroclasticFlow: presetVisual.pyro,
+      lavaIncandescence: presetVisual.lava,
       seismicPulse: presetVisual.seismic,
     },
     activeHazards: {
       ...baseState.activeHazards,
       hasPyroclasticFlow: presetVisual.pyro,
+      hasLavaGlow: presetVisual.lava,
       hasSeismicTremor: presetVisual.seismic,
     },
   }

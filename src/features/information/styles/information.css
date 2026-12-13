@@ -76,6 +76,11 @@
   display: none;
 }
 
+/* Crossfade lembut saat tile basemap (Satelit / Topografi / OSM) masuk */
+.information-workspace .leaflet-tile-pane .leaflet-tile {
+  transition: opacity 220ms ease-out;
+}
+
 .information-workspace .ps-leaflet-icon {
   background: transparent !important;
   border: none !important;
@@ -235,15 +240,38 @@
   animation: none !important;
 }
 
-/* Auto-pause animasi saat peta sedang zoom agar 60 FPS mulus di semua device */
+/* Auto-pause animasi & sembunyikan tooltip/vektor radius selama peta zoom agar 60 FPS mulus & tidak pecah */
+.information-workspace .leaflet-zoom-anim .leaflet-tooltip,
+.information-workspace .leaflet-zoom-anim .ps-radius-path,
+.information-workspace .leaflet-zoom-anim .ps-focus-radius-layer,
+.information-workspace .leaflet-zoom-anim .ps-rad-tag {
+  opacity: 0 !important;
+  transition: opacity 100ms ease-out !important;
+}
+
 .information-workspace .leaflet-zoom-anim .ps-pulse-l3::before,
 .information-workspace .leaflet-zoom-anim .ps-pulse-l4::before,
 .information-workspace .leaflet-zoom-anim .ps-pulse-l4::after,
 .information-workspace .leaflet-zoom-anim .ps-quake-ripple::before,
 .information-workspace .leaflet-zoom-anim .ps-quake-ripple::after,
 .information-workspace .leaflet-zoom-anim .ps-marker.is-selected::after,
-.information-workspace .leaflet-zoom-anim .ps-plume-anim {
+.information-workspace .leaflet-zoom-anim .ps-plume-anim,
+.information-workspace .leaflet-zoom-anim .ps-dash,
+.information-workspace .leaflet-zoom-anim .ps-flow {
   animation-play-state: paused !important;
+}
+
+@keyframes psRadiusFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.information-workspace .ps-radius-reveal {
+  animation: psRadiusFadeIn 240ms ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -359,7 +387,10 @@
 }
 
 .information-workspace .ps-panel-transition {
-  transition: transform 180ms ease, opacity 180ms ease, width 180ms ease, right 180ms ease;
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    right 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .information-workspace path.ps-dash,
@@ -367,9 +398,23 @@
   animation: psDash 1.6s linear infinite;
 }
 
+.information-workspace path.ps-dash.ps-radius-reveal,
+.information-workspace .ps-dash.ps-radius-reveal {
+  animation:
+    psDash 1.6s linear infinite,
+    psRadiusFadeIn 240ms ease-out forwards;
+}
+
 .information-workspace path.ps-flow,
 .information-workspace .ps-flow {
   animation: psFlow 1.1s linear infinite;
+}
+
+.information-workspace path.ps-flow.ps-radius-reveal,
+.information-workspace .ps-flow.ps-radius-reveal {
+  animation:
+    psFlow 1.1s linear infinite,
+    psRadiusFadeIn 240ms ease-out forwards;
 }
 
 .information-workspace .ps-svg-pulse {
@@ -666,6 +711,7 @@
   .information-workspace .ps-quake-ripple::before,
   .information-workspace .ps-quake-ripple::after,
   .information-workspace .ps-selected-ring,
+  .information-workspace .ps-radius-reveal,
   .information-workspace .animate-spin {
     animation: none !important;
   }
