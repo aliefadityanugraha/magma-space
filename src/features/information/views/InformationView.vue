@@ -144,6 +144,9 @@ function applyDesaQueryFromRoute() {
   const tab = Array.isArray(route.query.tab) ? route.query.tab[0] : route.query.tab
   const gps = Array.isArray(route.query.gps) ? route.query.gps[0] : route.query.gps
   if (tab === 'desa') {
+    store.setTrayMode('closed')
+    store.selectedEarthquake = null
+    store.selectedLandslide = null
     store.leftSheetOpen = true
     store.activePanelTab = 'desa'
     if (gps === '1' || gps === 'true') {
@@ -238,7 +241,7 @@ onBeforeUnmount(() => {
       <div
         v-if="isCompactViewport && !isAnyDetailOpen && mapScale.label"
         aria-label="Skala jarak peta"
-        class="lg:hidden absolute top-3 left-3 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/92 backdrop-blur-sm border border-[#E2E0D8] shadow-sm text-[10.5px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
+        class="lg:hidden absolute top-[104px] md:top-[108px] left-3 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/92 backdrop-blur-sm border border-[#E2E0D8] shadow-sm text-[10.5px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
       >
         <div
           class="border-b-2 border-l-2 border-r-2 border-[#181A19] h-1.5 shrink-0"

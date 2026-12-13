@@ -163,7 +163,7 @@ const isActivePacked = computed(() =>
 )
 
 function isCompactViewport() {
-  return typeof window !== 'undefined' && window.innerWidth < 768
+  return typeof window !== 'undefined' && window.innerWidth < 1024
 }
 
 function computeResponsiveFov(width, height) {
@@ -254,6 +254,11 @@ function handleSimulatePack() {
   lastOpenMode.value = 'INTERIOR_POV'
   activeItemId.value = null
   isRightVisible.value = false
+  if (isCompactViewport()) {
+    isLeftVisible.value = false
+    isMobileChecklistOpen.value = false
+    mobileSheetHeightPx.value = 0
+  }
   clearHoverState()
   controls.autoRotate = false
 
@@ -788,7 +793,7 @@ onUnmounted(() => {
     <div
       v-else
       ref="canvasHostRef"
-      class="absolute inset-x-0 top-[166px] bottom-0 lg:top-0 touch-none"
+      class="absolute inset-0 touch-none"
       :class="[
         hoveredItem ? 'cursor-pointer' : 'cursor-grab active:cursor-grabbing',
         isCompactBp && !isMobileSheetDragging
@@ -819,7 +824,7 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Buka Panel Tas Siaga Bencana"
-      class="absolute left-3 top-[72px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
+      class="absolute left-3 top-[78px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
       :class="
         (!isCompactBp && isLeftVisible)
           ? 'pointer-events-none scale-75 opacity-0'
@@ -835,7 +840,7 @@ onUnmounted(() => {
     <!-- 2B. FLOATING CONTROL BAR ATAS (Mobile/Tablet Portrait: Kanan Atas | Desktop/Tablet Lanskap: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute right-3 top-[72px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-[78px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
     >
       <button
         type="button"
@@ -861,7 +866,7 @@ onUnmounted(() => {
     <!-- 2C. PEMILIH TAMPILAN PENUH LEBAR (Khusus Mobile <768px, 3 Segmen Sama Lebar) -->
     <div
       v-if="!webglError"
-      class="absolute top-[118px] right-3 left-3 z-25 mx-auto grid max-w-[540px] grid-cols-3 gap-1 rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:hidden"
+      class="absolute top-[124px] right-3 left-3 z-25 mx-auto grid max-w-[540px] grid-cols-3 gap-1 rounded-2xl border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:hidden"
       role="tablist"
       aria-label="Mode Tampilan 3D Tas Siaga Mobile"
     >

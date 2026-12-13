@@ -1452,15 +1452,22 @@ function focusAreaLocal(id) {
     if (!map || areaFocusLayer !== grp) return
     syncDynamicPanBounds()
     const { leftPad, rightPad } = getVisibleAreaPadding()
+    const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
+    const mapH = map.getSize().y || window.innerHeight || 720
+    const vh = (typeof window !== 'undefined' && window.innerHeight) || mapH
+    const topPad = isCompact ? 56 : 68
+    const bottomPad = isCompact
+      ? Math.min(Math.round(mapH * 0.6), Math.round(vh * 0.46) + 28)
+      : 68
     const fitOpts = {
-      paddingTopLeft: [leftPad + 24, 68],
-      paddingBottomRight: [rightPad + 24, 68],
+      paddingTopLeft: [leftPad + 24, topPad],
+      paddingBottomRight: [rightPad + 24, bottomPad],
       maxZoom: 12,
     }
     const seq = ++cameraNavSeq
     const targetZoom = Math.min(
       12,
-      map.getBoundsZoom(bounds, false, L.point(leftPad + rightPad + 48, 136)),
+      map.getBoundsZoom(bounds, false, L.point(leftPad + rightPad + 48, topPad + bottomPad)),
     )
     const zoomDiff = Math.abs(map.getZoom() - targetZoom)
 
@@ -1879,7 +1886,7 @@ onBeforeUnmount(() => {
     <!-- Combined Top-Right "Layer & Legenda" Trigger (Icon-only on mobile, full pill on md+) + Segmented Popover -->
     <div
       :class="[
-        'absolute top-[104px] md:top-[108px] ps-panel-transition flex flex-col items-end',
+        'absolute top-[112px] md:top-[120px] ps-panel-transition flex flex-col items-end',
         store.legendOpen ? 'z-30' : 'z-25',
         rightControlsOffsetClass,
       ]"
@@ -2191,7 +2198,7 @@ onBeforeUnmount(() => {
     <div
       :class="[
         'absolute z-20 flex flex-col gap-1.5 ps-panel-transition',
-        'top-[156px] lg:top-auto lg:bottom-3',
+        'top-[164px] md:top-[170px] lg:top-auto lg:bottom-3',
         rightControlsOffsetClass,
       ]"
     >

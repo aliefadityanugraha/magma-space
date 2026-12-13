@@ -152,11 +152,11 @@ onBeforeUnmount(() => {
 <template>
   <!-- Status Ticker Bar: Fixed 32px Single-Line Strip -->
   <div
-    class="relative h-8 shrink-0 z-30 bg-[#F7EFE6] border-b border-[#E7D8C9] text-ink"
+    class="relative min-h-[34px] shrink-0 z-30 bg-[#F7EFE6] border-b border-[#E7D8C9] text-ink"
     @mouseenter="tickerHover = true"
     @mouseleave="tickerHover = false"
   >
-    <div class="h-full px-3.5 md:px-5 flex items-center justify-between gap-2 text-[13px]">
+    <div class="min-h-[34px] px-4 md:px-5 py-1 flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]">
       <button
         type="button"
         class="flex-1 min-w-0 text-left flex items-center gap-2 hover:underline decoration-lvl3/50 underline-offset-2 focus-visible:outline-2 focus-visible:outline-basalt rounded overflow-hidden cursor-pointer"

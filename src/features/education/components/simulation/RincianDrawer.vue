@@ -316,23 +316,23 @@ onBeforeUnmount(() => {
               </ol>
             </section>
           </template>
-        </div>
 
-        <!-- Footer Sticky 2 Baris Rapi (Anti-Terpotong) -->
-        <div
-          class="shrink-0 space-y-0.5 border-t border-slate-200 bg-slate-50 px-4 pt-2.5 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] text-[10.5px] leading-snug text-slate-600"
-        >
-          <p class="whitespace-normal tabular-nums">
-            <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
-            <template v-if="mode === 'volcano' && volcanoState.noticeNumber">
-              · <span class="font-mono">VAR #{{ volcanoState.noticeNumber }}</span>
-            </template>
-            · {{ updatedWibLabel }}
-            <span v-if="isFallbackData" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
-          </p>
-          <p class="whitespace-normal text-[10px] text-slate-500">
-            Aplikasi ini bukan kanal peringatan resmi PVMBG.
-          </p>
+          <!-- Footer Atribusi & Penafian (Ikut tergulir di bagian paling bawah konten) -->
+          <div
+            class="mt-2 space-y-0.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[10.5px] leading-snug text-slate-600"
+          >
+            <p class="whitespace-normal tabular-nums">
+              <strong class="text-slate-800">Sumber: MAGMA Indonesia, PVMBG</strong>
+              <template v-if="mode === 'volcano' && volcanoState.noticeNumber">
+                · <span class="font-mono">VAR #{{ volcanoState.noticeNumber }}</span>
+              </template>
+              · {{ updatedWibLabel }}
+              <span v-if="isFallbackData" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
+            </p>
+            <p class="whitespace-normal text-[10px] text-slate-500">
+              Aplikasi ini bukan kanal peringatan resmi PVMBG.
+            </p>
+          </div>
         </div>
       </aside>
     </div>
