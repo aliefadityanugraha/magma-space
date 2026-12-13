@@ -100,10 +100,10 @@ const layerPopoverTab = ref('layers') // 'layers' | 'legend'
 const wmsLegendErrors = ref({})
 
 const VOLCANO_LAYER_ITEMS = [
-  { key: 'volcano', label: 'Gunung Api', dotClass: 'bg-[#0F6E56]' },
+  { key: 'volcano', label: 'Gunung Api', dotClass: 'bg-[#FEBC2C]' },
   { key: 'radius', label: 'Radius Resmi', dotClass: 'border-2 border-dashed border-lvl3 bg-lvl3/15' },
   { key: 'krb', label: 'KRB Gunung', dotClass: 'bg-lvl4' },
-  { key: 'var', label: 'Kegempaan VAR', dotClass: 'bg-[#0F6E56]' },
+  { key: 'var', label: 'Kegempaan VAR', dotClass: 'bg-[#FEBC2C]' },
   { key: 'vona', label: 'VONA & Angin', dotClass: 'bg-lvl3' },
 ]
 
@@ -116,7 +116,7 @@ const OTHER_LAYER_ITEMS = [
 const LAYER_ITEMS = [...VOLCANO_LAYER_ITEMS, ...OTHER_LAYER_ITEMS]
 
 const LAYER_TOAST_META = {
-  volcano: { label: 'Gunung Api', dotColor: 'bg-[#0F6E56]' },
+  volcano: { label: 'Gunung Api', dotColor: 'bg-[#FEBC2C]' },
   radius: { label: 'Radius Resmi', dotColor: 'border border-dashed border-lvl3 bg-lvl3/15' },
   krb: { label: 'KRB Gunung', dotColor: 'bg-lvl4' },
   var: { label: 'Kegempaan VAR', dotColor: 'bg-basalt' },
@@ -851,7 +851,7 @@ function renderVolcanoMarkers() {
       const tip = `<div style="font-family:'Plus Jakarta Sans',sans-serif;">
         <div style="font-size:12px;font-weight:700;color:#1C1F1D;">${group.length} Gunung Level I (Normal)</div>
         <div style="font-size:11px;color:#595F5C;margin-top:2px;">${namesPreview}${moreTxt}</div>
-        <div style="font-size:10.5px;color:#1F4D3F;margin-top:3px;font-weight:600;">Klik untuk perbesar area</div>
+        <div style="font-size:10.5px;color:#B45309;margin-top:3px;font-weight:600;">Klik untuk perbesar area</div>
       </div>`
       L.marker([avgLat, avgLng], { icon: clusterIcon, zIndexOffset: -200 })
         .bindTooltip(tip, {
@@ -907,10 +907,10 @@ function renderVolcanoMarkers() {
       const varIcon = L.divIcon({
         className: '',
         html: `<div style="position:relative;width:${ringSize}px;height:${ringSize}px;pointer-events:none;">
-          <div style="width:${ringSize}px;height:${ringSize}px;border-radius:999px;border:2px solid #0F6E56;background:rgba(15,110,86,0.12);"></div>
+          <div style="width:${ringSize}px;height:${ringSize}px;border-radius:999px;border:2px solid #FEBC2C;background:rgba(254,188,44,0.14);"></div>
           ${
             isSelected
-              ? `<span style="position:absolute;left:50%;top:${ringSize + 4}px;transform:translateX(-50%);background:#0F6E56;color:#fff;font:700 10px/1 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px;border:1.5px solid #fff;white-space:nowrap;">VAR ${totalSeismic}x</span>`
+              ? `<span style="position:absolute;left:50%;top:${ringSize + 4}px;transform:translateX(-50%);background:#FEBC2C;color:#18181b;font:700 10px/1 'JetBrains Mono',monospace;padding:3px 7px;border-radius:999px;border:1.5px solid #fff;white-space:nowrap;">VAR ${totalSeismic}x</span>`
               : ''
           }
         </div>`,
@@ -1080,7 +1080,7 @@ function renderLandslideMarkers() {
           <span style="font-size:12px;font-weight:700;color:#1C1F1D;line-height:1.3;">${escapeHtml(shortLoc)}</span>
         </div>
         <div style="font-size:11px;color:#575B58;margin-top:4px;font-variant-numeric:tabular-nums;">
-          ${escapeHtml(shortDate)} · <span style="color:#0F6E56;font-weight:600;">Klik untuk detail</span>
+          ${escapeHtml(shortDate)} · <span style="color:#B45309;font-weight:600;">Klik untuk detail</span>
         </div>
       </div>`
 
@@ -1184,8 +1184,8 @@ function buildAreaPinIcon(label, zoom = 10, labelMode = 'below') {
     html: `<div class="ps-pin-wrap ps-pin-wrap--drop" style="width:26px;height:34px;">
       <span class="ps-pin-halo"></span>
       <svg class="ps-pin-svg" viewBox="0 0 26 34" aria-hidden="true">
-        <path d="M13 33 C13 33 2 21 2 13 A11 11 0 1 1 24 13 C24 21 13 33 13 33Z" fill="#0F6E56" stroke="#ffffff" stroke-width="2.2"/>
-        <circle cx="13" cy="13" r="4.2" fill="#ffffff"/>
+        <path d="M13 33 C13 33 2 21 2 13 A11 11 0 1 1 24 13 C24 21 13 33 13 33Z" fill="#FEBC2C" stroke="#ffffff" stroke-width="2.2"/>
+        <circle cx="13" cy="13" r="4.2" fill="#18181b"/>
       </svg>
       ${nameHtml}
     </div>`,
@@ -1197,7 +1197,7 @@ function buildAreaPinIcon(label, zoom = 10, labelMode = 'below') {
 function buildAreaTooltipHtml(a, g, v, c) {
   const statusBadge =
     g.R > 0
-      ? `<span style="font:700 10.5px/1 'Plus Jakarta Sans',sans-serif;padding:3px 6px;border-radius:6px;background:${g.inside ? c.bg : '#EAF4F1'};color:${g.inside ? c.hex : '#0F6E56'};white-space:nowrap;">${g.inside ? 'Di dalam radius' : `${fmtNum(g.margin)} km di luar radius`}</span>`
+      ? `<span style="font:700 10.5px/1 'Plus Jakarta Sans',sans-serif;padding:3px 6px;border-radius:6px;background:${g.inside ? c.bg : '#FEF3C7'};color:${g.inside ? c.hex : '#B45309'};white-space:nowrap;">${g.inside ? 'Di dalam radius' : `${fmtNum(g.margin)} km di luar radius`}</span>`
       : ''
   return `<div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:160px;">
     <div style="font-size:12.5px;font-weight:700;color:#181A19;line-height:1.25;">${escapeHtml(a.name)}</div>
@@ -1214,7 +1214,7 @@ function buildAreaPopupHtml(a, g, v, c, liveData) {
     ? liveData.volcano?.namobj || 'Di luar kawasan rawan yang terpetakan'
     : a.krb
   const radiusLine = g.R
-    ? `Radius resmi ${g.R} km · <b style="color:${g.inside ? c.hex : '#1F4D3F'}">${g.inside ? 'di dalam' : 'di luar'} radius</b><br/>`
+    ? `Radius resmi ${g.R} km · <b style="color:${g.inside ? c.hex : '#B45309'}">${g.inside ? 'di dalam' : 'di luar'} radius</b><br/>`
     : ''
   return `
     <div style="font-family:'Plus Jakarta Sans',sans-serif;min-width:200px;">
@@ -1295,7 +1295,7 @@ function updateFocusOverlayLayout() {
       g.R > 0
         ? g.inside
           ? `<i></i><em style="color:${c.hex}">di dalam radius</em>`
-          : `<i></i><em style="color:#0F6E56">${fmtNum(g.margin)} km di luar radius</em>`
+          : `<i></i><em style="color:#B45309">${fmtNum(g.margin)} km di luar radius</em>`
         : `<i></i><em style="color:#575B58">dari puncak</em>`
 
     const distIcon = tagIcon(
@@ -1421,7 +1421,7 @@ function focusAreaLocal(id) {
 
     L.polyline([lineStart, P], {
       renderer: svgRenderer || undefined,
-      color: g.inside ? c.hex : '#0F6E56',
+      color: g.inside ? c.hex : '#FEBC2C',
       weight: 3,
       dashArray: '8 6',
       className: withReveal ? 'ps-flow ps-radius-path ps-radius-reveal' : 'ps-flow ps-radius-path',
@@ -1876,10 +1876,11 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- Combined Top-Right "Layer & Legenda" Trigger + Segmented Popover (280px) -->
+    <!-- Combined Top-Right "Layer & Legenda" Trigger (Icon-only on mobile, full pill on md+) + Segmented Popover -->
     <div
       :class="[
-        'absolute top-[108px] z-25 ps-panel-transition flex flex-col items-end',
+        'absolute top-[104px] md:top-[108px] ps-panel-transition flex flex-col items-end',
+        store.legendOpen ? 'z-30' : 'z-25',
         rightControlsOffsetClass,
       ]"
     >
@@ -1889,23 +1890,29 @@ onBeforeUnmount(() => {
         :data-tip="store.legendOpen ? '' : 'Atur layer & peta dasar'"
         :aria-expanded="store.legendOpen"
         :class="[
-          'ps-btn-tip ps-btn-tip--left h-10 px-3.5 rounded-xl bg-white/95 backdrop-blur border shadow-float transition-all flex items-center gap-2 cursor-pointer',
+          'ps-btn-tip ps-btn-tip--left relative w-11 h-11 md:w-auto md:h-10 md:px-3.5 rounded-xl bg-white/95 backdrop-blur border shadow-float transition-all flex items-center justify-center md:justify-start gap-2 cursor-pointer',
           store.legendOpen
-            ? 'border-[#0F6E56] ring-2 ring-[#0F6E56]/15'
-            : 'border-hairline hover:border-[#0F6E56]',
+            ? 'border-[#FEBC2C] ring-2 ring-[#FEBC2C]/25'
+            : 'border-hairline hover:border-[#FEBC2C]',
         ]"
         @click="store.legendOpen = !store.legendOpen"
       >
-        <span class="ms-icon !text-[18px] text-[#0F6E56]" aria-hidden="true">layers</span>
-        <span class="text-xs font-semibold text-ink">Layer &amp; Legenda</span>
+        <span class="ms-icon !text-[20px] md:!text-[18px] text-[#B45309]" aria-hidden="true">layers</span>
+        <span class="hidden md:inline text-xs font-semibold text-ink">Layer &amp; Legenda</span>
         <span
-          class="min-w-[20px] h-5 px-1.5 rounded-md bg-[#EAF4F1] text-[#0F6E56] font-mono text-[10.5px] font-bold flex items-center justify-center tabular-nums"
+          class="hidden md:flex min-w-[20px] h-5 px-1.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-mono text-[10.5px] font-bold items-center justify-center tabular-nums"
+        >
+          {{ activeLayerCount }}
+        </span>
+        <span
+          v-if="activeLayerCount > 0"
+          class="md:hidden absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-[#FEBC2C] text-zinc-900 font-mono text-[10px] font-bold flex items-center justify-center tabular-nums shadow-xs"
         >
           {{ activeLayerCount }}
         </span>
         <span
           :class="[
-            'ms-icon !text-[16px] text-slatex transition-transform duration-150',
+            'hidden md:inline-flex ms-icon !text-[16px] text-slatex transition-transform duration-150',
             store.legendOpen ? 'rotate-180' : '',
           ]"
           aria-hidden="true"
@@ -1926,7 +1933,7 @@ onBeforeUnmount(() => {
             class="py-1 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
             :class="
               layerPopoverTab === 'layers'
-                ? 'bg-white text-[#0F6E56] shadow-xs font-semibold'
+                ? 'bg-white text-[#B45309] shadow-xs font-semibold'
                 : 'text-slatex hover:text-ink font-medium'
             "
             @click="layerPopoverTab = 'layers'"
@@ -1939,7 +1946,7 @@ onBeforeUnmount(() => {
             class="py-1 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
             :class="
               layerPopoverTab === 'legend'
-                ? 'bg-white text-[#0F6E56] shadow-xs font-semibold'
+                ? 'bg-white text-[#B45309] shadow-xs font-semibold'
                 : 'text-slatex hover:text-ink font-medium'
             "
             @click="layerPopoverTab = 'legend'"
@@ -1967,8 +1974,8 @@ onBeforeUnmount(() => {
                 class="rounded-lg border p-1 flex flex-col items-center gap-0.5 transition-colors cursor-pointer"
                 :class="
                   store.activeBasemap === bm.key
-                    ? 'border-[#1F4D3F] bg-[#EAF4F1] text-[#1F4D3F] font-bold'
-                    : 'border-[#E2E0D8] bg-white text-[#575B58] hover:border-[#1F4D3F]/50 font-medium'
+                    ? 'border-[#FEBC2C] bg-[#FEF9E7] text-[#92400E] font-bold'
+                    : 'border-[#E2E0D8] bg-white text-[#575B58] hover:border-[#FEBC2C]/60 font-medium'
                 "
                 @click="selectBasemap(bm.key)"
               >
@@ -1994,7 +2001,7 @@ onBeforeUnmount(() => {
             </span>
             <span
               class="relative w-8 h-[18px] rounded-full transition-colors duration-150 shrink-0"
-              :class="store.layerState[item.key] ? 'bg-[#0F6E56]' : 'bg-[#D4D1C7]'"
+              :class="store.layerState[item.key] ? 'bg-[#FEBC2C]' : 'bg-[#D4D1C7]'"
             >
               <span
                 class="absolute top-[3px] left-[3px] w-3 h-3 rounded-full bg-white shadow-sm transition-transform duration-150"
@@ -2020,7 +2027,7 @@ onBeforeUnmount(() => {
             </span>
             <span
               class="relative w-8 h-[18px] rounded-full transition-colors duration-150 shrink-0"
-              :class="store.layerState[item.key] ? 'bg-[#0F6E56]' : 'bg-[#D4D1C7]'"
+              :class="store.layerState[item.key] ? 'bg-[#FEBC2C]' : 'bg-[#D4D1C7]'"
             >
               <span
                 class="absolute top-[3px] left-[3px] w-3 h-3 rounded-full bg-white shadow-sm transition-transform duration-150"
@@ -2100,7 +2107,7 @@ onBeforeUnmount(() => {
               class="group"
             >
               <summary
-                class="cursor-pointer list-none flex items-center justify-between font-bold text-ink hover:text-[#0F6E56]"
+                class="cursor-pointer list-none flex items-center justify-between font-bold text-ink hover:text-[#B45309]"
               >
                 <span>Skala Warna WMS ({{ activeWmsLegends.length }})</span>
                 <span
@@ -2184,7 +2191,7 @@ onBeforeUnmount(() => {
     <div
       :class="[
         'absolute z-20 flex flex-col gap-1.5 ps-panel-transition',
-        'top-[60px] lg:top-auto lg:bottom-3',
+        'top-[156px] lg:top-auto lg:bottom-3',
         rightControlsOffsetClass,
       ]"
     >
@@ -2220,7 +2227,7 @@ onBeforeUnmount(() => {
         :disabled="store.gpsLocating"
         :class="
           store.selectedArea?.id === 'custom-map-point' && store.selectedArea?.sourceType === 'gps'
-            ? 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-basalt text-white border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
+            ? 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-basalt text-zinc-900 border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
             : 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer disabled:opacity-60'
         "
         @click="store.locateMyGpsInDesaTab()"

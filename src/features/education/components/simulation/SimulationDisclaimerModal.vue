@@ -127,7 +127,7 @@ onBeforeUnmount(() => {
           <button
             type="button"
             aria-label="Tutup jendela tentang simulasi ini"
-            class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0F6E56]"
+            class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-xl border border-slate-200 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
             @click="emit('close')"
           >
             <EduIcon name="close" class="text-[18px]" />
@@ -137,7 +137,7 @@ onBeforeUnmount(() => {
         <ol class="space-y-3 px-5 py-2 text-xs leading-relaxed text-slate-700">
           <li class="flex items-start gap-2.5">
             <span
-              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4F1] text-[11px] font-bold text-[#0F6E56]"
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[11px] font-bold text-[#92400E]"
             >
               1
             </span>
@@ -151,7 +151,7 @@ onBeforeUnmount(() => {
           </li>
           <li class="flex items-start gap-2.5">
             <span
-              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4F1] text-[11px] font-bold text-[#0F6E56]"
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[11px] font-bold text-[#92400E]"
             >
               2
             </span>
@@ -165,7 +165,7 @@ onBeforeUnmount(() => {
           </li>
           <li class="flex items-start gap-2.5">
             <span
-              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4F1] text-[11px] font-bold text-[#0F6E56]"
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[11px] font-bold text-[#92400E]"
             >
               3
             </span>
@@ -179,7 +179,7 @@ onBeforeUnmount(() => {
           </li>
           <li class="flex items-start gap-2.5">
             <span
-              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#EAF4F1] text-[11px] font-bold text-[#0F6E56]"
+              class="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-[#FEF3C7] text-[11px] font-bold text-[#92400E]"
             >
               4
             </span>
@@ -221,7 +221,7 @@ onBeforeUnmount(() => {
           <button
             ref="understandBtnRef"
             type="button"
-            class="min-h-[44px] w-full cursor-pointer rounded-xl bg-[#0F6E56] px-4 text-xs font-bold text-white transition hover:bg-[#0B5542] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6E56]"
+            class="min-h-[44px] w-full cursor-pointer rounded-xl bg-[#FEBC2C] px-4 text-xs font-bold text-zinc-900 transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEBC2C]"
             @click="emit('close')"
           >
             Mengerti

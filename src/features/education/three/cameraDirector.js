@@ -28,7 +28,7 @@ export const HAZARD_MODE_CAMERAS = {
   },
 }
 
-const FLY_DURATION = 0.75
+const FLY_DURATION = 0.9
 
 export function prefersReducedMotion() {
   return (
@@ -88,20 +88,19 @@ function isMobilePortrait() {
  */
 export function adjustForMobileViewport(cam, target) {
   if (!isMobilePortrait()) return { cam, target }
-  const isRightFocus = target.x > 2.5
   const adjTarget = {
-    x: isRightFocus ? 0.4 : 0,
-    y: -2.4,
-    z: target.z * 0.45,
+    x: target.x * 0.72,
+    y: target.y,
+    z: target.z * 0.72,
   }
   const dx = cam.x - target.x
   const dy = cam.y - target.y
   const dz = cam.z - target.z
-  const scale = 1.55
+  const scale = 1.42
   return {
     cam: {
       x: adjTarget.x + dx * scale,
-      y: Math.max(4.2, adjTarget.y + dy * scale),
+      y: Math.max(3.6, adjTarget.y + dy * scale),
       z: adjTarget.z + dz * scale,
     },
     target: adjTarget,
@@ -137,7 +136,7 @@ export function flyToTarget(camera, controls, camPos, targetPos, options = {}) {
     y: cam.y,
     z: cam.z,
     duration,
-    ease: 'power2.out',
+    ease: 'power2.inOut',
     onUpdate: () => controls.update(),
     onComplete: () => {
       controls.enabled = true
@@ -152,7 +151,7 @@ export function flyToTarget(camera, controls, camPos, targetPos, options = {}) {
     y: target.y,
     z: target.z,
     duration,
-    ease: 'power2.out',
+    ease: 'power2.inOut',
   })
 }
 

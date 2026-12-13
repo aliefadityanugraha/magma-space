@@ -35,9 +35,9 @@ const EMERGENCY_CONTACTS = [
     name: 'Palang Merah Indonesia (PMI)',
     desc: 'Bantuan medis & kemanusiaan',
     icon: 'medical_services',
-    badgeClass: 'bg-[#EAF4F1] text-[#0F6E56]',
-    hoverBorderClass: 'hover:border-[#0F6E56]/35',
-    callBtnClass: 'bg-[#EAF4F1] text-[#0F6E56] hover:bg-[#DCEEE8]',
+    badgeClass: 'bg-[#FEF3C7] text-[#B45309]',
+    hoverBorderClass: 'hover:border-[#FEBC2C]/60',
+    callBtnClass: 'bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]',
   },
 ]
 
@@ -315,7 +315,7 @@ async function copyEmergencyNumber(contact) {
             </label>
             <button
               type="button"
-              class="text-[11.5px] font-semibold text-[#0F6E56] hover:underline inline-flex items-center gap-1 cursor-pointer"
+              class="text-[11.5px] font-semibold text-[#B45309] hover:underline inline-flex items-center gap-1 cursor-pointer"
               @click="copyWaText"
             >
               <span class="ms-icon !text-[15px]" aria-hidden="true">
@@ -339,7 +339,7 @@ async function copyEmergencyNumber(contact) {
       <div class="px-5 py-3.5 border-t border-hairline bg-white flex items-center gap-2.5 shrink-0">
         <button
           type="button"
-          class="border border-[#0F6E56]/30 bg-[#EAF4F1] hover:bg-[#DCEEE8] text-[#0F6E56] rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
+          class="border border-[#FEBC2C]/45 bg-[#FEF9E7] hover:bg-[#FEF3C7] text-[#92400E] rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer shrink-0"
           @click="copyWaText"
         >
           <span class="ms-icon !text-[17px]" aria-hidden="true">
@@ -352,7 +352,7 @@ async function copyEmergencyNumber(contact) {
           :href="waShareUrl"
           target="_blank"
           rel="noopener noreferrer"
-          class="flex-1 bg-[#0F6E56] hover:bg-[#0B5542] text-white rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition-colors"
+          class="flex-1 bg-[#FEBC2C] hover:brightness-95 text-zinc-900 rounded-xl h-10 px-4 text-xs font-semibold inline-flex items-center justify-center gap-1.5 transition"
         >
           <span class="ms-icon !text-[17px]" aria-hidden="true">send</span>
           <span>Kirim ke WhatsApp</span>
@@ -467,7 +467,7 @@ async function copyEmergencyNumber(contact) {
           <p>{{ pressAlert.claim }}</p>
         </div>
         <div class="p-3 rounded-xl bg-basalt-soft border border-basalt/25">
-          <div class="font-mono text-[10px] font-bold text-basalt mb-1 flex items-center gap-1.5">
+          <div class="font-mono text-[10px] font-bold text-[#B45309] mb-1 flex items-center gap-1.5">
             <span class="ms-icon !text-[15px]" aria-hidden="true">check_circle</span>
             <span>Fakta resmi PVMBG</span>
           </div>
@@ -479,10 +479,10 @@ async function copyEmergencyNumber(contact) {
         </div>
       </div>
       <div class="px-4 py-2.5 border-t border-hairline flex items-center justify-between gap-2 bg-white">
-        <span class="text-[11px] font-semibold text-basalt">{{ pressCopyFeedback }}</span>
+        <span class="text-[11px] font-semibold text-[#B45309]">{{ pressCopyFeedback }}</span>
         <button
           type="button"
-          class="h-8 px-3 rounded-lg bg-basalt hover:bg-basalt-dark text-white text-xs font-semibold cursor-pointer"
+          class="h-8 px-3 rounded-lg bg-basalt hover:brightness-95 text-zinc-900 text-xs font-semibold cursor-pointer"
           @click="copyHoaxWaText"
         >
           Salin Klarifikasi untuk WA
@@ -543,7 +543,7 @@ async function copyEmergencyNumber(contact) {
             <h4 class="text-xs font-bold text-ink">Panggilan Darurat 24 Jam</h4>
             <span
               v-if="copiedEmergencyId"
-              class="text-[11px] font-semibold text-[#0F6E56] bg-[#EAF4F1] px-2 py-0.5 rounded-full"
+              class="text-[11px] font-semibold text-[#92400E] bg-[#FEF3C7] px-2 py-0.5 rounded-full"
             >
               Nomor disalin
             </span>
@@ -576,7 +576,7 @@ async function copyEmergencyNumber(contact) {
                     <span class="font-mono font-bold text-base tabular-nums text-ink leading-tight">
                       {{ item.number }}
                     </span>
-                    <span class="text-xs font-semibold text-ink group-hover:text-basalt truncate">
+                    <span class="text-xs font-semibold text-ink group-hover:text-[#B45309] truncate">
                       {{ item.name }}
                     </span>
                   </div>

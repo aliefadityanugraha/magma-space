@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 
 const props = defineProps({
   modelValue: {
@@ -27,6 +27,10 @@ const props = defineProps({
     type: String,
     default: 'calc(100dvh - 96px - 56px - env(safe-area-inset-bottom, 0px))',
   },
+  maxHeight: {
+    type: String,
+    default: 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))',
+  },
   zIndexClass: {
     type: String,
     default: 'z-30',
@@ -37,7 +41,7 @@ const props = defineProps({
   },
 })
 
-const emit = defineEmits(['update:modelValue'])
+const emit = defineEmits(['update:modelValue', 'height-change', 'drag-state'])
 
 const isDragging = ref(false)
 const dragHeightPx = ref(null)
@@ -45,6 +49,8 @@ let startY = 0
 let startHeight = 0
 let movedPx = 0
 const sheetEl = ref(null)
+const targetProbeEl = ref(null)
+let dragRafId = 0
 
 const SNAP_ORDER = ['compact', 'half', 'full']
 
@@ -87,6 +93,7 @@ function onPointerDown(e) {
   movedPx = 0
   isDragging.value = true
   dragHeightPx.value = startHeight
+  emit('drag-state', true)
   e.currentTarget?.setPointerCapture?.(e.pointerId)
 }
 
@@ -96,12 +103,25 @@ function onPointerMove(e) {
   movedPx = Math.max(movedPx, Math.abs(deltaY))
   const maxH = Math.max(240, window.innerHeight - 96)
   dragHeightPx.value = Math.min(maxH, Math.max(108, Math.round(startHeight + deltaY)))
+  if (!dragRafId) {
+    dragRafId = window.requestAnimationFrame(() => {
+      dragRafId = 0
+      if (isDragging.value && dragHeightPx.value !== null) {
+        emit('height-change', dragHeightPx.value)
+      }
+    })
+  }
 }
 
 function onPointerUp(e) {
   if (!isDragging.value) return
   const deltaY = startY - e.clientY
+  if (dragRafId) {
+    window.cancelAnimationFrame(dragRafId)
+    dragRafId = 0
+  }
   isDragging.value = false
+  emit('drag-state', false)
   const finalHeight = dragHeightPx.value ?? startHeight
   dragHeightPx.value = null
 
@@ -123,9 +143,60 @@ function onPointerUp(e) {
 
   const ratio = finalHeight / vh
   if (ratio < 0.28) emit('update:modelValue', 'compact')
-  else if (ratio > 0.65) emit('update:modelValue', 'full')
+  else if (ratio > 0.56) emit('update:modelValue', 'full')
   else emit('update:modelValue', 'half')
+  nextTick(() => emitTargetHeight())
 }
+
+let heightObserver = null
+let heightEmitTimer = 0
+
+function emitTargetHeight() {
+  if (isDragging.value || !sheetEl.value) return
+  const h = targetProbeEl.value?.getBoundingClientRect().height || sheetEl.value.getBoundingClientRect().height
+  emit('height-change', Math.round(h))
+}
+
+function emitSettledHeight(immediate = false) {
+  if (isDragging.value || !sheetEl.value) return
+  window.clearTimeout(heightEmitTimer)
+  const send = () => {
+    if (isDragging.value || !sheetEl.value) return
+    emitTargetHeight()
+  }
+  if (immediate) send()
+  else heightEmitTimer = window.setTimeout(send, 40)
+}
+
+watch(
+  () => [props.modelValue, props.compactHeight, props.halfHeight, props.fullHeight, props.maxHeight],
+  () => {
+    nextTick(() => emitTargetHeight())
+  },
+)
+
+onMounted(() => {
+  if (!sheetEl.value) return
+  nextTick(() => emitTargetHeight())
+  if (typeof ResizeObserver !== 'undefined') {
+    heightObserver = new ResizeObserver(() => {
+      if (!isDragging.value) emitSettledHeight(false)
+    })
+    heightObserver.observe(sheetEl.value)
+  }
+})
+
+onBeforeUnmount(() => {
+  window.clearTimeout(heightEmitTimer)
+  if (dragRafId) {
+    window.cancelAnimationFrame(dragRafId)
+    dragRafId = 0
+  }
+  heightObserver?.disconnect()
+  heightObserver = null
+  emit('drag-state', false)
+  emit('height-change', 0)
+})
 </script>
 
 <template>
@@ -134,14 +205,14 @@ function onPointerUp(e) {
     role="region"
     :aria-label="ariaLabel"
     :class="[
-      'fixed inset-x-0 bg-white border-t border-x border-hairline rounded-t-[18px] shadow-float flex flex-col overflow-hidden text-ink',
+      'fixed inset-x-1.5 sm:inset-x-0 bg-white border border-hairline rounded-t-[18px] rounded-b-[14px] sm:rounded-b-none shadow-float flex flex-col overflow-hidden text-ink',
       zIndexClass,
       isDragging ? '' : 'ps-sheet-transition',
     ]"
     :style="{
       bottom: bottomOffset,
       height: resolvedHeight,
-      maxHeight: 'calc(100dvh - 84px)',
+      maxHeight: maxHeight,
     }"
   >
     <!-- Draggable & Tappable Handle (>= 44px Touch Target) -->
@@ -167,6 +238,12 @@ function onPointerUp(e) {
     </div>
 
     <slot name="footer"></slot>
+    <div
+      ref="targetProbeEl"
+      aria-hidden="true"
+      class="pointer-events-none fixed left-0 top-0 -z-10 w-0 opacity-0"
+      :style="{ height: resolvedHeight, maxHeight: maxHeight }"
+    />
   </section>
 </template>
 

@@ -4,6 +4,9 @@ import { RouterLink } from 'vue-router'
 import * as THREE from 'three'
 import { CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js'
 import EduIcon from '../EduIcon.vue'
+import BottomSheet from '@/features/information/components/BottomSheet.vue'
+import { useBreakpoint } from '@/features/information/composables/useBreakpoint'
+import glossaryData from '../../data/glossaryTerms.json'
 import { useEducationStore } from '../../store/useEducationStore'
 import { createSceneManager, updateOcclusion } from '../../three/createSceneManager'
 import { buildGeologyDiorama } from '../../three/buildGeologyDiorama'
@@ -28,6 +31,7 @@ const GUIDED_TOUR_ORDER = [
 ]
 
 const educationStore = useEducationStore()
+const { isMobile, isCompactViewport: isCompactBp } = useBreakpoint()
 
 const canvasContainerRef = ref(null)
 const webglError = ref(null)
@@ -38,6 +42,58 @@ const isLeftVisible = ref(true)
 const isRightVisible = ref(false)
 const isSheetCollapsed = ref(false)
 const is3DInteracting = ref(false)
+
+// State BottomSheet Mobile (< 768px)
+const isMobileListOpen = ref(false)
+const mobileTermSnap = ref('half')
+const mobileListSnap = ref('half')
+const mobileSheetHeightPx = ref(0)
+const isMobileSheetDragging = ref(false)
+const mobileOnly3D = ref(false)
+const mobileCategory = ref('ALL')
+const mobileActiveLetter = ref('A')
+
+const glossaryCategories = computed(() =>
+  Array.isArray(glossaryData?.meta?.categories) ? glossaryData.meta.categories : [],
+)
+const categoryLabelMap = computed(() => {
+  const m = new Map()
+  glossaryCategories.value.forEach((c) => m.set(c.id, c.label))
+  return m
+})
+
+const mobileFilteredTerms = computed(() => {
+  const q = String(educationStore.searchQuery || '').trim().toLowerCase()
+  const cat = mobileCategory.value
+  let list = mobileOnly3D.value
+    ? educationStore.featured3DTerms || []
+    : educationStore.glossaryTerms || []
+  if (cat !== 'ALL') {
+    list = list.filter((t) => t?.category === cat)
+  }
+  if (q) {
+    list = list.filter(
+      (t) =>
+        t?.title?.toLowerCase().includes(q) ||
+        t?.definition?.toLowerCase().includes(q) ||
+        (Array.isArray(t?.synonyms) && t.synonyms.some((s) => String(s || '').toLowerCase().includes(q))),
+    )
+  } else if (!mobileOnly3D.value && cat === 'ALL') {
+    const letter = mobileActiveLetter.value
+    list = list.filter(
+      (t) => String(t?.letter || t?.title?.[0] || '').toUpperCase().trim() === letter,
+    )
+  }
+  return [...list].sort((a, b) => String(a?.title || '').localeCompare(String(b?.title || ''), 'id'))
+})
+
+function onMobileSheetHeightChange(h) {
+  mobileSheetHeightPx.value = Math.max(0, Number(h) || 0)
+}
+
+function toggleMobileTermCollapse() {
+  mobileTermSnap.value = mobileTermSnap.value === 'compact' ? 'half' : 'compact'
+}
 
 // State Tur 3D Terpandu (12 fenomena berurutan)
 const isTourActive = ref(false)
@@ -69,14 +125,17 @@ function isCompactViewport() {
 }
 
 function handleOpenLeftSidebar() {
-  isLeftVisible.value = true
   if (isCompactViewport()) {
-    isRightVisible.value = false
+    isMobileListOpen.value = true
+    mobileListSnap.value = 'half'
+    return
   }
+  isLeftVisible.value = true
 }
 
 function handleMinimizeLeftSidebar() {
   isLeftVisible.value = false
+  isMobileListOpen.value = false
 }
 
 function goToTourStep(index) {
@@ -91,7 +150,11 @@ function goToTourStep(index) {
   educationStore.selectTerm(term)
   isRightVisible.value = true
   isSheetCollapsed.value = false
-  if (isCompactViewport()) isLeftVisible.value = false
+  if (isCompactViewport()) {
+    isLeftVisible.value = false
+    isMobileListOpen.value = false
+    mobileTermSnap.value = 'half'
+  }
 }
 
 function handleStartTour() {
@@ -108,6 +171,7 @@ function handleResetCamera() {
   isTourActive.value = false
   educationStore.clearActiveTerm()
   isRightVisible.value = false
+  isMobileListOpen.value = false
   diorama?.setHighlight(null)
   syncPinStates()
   if (sceneManager) {
@@ -120,9 +184,11 @@ function handleSelectFromSidebar(term) {
   educationStore.selectTerm(term)
   isRightVisible.value = true
   isSheetCollapsed.value = false
-  // Di layar mobile (< 768px), tutup drawer kiri otomatis & buka bottom sheet detail
+  // Di layar mobile (< 768px), tutup sheet daftar otomatis & buka bottom sheet detail
   if (isCompactViewport()) {
     isLeftVisible.value = false
+    isMobileListOpen.value = false
+    mobileTermSnap.value = 'half'
   }
 }
 
@@ -134,6 +200,8 @@ function handleSelectFromPin(term) {
   isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
+    isMobileListOpen.value = false
+    mobileTermSnap.value = 'half'
   }
 }
 
@@ -146,6 +214,8 @@ function handleSelectRelatedTerm(term) {
   isSheetCollapsed.value = false
   if (isCompactViewport()) {
     isLeftVisible.value = false
+    isMobileListOpen.value = false
+    mobileTermSnap.value = 'half'
   }
 }
 
@@ -153,6 +223,7 @@ function handleCloseRightSidebar() {
   isTourActive.value = false
   isRightVisible.value = false
   isSheetCollapsed.value = false
+  mobileSheetHeightPx.value = 0
   educationStore.clearActiveTerm()
   diorama?.setHighlight(null)
   syncPinStates()
@@ -179,13 +250,13 @@ function createPinEntry(term, fallbackMarkerPos) {
   button.style.transition =
     'opacity 0.25s ease, transform 0.25s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease'
   button.className =
-    'flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-sky-600 hover:bg-sky-600 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]'
+    'flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-[#FEBC2C] hover:bg-[#FEBC2C] hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]'
 
   const dot = document.createElement('span')
-  dot.className = 'inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-sky-600 sm:h-2 sm:w-2'
+  dot.className = 'inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#FEBC2C] sm:h-2 sm:w-2'
 
   const label = document.createElement('span')
-  label.className = 'max-w-[115px] truncate sm:max-w-none'
+  label.className = 'max-w-[165px] truncate sm:max-w-none'
   label.textContent = term.title
 
   button.appendChild(dot)
@@ -221,14 +292,14 @@ function syncPinStates() {
   const activeId = educationStore.activeTermId
   pinMap.forEach(({ button, dot }, termId) => {
     const isSelected = activeId === termId
-    button.style.backgroundColor = isSelected ? '#0284c7' : ''
-    button.style.borderColor = isSelected ? '#0284c7' : ''
-    button.style.color = isSelected ? '#ffffff' : ''
+    button.style.backgroundColor = isSelected ? '#FEBC2C' : ''
+    button.style.borderColor = isSelected ? '#FEBC2C' : ''
+    button.style.color = isSelected ? '#18181b' : ''
     button.style.boxShadow = isSelected
-      ? '0 0 0 4px rgba(186, 230, 253, 0.95), 0 10px 15px -3px rgba(2, 132, 199, 0.35)'
+      ? '0 0 0 4px rgba(254, 188, 44, 0.25), 0 10px 15px -3px rgba(254, 188, 44, 0.35)'
       : ''
     if (dot) {
-      dot.style.backgroundColor = isSelected ? '#ffffff' : ''
+      dot.style.backgroundColor = isSelected ? '#18181b' : ''
     }
   })
   if (sceneManager && diorama) {
@@ -433,7 +504,7 @@ onBeforeUnmount(() => {
         </p>
         <button
           type="button"
-          class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-sky-600 px-4 py-2 text-xs font-semibold text-white transition hover:bg-sky-700"
+          class="mt-4 inline-flex cursor-pointer items-center gap-1.5 rounded-xl bg-[#FEBC2C] px-4 py-2 text-xs font-semibold text-zinc-900 transition hover:brightness-95"
           @click="initScene3D"
         >
           <EduIcon name="refresh" class="text-[15px]" />
@@ -445,35 +516,48 @@ onBeforeUnmount(() => {
     <div
       v-else
       ref="canvasContainerRef"
-      class="absolute inset-0 h-full w-full touch-none cursor-grab active:cursor-grabbing"
+      class="absolute inset-x-0 top-[68px] bottom-0 lg:top-0 touch-none cursor-grab active:cursor-grabbing"
+      :class="
+        isCompactBp && !isMobileSheetDragging
+          ? 'transition-transform duration-[220ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none'
+          : ''
+      "
+      :style="
+        isCompactBp && mobileSheetHeightPx > 0
+          ? {
+              transform: `translate3d(0, -${Math.round((mobileSheetHeightPx + (isMobile ? 64 : 0)) * 0.45)}px, 0)`,
+              willChange: 'transform',
+            }
+          : undefined
+      "
     />
 
     <!-- 2A. TOMBOL MINIMIZED / BUKA PANEL DI KIRI ATAS -->
     <button
       type="button"
       aria-label="Buka Panel Glosarium Geologi"
-      class="absolute left-3 top-[68px] z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-100 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-[74px] sm:gap-2 sm:px-3.5 sm:py-2"
+      class="absolute left-3 top-[72px] z-25 inline-flex min-h-[38px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition-all duration-300 ease-out hover:bg-white active:scale-95 lg:left-4 lg:top-[88px] lg:gap-2 lg:px-3.5 lg:py-2"
       :class="
-        isLeftVisible
+        (!isCompactBp && isLeftVisible)
           ? 'pointer-events-none scale-75 opacity-0'
           : 'pointer-events-auto scale-100 opacity-100'
       "
       @click="handleOpenLeftSidebar"
     >
-      <EduIcon name="menu_book" class="text-[17px] text-emerald-700 md:hidden" />
-      <span class="md:hidden">Daftar Istilah</span>
-      <span class="hidden md:inline">Buka Panel</span>
+      <EduIcon name="menu_book" class="text-[17px] text-[#B45309]" />
+      <span class="lg:hidden">Daftar Istilah</span>
+      <span class="hidden lg:inline">Buka Panel</span>
     </button>
 
-    <!-- 2B. FLOATING CONTROL BAR MINIMALIS + TUR 3D TERPANDU (Mobile: Kanan Atas | Desktop: Tengah Atas) -->
+    <!-- 2B. FLOATING CONTROL BAR MINIMALIS + TUR 3D TERPANDU (Mobile/Tablet Portrait: Kanan Atas | Desktop/Tablet Lanskap: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute right-3 top-[68px] z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-100 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-[74px] md:-translate-x-1/2 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-[72px] z-25 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-200/90 bg-white/95 p-1 shadow-md backdrop-blur-md lg:left-1/2 lg:right-auto lg:top-[88px] lg:-translate-x-1/2 sm:gap-1.5"
     >
       <template v-if="!isTourActive">
         <button
           type="button"
-          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#FEBC2C] px-3 py-1 text-[11px] font-semibold text-[#18181B] transition hover:bg-[#F5B01C] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
           @click="handleStartTour"
         >
           <EduIcon name="play_circle" :filled="true" class="text-[16px]" />
@@ -483,7 +567,8 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+          aria-label="Reset kamera"
           @click="handleResetCamera"
         >
           <EduIcon name="center_focus_strong" class="text-[16px]" />
@@ -493,7 +578,7 @@ onBeforeUnmount(() => {
 
       <template v-else>
         <span
-          class="whitespace-nowrap rounded-full bg-sky-100 px-2.5 py-1 text-[11px] font-bold text-sky-800 sm:px-3 sm:text-xs"
+          class="whitespace-nowrap rounded-full bg-[#FEF3C7] px-2.5 py-1 text-[11px] font-bold text-[#B45309] sm:px-3 sm:text-xs"
         >
           <span class="sm:hidden">{{ tourStepIndex + 1 }}/{{ tourTerms.length }}</span>
           <span class="hidden sm:inline"
@@ -503,7 +588,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold text-slate-700 transition hover:bg-slate-100 sm:px-3 sm:text-xs"
           aria-label="Langkah sebelumnya"
           @click="goToTourStep(tourStepIndex - 1)"
         >
@@ -513,7 +598,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-sky-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-sky-700 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#FEBC2C] px-2.5 py-1 text-[11px] font-semibold text-[#18181B] transition hover:bg-[#F5B01C] sm:px-3 sm:text-xs"
           aria-label="Langkah berikutnya"
           @click="goToTourStep(tourStepIndex + 1)"
         >
@@ -523,7 +608,7 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          class="pointer-events-auto inline-flex min-h-[36px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 sm:px-3 sm:text-xs"
+          class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-[11px] font-semibold text-rose-600 transition hover:bg-rose-50 sm:px-3 sm:text-xs"
           aria-label="Hentikan Tur"
           @click="handleStopTour"
         >
@@ -533,29 +618,21 @@ onBeforeUnmount(() => {
       </template>
     </div>
 
-    <!-- Backdrop Mobile Drawer (< md) -->
-    <div
-      v-if="isLeftVisible"
-      class="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[1px] transition-opacity md:hidden"
-      aria-hidden="true"
-      @click="handleMinimizeLeftSidebar"
-    />
-
-    <!-- 3. OVERLAY SIDEBAR KIRI (Mobile: Slide-Over Drawer | Desktop: Minimize ke Kiri Atas) -->
+    <!-- 3. OVERLAY SIDEBAR KIRI (Desktop >= 768px) -->
     <aside
       aria-label="Daftar Istilah Glosarium Geologi"
-      class="fixed top-[68px] bottom-[56px] left-0 z-45 flex w-[82vw] max-w-xs flex-col overflow-hidden rounded-br-3xl bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-[74px] md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-80"
+      class="hidden lg:flex lg:absolute lg:bottom-4 lg:left-4 lg:top-[88px] lg:z-20 lg:w-64 lg:origin-top-left lg:flex-col lg:overflow-hidden lg:rounded-3xl lg:border lg:border-zinc-100 lg:bg-white/95 lg:shadow-xl lg:backdrop-blur-md transition-all duration-300 ease-out xl:w-72 2xl:w-80"
       :class="
         isLeftVisible
-          ? 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
-          : 'pointer-events-none -translate-x-full opacity-0 md:translate-x-0 md:scale-[0.2]'
+          ? 'pointer-events-auto scale-100 opacity-100'
+          : 'pointer-events-none scale-[0.2] opacity-0'
       "
     >
       <!-- Header Sidebar Kiri -->
       <div class="shrink-0 space-y-2.5 border-b border-slate-200/80 p-4">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-2">
-            <EduIcon name="menu_book" class="text-[19px] text-sky-600" />
+            <EduIcon name="menu_book" class="text-[19px] text-[#B45309]" />
             <h1 class="text-sm font-bold tracking-tight text-slate-900">Glosarium Geologi</h1>
           </div>
           <div class="flex items-center gap-1.5">
@@ -587,7 +664,7 @@ onBeforeUnmount(() => {
             :value="educationStore.searchQuery"
             placeholder="Cari istilah 3D atau kamus..."
             aria-label="Cari istilah 3D atau kamus"
-            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-sky-500 focus:outline-none sm:text-sm"
+            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
             @input="educationStore.setSearchQuery($event.target.value)"
           />
           <button
@@ -610,7 +687,7 @@ onBeforeUnmount(() => {
             class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition"
             :class="
               educationStore.filterMode === 'ALL'
-                ? 'bg-sky-100/90 text-sky-800'
+                ? 'bg-[#FEF3C7] text-[#B45309]'
                 : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70'
             "
             @click="educationStore.setFilterMode('ALL')"
@@ -625,7 +702,7 @@ onBeforeUnmount(() => {
             class="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs font-semibold transition"
             :class="
               educationStore.filterMode === '3D'
-                ? 'bg-sky-100/90 text-sky-800'
+                ? 'bg-[#FEF3C7] text-[#B45309]'
                 : 'bg-slate-100/80 text-slate-600 hover:bg-slate-200/70'
             "
             @click="educationStore.setFilterMode('3D')"
@@ -653,7 +730,7 @@ onBeforeUnmount(() => {
                 class="flex w-full cursor-pointer items-center justify-between rounded-lg px-2.5 py-1.5 text-left text-xs font-semibold transition"
                 :class="
                   isLetterExpanded(letter)
-                    ? 'bg-sky-100/80 text-sky-700'
+                    ? 'bg-[#FEF3C7] text-[#B45309]'
                     : 'text-slate-700 hover:bg-slate-100'
                 "
                 @click="educationStore.setExpandedLetter(letter)"
@@ -680,7 +757,7 @@ onBeforeUnmount(() => {
                     class="flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left text-xs transition"
                     :class="
                       educationStore.activeTermId === term.id
-                        ? 'bg-sky-600 font-semibold text-white'
+                        ? 'bg-[#18181B] font-semibold text-white'
                         : 'text-slate-700 hover:bg-slate-100'
                     "
                     @click="handleSelectFromSidebar(term)"
@@ -692,7 +769,7 @@ onBeforeUnmount(() => {
                       :class="
                         educationStore.activeTermId === term.id
                           ? 'bg-white/20 text-white'
-                          : 'bg-sky-100 text-sky-700'
+                          : 'bg-[#FEF3C7] text-[#B45309]'
                       "
                     >
                       <EduIcon name="view_in_ar" class="text-[11px]" />
@@ -719,7 +796,7 @@ onBeforeUnmount(() => {
       >
         <EduIcon
           :name="educationStore.has3DVisual(activeTerm) ? 'view_in_ar' : 'dictionary'"
-          class="text-[18px] text-sky-600"
+          class="text-[18px] text-[#B45309]"
         />
         <span class="truncate text-xs font-bold text-slate-900">{{ activeTerm.title }}</span>
       </button>
@@ -743,16 +820,14 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-    <!-- 4B. OVERLAY SIDEBAR KANAN (Mobile: Collapsible Bottom Sheet max-h-38dvh | Desktop: Kanan) -->
+    <!-- 4B. OVERLAY SIDEBAR KANAN (Desktop >= 768px) -->
     <aside
       aria-label="Detail Istilah Glosarium"
-      class="fixed inset-x-0 bottom-[56px] z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-[74px] md:z-20 md:max-h-[calc(100%-5.75rem)] md:w-80 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl xl:w-96"
+      class="hidden lg:flex lg:absolute lg:bottom-4 lg:left-auto lg:right-4 lg:top-[88px] lg:z-20 lg:max-h-[calc(100%-6.5rem)] lg:w-72 lg:flex-col lg:overflow-hidden lg:rounded-3xl lg:border lg:border-zinc-100 lg:bg-white/95 lg:shadow-xl lg:backdrop-blur-md transition-all duration-300 ease-out xl:w-80 2xl:w-96"
       :class="
         isRightVisible && activeTerm
-          ? isSheetCollapsed
-            ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-x-0 md:translate-y-0 md:opacity-100'
-            : 'translate-y-0 opacity-100 md:translate-x-0'
-          : 'pointer-events-none translate-y-full opacity-0 md:translate-x-[120%] md:translate-y-0'
+          ? 'translate-x-0 opacity-100'
+          : 'pointer-events-none translate-x-[120%] opacity-0'
       "
     >
       <template v-if="activeTerm">
@@ -775,7 +850,7 @@ onBeforeUnmount(() => {
               class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold"
               :class="
                 educationStore.has3DVisual(activeTerm)
-                  ? 'bg-sky-100 text-sky-800'
+                  ? 'bg-[#FEF3C7] text-[#B45309]'
                   : 'bg-slate-100 text-slate-600'
               "
             >
@@ -847,13 +922,13 @@ onBeforeUnmount(() => {
                 v-for="rel in relatedTerms"
                 :key="rel.id"
                 type="button"
-                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-sky-300 hover:bg-sky-50 hover:text-sky-800"
+                class="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 transition hover:border-[#FEBC2C]/30 hover:bg-[#FEF3C7] hover:text-[#B45309]"
                 @click="handleSelectRelatedTerm(rel)"
               >
                 <span>{{ rel.title }}</span>
                 <span
                   v-if="educationStore.has3DVisual(rel)"
-                  class="inline-flex items-center gap-0.5 rounded bg-sky-100 px-1 py-0.5 text-[9px] font-bold text-sky-700"
+                  class="inline-flex items-center gap-0.5 rounded bg-[#FEF3C7] px-1 py-0.5 text-[9px] font-bold text-[#B45309]"
                 >
                   <EduIcon name="view_in_ar" class="text-[10px]" />
                   <span>3D</span>
@@ -887,5 +962,312 @@ onBeforeUnmount(() => {
         </div>
       </template>
     </aside>
+
+    <!-- 4C. MOBILE BOTTOM SHEET: PANEL ISTILAH (< 768px) -->
+    <BottomSheet
+      v-if="isCompactBp && !isMobileListOpen && isRightVisible && activeTerm"
+      v-model="mobileTermSnap"
+      aria-label="Detail Istilah Glosarium Mobile"
+      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      compact-height="128px"
+      half-height="44dvh"
+      :full-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      :max-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      z-index-class="z-30"
+      @height-change="onMobileSheetHeightChange"
+      @drag-state="isMobileSheetDragging = $event"
+    >
+      <!-- Header Tetap Panel Istilah -->
+      <div class="shrink-0 border-b border-slate-100 px-4 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <span
+            class="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-semibold"
+            :class="
+              educationStore.has3DVisual(activeTerm)
+                ? 'bg-[#FEF3C7] text-[#B45309]'
+                : 'bg-slate-100 text-slate-600'
+            "
+          >
+            <EduIcon
+              :name="educationStore.has3DVisual(activeTerm) ? 'view_in_ar' : 'dictionary'"
+              class="text-[13px]"
+            />
+            <span>{{ educationStore.has3DVisual(activeTerm) ? 'Objek Visual 3D' : 'Definisi Kamus' }}</span>
+          </span>
+          <div class="flex shrink-0 items-center gap-1">
+            <button
+              type="button"
+              :aria-label="mobileTermSnap === 'compact' ? 'Buka panel istilah' : 'Lipat panel istilah'"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="toggleMobileTermCollapse"
+            >
+              <EduIcon :name="mobileTermSnap === 'compact' ? 'expand_less' : 'expand_more'" class="text-[19px]" />
+            </button>
+            <button
+              type="button"
+              aria-label="Tutup panel istilah"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="handleCloseRightSidebar"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
+        </div>
+        <h2 class="mt-1.5 truncate text-base font-extrabold leading-snug text-slate-900">
+          {{ activeTerm.title }}
+        </h2>
+        <p v-if="activeTerm.synonyms?.length" class="truncate text-[11px] text-slate-400">
+          {{ activeTerm.synonyms.join(' · ') }}
+        </p>
+      </div>
+
+      <!-- Isi Digulir Panel Istilah -->
+      <div v-show="mobileTermSnap !== 'compact'" class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-xs">
+        <p class="text-[13px] leading-relaxed text-slate-700">
+          {{ activeTerm.definition }}
+        </p>
+
+        <div v-if="relatedTerms.length" class="border-t border-slate-100 pt-2.5">
+          <p class="text-[10.5px] font-bold tracking-wider text-slate-500 uppercase">Istilah Terkait</p>
+          <div class="mt-1.5 flex flex-wrap gap-1.5">
+            <button
+              v-for="rel in relatedTerms"
+              :key="`mob-rel-${rel.id}`"
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-[#FEBC2C] hover:bg-[#FEF3C7]"
+              @click="handleSelectRelatedTerm(rel)"
+            >
+              <span>{{ rel.title }}</span>
+              <span
+                v-if="educationStore.has3DVisual(rel)"
+                class="rounded bg-[#FEF3C7] px-1 py-0.5 text-[9px] font-bold text-[#B45309]"
+              >
+                3D
+              </span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="activeTerm.reference" class="border-t border-slate-100 pt-2.5 text-[11px] leading-relaxed text-slate-500">
+          <p class="text-[10px] font-bold tracking-wider text-slate-400 uppercase">Referensi</p>
+          <p class="mt-0.5 break-words">{{ activeTerm.reference }}</p>
+        </div>
+      </div>
+
+      <!-- Footer Tetap Panel Istilah -->
+      <div class="flex shrink-0 items-center justify-between gap-2 border-t border-slate-100 bg-white px-4 py-2.5">
+        <button
+          type="button"
+          class="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+          @click="isTourActive ? goToTourStep(tourStepIndex - 1) : educationStore.stepActiveTerm(-1)"
+        >
+          <EduIcon name="arrow_back" class="text-[14px]" />
+          <span>Sebelumnya</span>
+        </button>
+        <span v-if="isTourActive" class="font-mono text-[11px] font-bold text-slate-500 tabular-nums">
+          {{ tourStepIndex + 1 }} / {{ tourTerms.length }}
+        </span>
+        <button
+          type="button"
+          class="inline-flex min-h-[38px] cursor-pointer items-center gap-1 rounded-xl border border-slate-200 bg-white px-3 text-xs font-semibold text-slate-700"
+          @click="isTourActive ? goToTourStep(tourStepIndex + 1) : educationStore.stepActiveTerm(1)"
+        >
+          <span>Berikutnya</span>
+          <EduIcon name="arrow_forward" class="text-[14px]" />
+        </button>
+      </div>
+    </BottomSheet>
+
+    <!-- 4D. MOBILE BOTTOM SHEET: DAFTAR ISTILAH (< 768px) -->
+    <BottomSheet
+      v-if="isCompactBp && isMobileListOpen"
+      v-model="mobileListSnap"
+      aria-label="Daftar Istilah Glosarium Mobile"
+      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      compact-height="136px"
+      half-height="48dvh"
+      :full-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      :max-height="
+        isMobile
+          ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))'
+          : 'calc(68dvh - 76px)'
+      "
+      z-index-class="z-35"
+      @height-change="onMobileSheetHeightChange"
+      @drag-state="isMobileSheetDragging = $event"
+    >
+      <div class="shrink-0 space-y-2 border-b border-slate-100 px-4 pb-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-sm font-extrabold text-slate-900">Daftar Istilah</h2>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-medium text-slate-500 tabular-nums">
+              {{ educationStore.glossaryTerms.length }} istilah
+            </span>
+            <button
+              type="button"
+              aria-label="Tutup daftar istilah"
+              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              @click="isMobileListOpen = false; if (!isRightVisible) mobileSheetHeightPx = 0"
+            >
+              <EduIcon name="close" class="text-[18px]" />
+            </button>
+          </div>
+        </div>
+
+        <!-- Kolom Cari -->
+        <div class="relative">
+          <EduIcon
+            name="search"
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-slate-400"
+          />
+          <input
+            type="text"
+            :value="educationStore.searchQuery"
+            placeholder="Cari istilah..."
+            class="min-h-[38px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:bg-white focus:outline-none"
+            @input="educationStore.setSearchQuery($event.target.value)"
+          />
+          <button
+            v-if="educationStore.searchQuery"
+            type="button"
+            aria-label="Hapus pencarian"
+            class="absolute right-2 top-1/2 flex h-5 w-5 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full text-slate-400"
+            @click="educationStore.setSearchQuery('')"
+          >
+            <EduIcon name="close" class="text-[14px]" />
+          </button>
+        </div>
+
+        <!-- Filter Utama: Semua vs Visual 3D -->
+        <div class="grid grid-cols-2 gap-1.5" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="!mobileOnly3D"
+            class="inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 text-[11.5px] font-semibold transition"
+            :class="
+              !mobileOnly3D
+                ? 'bg-[#FEF3C7] text-[#B45309] ring-1 ring-[#FEBC2C]/45'
+                : 'bg-slate-100 text-slate-600'
+            "
+            @click="mobileOnly3D = false"
+          >
+            <EduIcon name="list_alt" class="text-[15px]" />
+            <span>Semua ({{ educationStore.glossaryTerms.length }})</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            :aria-selected="mobileOnly3D"
+            class="inline-flex min-h-[34px] cursor-pointer items-center justify-center gap-1.5 rounded-xl px-2.5 text-[11.5px] font-semibold transition"
+            :class="
+              mobileOnly3D
+                ? 'bg-[#FEBC2C] text-[#18181B]'
+                : 'bg-slate-100 text-slate-600'
+            "
+            @click="mobileOnly3D = true"
+          >
+            <EduIcon name="view_in_ar" class="text-[15px]" />
+            <span>Visual 3D ({{ educationStore.featured3DTerms.length }})</span>
+          </button>
+        </div>
+
+        <!-- Chip 6 Kategori (Geser Horizontal tanpa scrollbar kasar) -->
+        <div class="ps-hide-scroll flex items-center gap-1.5 overflow-x-auto py-0.5">
+          <button
+            type="button"
+            class="shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition"
+            :class="mobileCategory === 'ALL' ? 'bg-slate-900 text-white' : 'bg-slate-100 text-slate-700'"
+            @click="mobileCategory = 'ALL'"
+          >
+            Semua
+          </button>
+          <button
+            v-for="cat in glossaryCategories"
+            :key="`mob-cat-${cat.id}`"
+            type="button"
+            class="shrink-0 cursor-pointer rounded-full px-3 py-1 text-[11px] font-semibold transition"
+            :class="mobileCategory === cat.id ? 'bg-[#FEBC2C] text-[#18181B]' : 'bg-slate-100 text-slate-700'"
+            @click="mobileCategory = cat.id"
+          >
+            {{ cat.label }}
+          </button>
+        </div>
+
+        <!-- Strip A-Z (tampil saat Semua + Kategori Semua + tidak sedang mencari) -->
+        <div
+          v-if="!isSearching && !mobileOnly3D && mobileCategory === 'ALL'"
+          class="ps-hide-scroll flex items-center gap-1 overflow-x-auto py-0.5"
+        >
+          <button
+            v-for="letter in ALPHABET"
+            :key="`mob-az-${letter}`"
+            type="button"
+            class="h-7 min-w-[26px] shrink-0 cursor-pointer rounded-lg px-1.5 text-[11px] font-bold transition"
+            :class="
+              mobileActiveLetter === letter
+                ? 'bg-[#FEBC2C] text-[#18181B]'
+                : 'bg-slate-50 text-slate-600 hover:bg-slate-100'
+            "
+            @click="mobileActiveLetter = letter"
+          >
+            {{ letter }}
+          </button>
+        </div>
+      </div>
+
+      <!-- Daftar Istilah -->
+      <div v-show="mobileListSnap !== 'compact'" class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 py-1">
+        <div v-if="!mobileFilteredTerms.length" class="py-8 text-center text-xs text-slate-400">
+          Istilah tidak ditemukan untuk filter tersebut.
+        </div>
+        <button
+          v-for="term in mobileFilteredTerms"
+          :key="`mob-item-${term.id}`"
+          type="button"
+          class="flex min-h-[48px] w-full cursor-pointer items-center justify-between gap-2 py-2.5 text-left"
+          :class="educationStore.activeTermId === term.id ? 'bg-[#FEF3C7]/60 -mx-2 px-2 rounded-lg' : ''"
+          @click="handleSelectFromSidebar(term)"
+        >
+          <div class="min-w-0">
+            <div class="truncate text-xs font-bold text-slate-900">{{ term.title }}</div>
+            <div class="truncate text-[11px] text-slate-500">
+              {{ categoryLabelMap.get(term.category) || term.category }}
+            </div>
+          </div>
+          <span
+            v-if="educationStore.has3DVisual(term)"
+            class="inline-flex shrink-0 items-center gap-1 text-[10.5px] font-bold text-[#B45309]"
+          >
+            <span class="h-1.5 w-1.5 rounded-full bg-[#FEBC2C]" />
+            <span>3D</span>
+          </span>
+          <EduIcon v-else name="chevron_right" class="shrink-0 text-[16px] text-slate-400" />
+        </button>
+      </div>
+    </BottomSheet>
+
   </section>
 </template>
+
+<style scoped>
+.ps-hide-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.ps-hide-scroll::-webkit-scrollbar {
+  display: none;
+}
+</style>
