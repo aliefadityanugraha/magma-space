@@ -33,7 +33,7 @@ const router = createRouter({
 })
 
 router.afterEach((to) => {
-  const baseTitle = 'MAGMA Siaga'
+  const baseTitle = 'MAGMA SPACE'
   document.title = to.meta?.title ? `${to.meta.title} — ${baseTitle}` : baseTitle
 })
 

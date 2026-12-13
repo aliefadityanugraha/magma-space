@@ -20,14 +20,18 @@ import {
   subscribeAuthState,
 } from '../services/firebaseAuth'
 import {
+  createFamilyCircle,
   createMeetingPoint,
   fetchAuthorizedLocations,
   fetchMeetingPoints,
+  fetchPublicLiveLocations,
   fetchPublicZoneAggregates,
+  joinFamilyCircle,
   postActiveLocation,
   postHazardsContext,
   postMarkSafe,
   registerUserProfile,
+  revokeFamilyCircle,
   verifyUserSession,
 } from '../services/evacuationApi'
 
@@ -259,10 +263,23 @@ export const useEvacuationStore = defineStore('evacuation', () => {
 
   // Lokasi live terotorisasi dari GET /api/v1/locations (scope=responders atau scope=family)
   const authorizedPeerLocations = ref([])
+  // Lokasi live publik dari GET /api/v1/locations/public-live (mode umum)
+  const publicLiveLocations = ref([])
   const activePeerScope = ref(null) // 'responders' | 'family' | null
   const activeCircleCode = ref(String(saved?.activeCircleCode || ''))
   const isLoadingPeerLocations = ref(false)
   const peerLocationError = ref('')
+
+  // Daftar pin lokasi orang lain yang tampil di peta (hindari duplikasi pin diri sendiri)
+  const visiblePeerLocations = computed(() => {
+    const source =
+      activePeerScope.value && authorizedPeerLocations.value.length > 0
+        ? authorizedPeerLocations.value
+        : publicLiveLocations.value
+    const selfUid = currentUser.value?.uid || null
+    if (!selfUid || !activeShare.value) return source
+    return source.filter((item) => item.uid !== selfUid)
+  })
 
   // Titik Kumpul Relawan + Estimasi Luar Radius MAGMA (fallback luring ditandai VOLUNTEER_VERIFIED & isSeed)
   const storedPoints = readJson(POINTS_KEY, null)
@@ -508,30 +525,19 @@ export const useEvacuationStore = defineStore('evacuation', () => {
 
   /**
    * Sinkronisasi profil dengan backend Fastify setelah Firebase Auth berhasil.
+   * Selalu memanggil POST /api/v1/auth/register-profile terlebih dahulu (idempoten di backend)
+   * agar node /users/{uid} pasti tersimpan di Firebase RTDB baik untuk login Email maupun Google.
    */
-  async function syncProfileWithBackend(fbUser, preferredRole = 'citizen', isRegistration = false) {
+  async function syncProfileWithBackend(fbUser, preferredRole = 'citizen') {
     try {
-      if (isRegistration) {
-        const regRes = await registerUserProfile({
-          displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Warga Siaga',
-          role: preferredRole === 'volunteer' ? 'volunteer' : 'citizen',
-        })
-        backendStatus.value = 'online'
-        applyAuthenticatedUser(fbUser, regRes?.user)
-        return { ok: true, user: currentUser.value, backendSynced: true }
-      }
-
-      const verifyRes = await verifyUserSession()
+      const displayName = fbUser.displayName || fbUser.email?.split('@')[0] || 'Warga Siaga'
+      const regRes = await registerUserProfile({
+        displayName,
+        role: preferredRole === 'volunteer' ? 'volunteer' : 'citizen',
+      })
+      const verifyRes = await verifyUserSession().catch(() => null)
       backendStatus.value = 'online'
-      if (verifyRes?.user?.displayName) {
-        applyAuthenticatedUser(fbUser, verifyRes.user)
-      } else {
-        const regRes = await registerUserProfile({
-          displayName: fbUser.displayName || fbUser.email?.split('@')[0] || 'Warga Siaga',
-          role: preferredRole === 'volunteer' ? 'volunteer' : 'citizen',
-        })
-        applyAuthenticatedUser(fbUser, regRes?.user)
-      }
+      applyAuthenticatedUser(fbUser, verifyRes?.user || regRes?.user)
       return {
         ok: true,
         user: currentUser.value,
@@ -539,7 +545,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
         backendSynced: true,
       }
     } catch (err) {
-      // Graceful fallback: tetap simpan sesi Firebase lokal bila server backend belum aktif / offline
+      console.warn('[EvacAPI] syncProfileWithBackend failed:', err?.message || err)
       backendStatus.value = 'offline'
       applyAuthenticatedUser(fbUser, {
         uid: fbUser.uid,
@@ -582,6 +588,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     // Muat data publik dari backend tanpa memblokir render awal
     syncMeetingPointsFromApi()
     syncPublicZonesFromApi()
+    syncPublicLiveLocationsFromApi()
   }
 
   function disposeAuthListener() {
@@ -731,6 +738,8 @@ export const useEvacuationStore = defineStore('evacuation', () => {
         )
         const merged = res.zones
           .map((z) => {
+            const needCount = Number(z.activeCount ?? 0)
+            if (needCount <= 0) return null
             const fallback = baseByKey.get(z.zoneKey)
             if (!fallback && (z.centerLat == null || z.centerLng == null)) return null
             return {
@@ -739,8 +748,8 @@ export const useEvacuationStore = defineStore('evacuation', () => {
               zoneName: z.zoneName || fallback?.zoneName || z.zoneKey,
               centerLat: Number(z.centerLat ?? fallback.centerLat),
               centerLng: Number(z.centerLng ?? fallback.centerLng),
-              radiusMeters: Number(z.radiusMeters ?? fallback?.radiusMeters ?? 1400),
-              needCount: Number(z.activeCount ?? 0),
+              radiusMeters: Number(z.radiusMeters ?? fallback?.radiusMeters ?? 2200),
+              needCount,
               sosCount: Number(z.sosCount ?? 0),
               priority: Number(z.sosCount ?? 0) > 0 ? 'high' : 'medium',
               updatedAt: z.updatedAt || Date.now(),
@@ -748,9 +757,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
           })
           .filter(Boolean)
 
-        if (merged.length > 0) {
-          publicZoneAggregates.value = merged
-        }
+        publicZoneAggregates.value = merged
       }
     } catch {
       // Tetap gunakan agregat offlinePack bila server offline
@@ -758,12 +765,46 @@ export const useEvacuationStore = defineStore('evacuation', () => {
   }
 
   /**
-   * Membuat tautan privat lingkar keluarga (berlaku 24 jam, dapat dicabut kapan saja).
+   * Mengambil lokasi live aktif semua pengguna (mode umum) via GET /api/v1/locations/public-live.
    */
-  function generateFamilyLink() {
-    const token = generateSecureFamilyToken()
+  async function syncPublicLiveLocationsFromApi() {
+    try {
+      const res = await fetchPublicLiveLocations()
+      if (res?.ok && Array.isArray(res.items)) {
+        backendStatus.value = 'online'
+        publicLiveLocations.value = res.items
+      }
+    } catch {
+      // Abaikan jika perangkat sedang offline
+    }
+  }
+
+  /**
+   * Membuat tautan & kode privat lingkar keluarga di Firebase RTDB (POST /api/v1/family-circles).
+   */
+  async function generateFamilyLink() {
+    if (isAuthenticated.value) {
+      try {
+        const res = await createFamilyCircle()
+        if (res?.ok && res.circle?.circleCode) {
+          backendStatus.value = 'online'
+          familyCircle.value = {
+            token: res.circle.circleCode,
+            circleCode: res.circle.circleCode,
+            createdAt: Date.now(),
+            expiresAt: Number(res.circle.expiresAt) || Date.now() + SHARE_RETENTION_MS,
+          }
+          persistLightState()
+          return familyLinkUrl.value
+        }
+      } catch (err) {
+        console.warn('[EvacAPI] createFamilyCircle failed:', err?.message || err)
+      }
+    }
+    const token = generateSecureFamilyToken().slice(0, 8).toUpperCase()
     familyCircle.value = {
       token,
+      circleCode: token,
       createdAt: Date.now(),
       expiresAt: Date.now() + SHARE_RETENTION_MS,
     }
@@ -772,9 +813,17 @@ export const useEvacuationStore = defineStore('evacuation', () => {
   }
 
   /**
-   * Mencabut (revoke) tautan privat keluarga seketika.
+   * Mencabut (revoke) tautan privat keluarga seketika di Firebase RTDB (POST /api/v1/family-circles/revoke).
    */
-  function revokeFamilyLink() {
+  async function revokeFamilyLink() {
+    const code = familyCircle.value?.circleCode || familyCircle.value?.token
+    if (code && isAuthenticated.value) {
+      try {
+        await revokeFamilyCircle(code)
+      } catch (err) {
+        console.warn('[EvacAPI] revokeFamilyCircle failed:', err?.message || err)
+      }
+    }
     familyCircle.value = null
     persistLightState()
   }
@@ -812,7 +861,9 @@ export const useEvacuationStore = defineStore('evacuation', () => {
         expiresAt = Number(res?.expiresAt) || timestamp + SHARE_RETENTION_MS
         deliveryStatus = 'sent'
         syncPublicZonesFromApi()
+        syncPublicLiveLocationsFromApi()
       } catch (err) {
+        console.warn('[EvacAPI] postActiveLocation failed:', err?.message || err)
         syncError = err?.message || 'Gagal mengirim ke server, disimpan ke antrean luring.'
         deliveryStatus = 'queued_offline'
       }
@@ -945,6 +996,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
       try {
         await postMarkSafe('SAFE')
         syncPublicZonesFromApi()
+        syncPublicLiveLocationsFromApi()
       } catch {
         // Tetap hapus state lokal agar privasi pengguna di perangkat langsung terjaga
       }
@@ -976,6 +1028,9 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     isLoadingPeerLocations.value = true
     peerLocationError.value = ''
     try {
+      if (scope === 'family' && circleCode) {
+        await joinFamilyCircle(circleCode).catch(() => {})
+      }
       const res = await fetchAuthorizedLocations({ scope, circleCode })
       backendStatus.value = 'online'
       authorizedPeerLocations.value = Array.isArray(res?.items) ? res.items : []
@@ -1110,6 +1165,8 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     familyCircle,
     familyLinkUrl,
     authorizedPeerLocations,
+    publicLiveLocations,
+    visiblePeerLocations,
     activePeerScope,
     activeCircleCode,
     isLoadingPeerLocations,
@@ -1137,6 +1194,7 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     signOutAccount,
     syncMeetingPointsFromApi,
     syncPublicZonesFromApi,
+    syncPublicLiveLocationsFromApi,
     generateFamilyLink,
     revokeFamilyLink,
     shareEmergencyLocation,

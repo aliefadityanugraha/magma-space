@@ -4,7 +4,6 @@ import { useRoute } from 'vue-router'
 import '../styles/information.css'
 import { useInformationStore } from '../store/useInformationStore'
 import { useBreakpoint } from '../composables/useBreakpoint'
-import StatusTickerBar from '../components/StatusTickerBar.vue'
 import InformationLeftPanel from '../components/InformationLeftPanel.vue'
 import InformationMapCanvas from '../components/InformationMapCanvas.vue'
 import VolcanoProfileTray from '../components/VolcanoProfileTray.vue'
@@ -207,9 +206,6 @@ onBeforeUnmount(() => {
         </radialGradient>
       </defs>
     </svg>
-
-    <!-- Status Ticker Bar (32px) -->
-    <StatusTickerBar />
 
     <!-- Full-Viewport Map Workspace with Floating Left "Jelajah", Bottom-Left Scale+Attribution & Right "Detail" Panels -->
     <main class="relative flex-1 min-h-0 w-full overflow-hidden bg-paper flex flex-col">

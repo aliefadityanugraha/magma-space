@@ -210,7 +210,7 @@ onUnmounted(() => {
           class="inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition"
           :class="
             activeType === tab.key
-              ? 'bg-slate-900 text-white shadow-xs'
+              ? 'bg-[#FEBC2C] text-zinc-900 shadow-xs'
               : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50 hover:text-slate-900'
           "
           @click="activeType = tab.key"
@@ -262,7 +262,7 @@ onUnmounted(() => {
       <article
         v-for="item in filteredItems"
         :key="item.id"
-        class="group flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition hover:border-slate-300 hover:shadow-md"
+        class="group flex flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white shadow-xs transition hover:border-[#FEBC2C]/60 hover:shadow-md"
       >
         <!-- Thumbnail / Facade 16:9 -->
         <div

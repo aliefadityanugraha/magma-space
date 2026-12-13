@@ -1,9 +1,10 @@
 <script setup>
-import { ref, onMounted, onBeforeUnmount } from 'vue'
+import { computed, ref, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useInformationStore } from '@/features/information/store/useInformationStore'
 import { usePwaOfflineSync } from '@/composables/usePwaOfflineSync'
 import EduIcon from '@/features/education/components/EduIcon.vue'
+import StatusTickerBar from '@/features/information/components/StatusTickerBar.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -12,40 +13,25 @@ const { canInstall, isIosSafari, isStandalone, promptInstall } = usePwaOfflineSy
 
 const mobileMenuOpen = ref(false)
 const navWrapRef = ref(null)
-const openMenu = ref(null) // 'education' | 'evacuation' | null
+const openMenu = ref(null) // 'education' | null
+
+const isLandingPage = computed(() => route.name === 'home')
 
 const EDUCATION_MENUS = [
-  { name: 'education-glossary', label: 'Glosarium Interaktif', icon: 'menu_book' },
-  { name: 'education-simulation', label: 'Simulasi Bencana', icon: 'volcano' },
-  { name: 'education-bag', label: 'Tas Siaga Bencana', icon: 'backpack' },
-  { name: 'education-media', label: 'Video & Artikel Edukasi', icon: 'video_library' },
+  { name: 'education-simulation', label: 'Simulasi 3D', icon: 'volcano' },
+  { name: 'education-glossary', label: 'Glosarium 3D', icon: 'menu_book' },
+  { name: 'education-bag', label: 'Tas Siaga', icon: 'backpack' },
+  { name: 'education-media', label: 'Video & Artikel', icon: 'video_library' },
 ]
-
-const EVACUATION_MENUS = [
-  { name: 'evacuation', label: 'Rute Evakuasi' },
-  { name: 'evacuation-logistics', label: 'Distribusi Logistik' },
-]
-
-function goHome() {
-  openMenu.value = null
-  mobileMenuOpen.value = false
-  router.push({ name: 'home' })
-}
-
-function goInformation() {
-  openMenu.value = null
-  mobileMenuOpen.value = false
-  router.push({ name: 'information' })
-}
-
-function toggleMenu(key) {
-  openMenu.value = openMenu.value === key ? null : key
-}
 
 function navigateTo(routeName) {
   openMenu.value = null
   mobileMenuOpen.value = false
   router.push({ name: routeName })
+}
+
+function toggleMenu(key) {
+  openMenu.value = openMenu.value === key ? null : key
 }
 
 function onDocClick(e) {
@@ -72,249 +58,284 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header
-    class="relative h-[52px] md:h-14 shrink-0 z-50 bg-white border-b border-hairline px-3.5 md:px-5 flex items-center justify-between gap-3 font-sans text-ink"
+  <!-- Global Floating Pill Navbar (fixed overlay transparan; menyatu tanpa jarak dengan ticker di /informasi) -->
+  <div
+    class="pointer-events-none fixed inset-x-0 top-0 z-50 w-full bg-transparent px-3 pt-2.5 sm:px-6 sm:pt-3"
   >
-    <!-- Left: Brand + Desktop Navigation -->
-    <div class="flex items-center gap-5 min-w-0">
+    <div
+      class="pointer-events-auto mx-auto max-w-7xl border border-zinc-200/80 bg-white/95 font-sans text-zinc-900 shadow-md backdrop-blur-md transition-all"
+      :class="route.name === 'information' ? 'rounded-[26px]' : 'rounded-full'"
+    >
+      <header class="flex items-center justify-between gap-3 px-3.5 py-2 sm:px-6">
+      <!-- Left: Brand Logo -->
       <button
         type="button"
-        class="flex items-center gap-2 shrink-0 text-left cursor-pointer rounded-lg px-1 py-1 focus-visible:outline-2 focus-visible:outline-basalt"
-        aria-label="Beranda Peta Siaga"
-        @click="goHome"
+        class="flex shrink-0 cursor-pointer items-center rounded-full px-1 py-0.5 text-left focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+        aria-label="Beranda MAGMA SPACE"
+        @click="navigateTo('home')"
       >
         <img
           src="/magma-space-logo.png"
-          alt="Logo Peta Siaga"
-          class="h-8 w-8 rounded-lg object-contain shrink-0"
+          alt="MAGMA SPACE"
+          class="h-9 w-auto shrink-0 object-contain sm:h-10"
         />
-        <span class="text-[17px] md:text-[18px] font-extrabold tracking-tight text-basalt">
-          Peta Siaga
-        </span>
       </button>
 
+      <!-- Center: Desktop Navigation -->
       <nav
         ref="navWrapRef"
         aria-label="Navigasi utama"
-        class="hidden md:flex items-center gap-1 text-[13px] font-semibold text-slatex"
+        class="hidden items-center gap-1 text-[13px] font-medium text-stone-600 md:flex"
       >
         <button
           type="button"
-          class="px-3 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
+          class="cursor-pointer rounded-full px-3.5 py-1.5 transition-colors"
+          :class="
+            route.name === 'home'
+              ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
+              : 'hover:bg-stone-100 hover:text-zinc-900'
+          "
+          @click="navigateTo('home')"
+        >
+          Beranda
+        </button>
+
+        <button
+          type="button"
+          class="cursor-pointer rounded-full px-3.5 py-1.5 transition-colors"
           :class="
             route.name === 'information'
-              ? 'bg-basalt-soft text-basalt'
-              : 'hover:bg-paper hover:text-ink'
+              ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
+              : 'hover:bg-stone-100 hover:text-zinc-900'
           "
-          @click="goInformation"
+          @click="navigateTo('information')"
         >
-          Informasi
+          Peta &amp; Pantauan
         </button>
 
         <!-- Dropdown Edukasi -->
         <div class="relative">
           <button
             type="button"
-            class="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
+            class="inline-flex cursor-pointer items-center gap-1 rounded-full px-3.5 py-1.5 transition-colors"
             :class="
               route.meta?.pillar === 'education'
-                ? 'bg-basalt-soft text-basalt'
-                : 'hover:bg-paper hover:text-ink'
+                ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
+                : 'hover:bg-stone-100 hover:text-zinc-900'
             "
             :aria-expanded="openMenu === 'education'"
             @click="toggleMenu('education')"
           >
             <span>Edukasi</span>
-            <span class="ms-icon !text-[16px] opacity-75" aria-hidden="true">expand_more</span>
+            <EduIcon
+              name="expand_more"
+              class="text-[16px] opacity-75 transition-transform duration-150"
+              :class="{ 'rotate-180': openMenu === 'education' }"
+            />
           </button>
+
           <div
             v-if="openMenu === 'education'"
-            class="absolute left-0 top-11 w-52 bg-white border border-hairline rounded-[14px] shadow-float py-1.5 z-50"
+            class="absolute left-0 top-11 z-50 w-56 rounded-2xl border border-zinc-100 bg-white/95 p-1.5 shadow-lg backdrop-blur-md"
           >
             <button
               v-for="item in EDUCATION_MENUS"
               :key="item.name"
               type="button"
-              class="w-full text-left px-3.5 py-2 text-[13px] transition-colors cursor-pointer flex items-center justify-between"
+              class="flex w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left text-[13px] transition-colors"
               :class="
                 route.name === item.name
-                  ? 'bg-basalt-soft text-basalt font-semibold'
-                  : 'text-ink hover:bg-paper font-medium'
+                  ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
+                  : 'font-medium text-zinc-700 hover:bg-stone-50'
               "
               @click="navigateTo(item.name)"
             >
-              <span>{{ item.label }}</span>
-              <span
-                v-if="route.name === item.name"
-                class="ms-icon !text-[16px] text-basalt"
-                aria-hidden="true"
-              >
-                check
+              <span class="inline-flex items-center gap-2">
+                <EduIcon
+                  :name="item.icon"
+                  class="text-[17px]"
+                  :class="route.name === item.name ? 'text-[#D99600]' : 'text-stone-400'"
+                />
+                <span>{{ item.label }}</span>
               </span>
+              <EduIcon
+                v-if="route.name === item.name"
+                name="check"
+                class="text-[16px] text-[#D99600]"
+              />
             </button>
           </div>
         </div>
 
-        <!-- Dropdown Evakuasi -->
-        <div class="relative">
-          <button
-            type="button"
-            class="inline-flex items-center gap-0.5 px-3 py-1.5 rounded-lg transition-colors duration-150 cursor-pointer"
-            :class="
-              route.meta?.pillar === 'evacuation'
-                ? 'bg-basalt-soft text-basalt'
-                : 'hover:bg-paper hover:text-ink'
-            "
-            :aria-expanded="openMenu === 'evacuation'"
-            @click="toggleMenu('evacuation')"
-          >
-            <span>Evakuasi</span>
-            <span class="ms-icon !text-[16px] opacity-75" aria-hidden="true">expand_more</span>
-          </button>
-          <div
-            v-if="openMenu === 'evacuation'"
-            class="absolute left-0 top-11 w-48 bg-white border border-hairline rounded-[14px] shadow-float py-1.5 z-50"
-          >
-            <button
-              v-for="item in EVACUATION_MENUS"
-              :key="item.name"
-              type="button"
-              class="w-full text-left px-3.5 py-2 text-[13px] transition-colors cursor-pointer flex items-center justify-between"
-              :class="
-                route.name === item.name
-                  ? 'bg-basalt-soft text-basalt font-semibold'
-                  : 'text-ink hover:bg-paper font-medium'
-              "
-              @click="navigateTo(item.name)"
-            >
-              <span>{{ item.label }}</span>
-              <span
-                v-if="route.name === item.name"
-                class="ms-icon !text-[16px] text-basalt"
-                aria-hidden="true"
-              >
-                check
-              </span>
-            </button>
-          </div>
-        </div>
+        <button
+          type="button"
+          class="cursor-pointer rounded-full px-3.5 py-1.5 transition-colors"
+          :class="
+            route.meta?.pillar === 'evacuation'
+              ? 'bg-[#FEBC2C]/15 font-semibold text-zinc-900'
+              : 'hover:bg-stone-100 hover:text-zinc-900'
+          "
+          @click="navigateTo('evacuation')"
+        >
+          Evakuasi
+        </button>
       </nav>
+
+      <!-- Right: Install PWA + Info 112 + CTA Lapor / Darurat (#FFF500) + Mobile Toggle -->
+      <div class="flex shrink-0 items-center gap-1.5">
+        <button
+          v-if="(canInstall || isIosSafari) && !isStandalone"
+          type="button"
+          class="hidden cursor-pointer items-center gap-1.5 rounded-full border border-stone-200 bg-white px-3 py-1.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-50 lg:inline-flex"
+          @click="promptInstall"
+        >
+          <EduIcon name="install_mobile" class="text-[16px] text-[#D99600]" />
+          <span>Pasang</span>
+        </button>
+
+        <button
+          type="button"
+          title="Kontak Darurat 112 & Info Sumber Data"
+          aria-label="Buka Kontak Darurat 112 dan Info Sumber Data"
+          class="inline-flex h-9 cursor-pointer items-center justify-center gap-1 rounded-full border border-stone-200 bg-white px-2.5 text-xs font-semibold text-zinc-800 transition hover:bg-stone-50 sm:px-3"
+          @click="store.openAboutModal()"
+        >
+          <EduIcon name="call" class="text-[15px] text-rose-600" />
+          <span class="font-mono font-bold tabular-nums">112</span>
+        </button>
+
+        <button
+          type="button"
+          class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full bg-[#FFF500] px-3.5 text-xs font-bold text-zinc-900 shadow-xs transition hover:brightness-95 sm:px-4"
+          @click="navigateTo('evacuation')"
+        >
+          <EduIcon name="emergency_share" class="text-[16px]" />
+          <span class="hidden sm:inline">Lapor / Darurat</span>
+          <span class="sm:hidden">Darurat</span>
+        </button>
+
+        <!-- Mobile Menu Toggle -->
+        <button
+          type="button"
+          class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white text-zinc-800 transition hover:bg-stone-50 md:hidden"
+          aria-label="Buka menu navigasi"
+          :aria-expanded="mobileMenuOpen"
+          @click="mobileMenuOpen = !mobileMenuOpen"
+        >
+          <EduIcon :name="mobileMenuOpen ? 'close' : 'menu'" class="text-[20px]" />
+        </button>
+      </div>
+      </header>
+
+      <!-- Banner Informasi Terkini menyatu tanpa jarak tepat di bawah header navbar (/informasi) -->
+      <StatusTickerBar
+        v-if="route.name === 'information'"
+        class="rounded-b-[25px] border-t border-b-0 border-[#E7D8C9]/80 bg-[#F7EFE6]/95"
+      />
     </div>
 
-    <!-- Right: Emergency Contact + Mobile Menu -->
-    <div class="relative flex items-center gap-1.5 shrink-0">
-      <!-- Emergency Contact & Data Info Button (Responsive Desktop + Mobile) -->
-      <button
-        v-if="(canInstall || isIosSafari) && !isStandalone"
-        type="button"
-        class="hidden md:inline-flex items-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-2.5 py-1.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100 cursor-pointer"
-        @click="promptInstall"
-      >
-        <EduIcon name="install_mobile" class="text-[16px]" />
-        <span>Pasang Aplikasi</span>
-      </button>
-      <button
-        type="button"
-        title="Kontak Darurat 112 & Info Sumber Data"
-        aria-label="Buka Kontak Darurat 112 dan Info Sumber Data"
-        class="h-10 sm:h-9 min-w-[44px] px-2.5 sm:px-3 rounded-full bg-white hover:bg-[#FEF3F2] border border-hairline hover:border-[#FECDCA] text-ink text-xs font-semibold inline-flex items-center justify-center gap-1 sm:gap-1.5 transition-colors cursor-pointer shrink-0"
-        @click="store.openAboutModal()"
-      >
-        <span class="ms-icon !text-[16px] text-[#B42318] sm:hidden" aria-hidden="true">call</span>
-        <span class="ms-icon !text-[16px] text-[#B42318] hidden sm:inline" aria-hidden="true">
-          emergency
-        </span>
-        <span class="sm:hidden font-mono font-bold tabular-nums">112</span>
-        <span class="hidden sm:inline">Darurat 112</span>
-      </button>
-
-      <!-- Mobile Menu Button (>= 44px touch target) -->
-      <button
-        type="button"
-        class="md:hidden w-11 h-11 rounded-full hover:bg-paper text-ink flex items-center justify-center transition-colors cursor-pointer"
-        aria-label="Buka menu navigasi"
-        title="Menu"
-        :aria-expanded="mobileMenuOpen"
-        @click="mobileMenuOpen = !mobileMenuOpen"
-      >
-        <span class="ms-icon" aria-hidden="true">{{ mobileMenuOpen ? 'close' : 'menu' }}</span>
-      </button>
-    </div>
-
-    <!-- Mobile Slide-Down Menu -->
+    <!-- Mobile Slide-Down Drawer -->
     <div
       v-if="mobileMenuOpen"
-      class="md:hidden fixed inset-x-3 top-[58px] bg-white border border-hairline rounded-[14px] shadow-float p-3 z-50 space-y-2.5 text-[13px]"
+      class="fixed inset-x-3 top-[64px] z-50 space-y-2.5 rounded-3xl border border-zinc-100 bg-white/95 p-3.5 text-[13px] shadow-xl backdrop-blur-md md:hidden"
     >
-      <div class="space-y-1">
-        <div class="text-[12px] font-semibold text-slatex px-2">Edukasi</div>
+      <div class="grid grid-cols-2 gap-1.5">
+        <button
+          type="button"
+          class="flex min-h-[42px] cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 font-semibold transition"
+          :class="route.name === 'home' ? 'bg-[#FEBC2C]/20 text-zinc-900' : 'bg-stone-50 text-zinc-700'"
+          @click="navigateTo('home')"
+        >
+          <EduIcon name="home" class="text-[18px] text-[#D99600]" />
+          <span>Beranda</span>
+        </button>
+        <button
+          type="button"
+          class="flex min-h-[42px] cursor-pointer items-center gap-2 rounded-2xl px-3 py-2 font-semibold transition"
+          :class="route.name === 'information' ? 'bg-[#FEBC2C]/20 text-zinc-900' : 'bg-stone-50 text-zinc-700'"
+          @click="navigateTo('information')"
+        >
+          <EduIcon name="map" class="text-[18px] text-[#D99600]" />
+          <span>Peta</span>
+        </button>
+      </div>
+
+      <div class="border-t border-zinc-100 pt-2 space-y-1">
+        <div class="px-2 text-[11px] font-bold tracking-wider text-stone-400 uppercase">Edukasi</div>
         <button
           v-for="item in EDUCATION_MENUS"
           :key="'m-' + item.name"
           type="button"
-          class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-paper font-medium text-ink flex items-center justify-between cursor-pointer"
+          class="flex min-h-[42px] w-full cursor-pointer items-center justify-between rounded-xl px-3 py-2 text-left font-medium text-zinc-800 hover:bg-stone-50"
           @click="navigateTo(item.name)"
         >
-          <span>{{ item.label }}</span>
-          <span class="ms-icon !text-[18px] text-slatex" aria-hidden="true">chevron_right</span>
+          <span class="inline-flex items-center gap-2">
+            <EduIcon :name="item.icon" class="text-[18px] text-[#D99600]" />
+            <span>{{ item.label }}</span>
+          </span>
+          <EduIcon name="chevron_right" class="text-[18px] text-stone-400" />
         </button>
       </div>
-      <div class="border-t border-hairline pt-2 space-y-1">
-        <div class="text-[12px] font-semibold text-slatex px-2">Evakuasi</div>
-        <button
-          v-for="item in EVACUATION_MENUS"
-          :key="'m-' + item.name"
-          type="button"
-          class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-paper font-medium text-ink flex items-center justify-between cursor-pointer"
-          @click="navigateTo(item.name)"
-        >
-          <span>{{ item.label }}</span>
-          <span class="ms-icon !text-[18px] text-slatex" aria-hidden="true">chevron_right</span>
-        </button>
-      </div>
-      <div class="border-t border-hairline pt-2">
+
+      <div class="border-t border-zinc-100 pt-2">
         <button
           type="button"
-          class="w-full min-h-[44px] text-left px-3 py-2 rounded-lg hover:bg-[#FEF3F2] font-medium text-ink flex items-center gap-2 cursor-pointer"
-          @click="mobileMenuOpen = false; store.openAboutModal()"
+          class="flex min-h-[44px] w-full cursor-pointer items-center justify-center gap-2 rounded-full bg-[#FFF500] px-4 py-2 text-xs font-bold text-zinc-900 transition hover:brightness-95"
+          @click="navigateTo('evacuation')"
         >
-          <span class="ms-icon !text-[19px] text-[#B42318]" aria-hidden="true">emergency</span>
-          <span>Kontak Darurat &amp; Info Data</span>
+          <EduIcon name="emergency_share" class="text-[18px]" />
+          <span>Lapor / Evakuasi Darurat</span>
         </button>
       </div>
     </div>
-  </header>
+  </div>
 
   <!-- Mobile Bottom Navigation (< 768px) with iOS Safe-Area Inset -->
   <nav
+    v-if="!isLandingPage"
     aria-label="Navigasi bawah mobile"
-    class="md:hidden fixed bottom-0 inset-x-0 z-40 min-h-[56px] pb-[env(safe-area-inset-bottom)] bg-white border-t border-hairline grid grid-cols-3 text-[12px] font-semibold text-slatex"
+    class="fixed inset-x-0 bottom-0 z-40 grid min-h-[56px] grid-cols-3 border-t border-zinc-100 bg-white/95 pb-[env(safe-area-inset-bottom)] text-[11.5px] font-semibold text-stone-500 backdrop-blur-md md:hidden"
   >
     <button
       type="button"
-      class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
-      :class="route.name === 'information' ? 'text-basalt' : 'text-slatex hover:text-ink'"
-      @click="goInformation"
+      class="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors"
+      :class="route.name === 'information' ? 'text-zinc-900' : 'text-stone-500 hover:text-zinc-900'"
+      @click="navigateTo('information')"
     >
-      <span class="ms-icon !text-[20px]" aria-hidden="true">map</span>
-      <span>Informasi</span>
+      <EduIcon
+        name="map"
+        :filled="route.name === 'information'"
+        class="text-[20px]"
+        :class="route.name === 'information' ? 'text-[#D99600]' : ''"
+      />
+      <span>Peta</span>
     </button>
     <button
       type="button"
-      class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
-      :class="route.meta?.pillar === 'education' ? 'text-basalt' : 'text-slatex hover:text-ink'"
-      @click="navigateTo('education-glossary')"
+      class="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors"
+      :class="route.meta?.pillar === 'education' ? 'text-zinc-900' : 'text-stone-500 hover:text-zinc-900'"
+      @click="navigateTo('education-simulation')"
     >
-      <span class="ms-icon !text-[20px]" aria-hidden="true">school</span>
+      <EduIcon
+        name="school"
+        :filled="route.meta?.pillar === 'education'"
+        class="text-[20px]"
+        :class="route.meta?.pillar === 'education' ? 'text-[#D99600]' : ''"
+      />
       <span>Edukasi</span>
     </button>
     <button
       type="button"
-      class="min-h-[48px] flex flex-col items-center justify-center gap-0.5 cursor-pointer transition-colors"
-      :class="route.meta?.pillar === 'evacuation' ? 'text-basalt' : 'text-slatex hover:text-ink'"
+      class="flex min-h-[48px] cursor-pointer flex-col items-center justify-center gap-0.5 transition-colors"
+      :class="route.meta?.pillar === 'evacuation' ? 'text-zinc-900' : 'text-stone-500 hover:text-zinc-900'"
       @click="navigateTo('evacuation')"
     >
-      <span class="ms-icon !text-[20px]" aria-hidden="true">directions_run</span>
+      <EduIcon
+        name="directions_run"
+        :filled="route.meta?.pillar === 'evacuation'"
+        class="text-[20px]"
+        :class="route.meta?.pillar === 'evacuation' ? 'text-[#D99600]' : ''"
+      />
       <span>Evakuasi</span>
     </button>
   </nav>

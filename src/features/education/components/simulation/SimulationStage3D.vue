@@ -791,7 +791,7 @@ function buildPinsForMode(mode, state) {
         id: 'ls-vuln',
         title: vulnLabel,
         evidenceId: 'vuln',
-        pinPos: { x: 5.4, y: 2.2, z: 1.3 },
+        pinPos: { x: 5.4, y: 4.1, z: 1.7 },
         normal: { x: 0.7, y: 0.5, z: 0.5 },
         camPos: { x: 8.0, y: 6.4, z: 14.5 },
         targetPos: { x: 4.8, y: 2.0, z: 1.1 },
@@ -800,7 +800,7 @@ function buildPinsForMode(mode, state) {
         id: 'ls-kind',
         title: kindLabel,
         evidenceId: 'slope',
-        pinPos: { x: 5.8, y: 1.25, z: 2.4 },
+        pinPos: { x: 6.0, y: 2.75, z: 2.9 },
         normal: { x: 0.7, y: 0.5, z: 0.5 },
         camPos: { x: 7.8, y: 5.8, z: 15.2 },
         targetPos: { x: 5.0, y: 1.2, z: 2.0 },
@@ -1779,7 +1779,7 @@ onBeforeUnmount(() => {
       v-if="isPanelsHidden && !isFocusMode"
       role="navigation"
       aria-label="Rel panel kiri Simulator"
-      class="absolute top-4 left-4 z-25 hidden w-12 flex-col items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 py-2 shadow-lg backdrop-blur-md md:flex"
+      class="absolute top-[74px] left-4 z-25 hidden w-12 flex-col items-center gap-1 rounded-2xl border border-zinc-100 bg-white/95 py-2 shadow-lg backdrop-blur-md md:flex"
     >
       <button
         type="button"
@@ -1812,7 +1812,7 @@ onBeforeUnmount(() => {
     <!-- Lapisan 2A-R: Rel Kecil Panel Kanan saat Dilipat (Desktop & Tablet >= 768px) -->
     <div
       v-if="!showRightPanel && !isFocusMode"
-      class="absolute top-4 right-4 z-25 hidden flex-col items-center gap-1 rounded-2xl border border-slate-200/90 bg-white/95 p-1.5 shadow-lg backdrop-blur-md md:flex"
+      class="absolute top-[74px] right-4 z-25 hidden flex-col items-center gap-1 rounded-2xl border border-zinc-100 bg-white/95 p-1.5 shadow-lg backdrop-blur-md md:flex"
     >
       <button
         type="button"
@@ -1834,129 +1834,116 @@ onBeforeUnmount(() => {
       </button>
     </div>
 
-    <!-- Lapisan 2B: Chip Identitas Gunung Permanen di Tengah Atas (Selalu Terkunci di Ruang Bebas Antar-Panel) -->
+    <!-- Lapisan 2B (Desktop md+): Kapsul Kontrol Kamera & Fokus di Bawah Tengah (bebas dari navbar atas) -->
     <div
-      class="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-35 flex flex-col items-center gap-1.5 transition-all duration-300 sm:top-3.5"
-      :class="desktopCenterInsetClass"
+      class="pointer-events-none absolute bottom-4 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-1.5 md:flex"
     >
       <div
-        class="pointer-events-auto flex w-full max-w-full items-center justify-between gap-1.5 rounded-2xl border border-slate-200/95 bg-white/96 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:w-auto md:gap-2 md:px-2"
+        class="pointer-events-auto flex items-center gap-1 rounded-full border border-zinc-200/80 bg-white/95 p-1.5 shadow-lg backdrop-blur-md"
       >
-        <!-- Tombol Kembali ke Peta -->
         <button
           type="button"
-          aria-label="Kembali ke Peta Siaga"
-          title="Kembali ke Peta Siaga"
-          class="inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-800 transition hover:border-[#0F6E56]/40 hover:bg-[#EAF4F1] hover:text-[#0F6E56] focus-visible:outline-2 focus-visible:outline-[#0F6E56] md:h-9 md:px-2.5 2xl:px-3"
+          aria-label="Kembali ke Peta"
+          title="Kembali ke Peta"
+          class="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100 hover:text-zinc-900"
           @click="goBackToMap"
         >
-          <EduIcon name="arrow_back" class="text-[17px]" />
-          <span class="hidden sm:inline 2xl:hidden">Peta</span>
-          <span class="hidden 2xl:inline">Kembali ke Peta</span>
+          <EduIcon name="arrow_back" class="text-[16px]" />
+          <span>Peta</span>
         </button>
 
-        <!-- Identitas Gunung + Level Resmi + Label Kepatuhan (Selalu Terlihat saat Zoom) -->
-        <div class="min-w-0 flex-1 px-1 text-left md:flex-initial md:px-2 md:text-center">
-          <div class="flex items-center gap-1.5 truncate text-xs font-extrabold text-slate-900 md:justify-center md:text-[13px]">
-            <template v-if="activeMode === 'volcano'">
-              <span class="truncate">{{ activeVolcanoState.name }}</span>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <span :class="['shrink-0 font-bold', officialStatusTextClass]">
-                Level {{ activeVolcanoState.romanLevel }} resmi
-              </span>
-            </template>
-            <template v-else-if="activeMode === 'landslide'">
-              <span class="truncate">{{ activeLandslideState.shortTitle }}</span>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <span class="shrink-0 font-bold text-amber-800">{{ activeLandslideState.statusLabel }}</span>
-            </template>
-            <template v-else>
-              <span class="truncate">{{ activeEarthquakeState.location }}</span>
-              <span class="text-slate-300" aria-hidden="true">·</span>
-              <span class="shrink-0 font-bold text-rose-700">M {{ activeEarthquakeState.magnitude }}</span>
-            </template>
-          </div>
-          <p class="truncate text-[10.5px] font-medium text-slate-600">
-            Ilustrasi edukasi 3D · bukan prediksi erupsi
-          </p>
-        </div>
+        <span class="h-4 w-px bg-zinc-200" />
 
-        <!-- Tombol Info (Tentang Simulasi), Fokus & Reset Kamera -->
-        <div class="flex shrink-0 items-center gap-1">
-          <button
-            type="button"
-            aria-label="Tentang simulasi ini"
-            title="Tentang simulasi ini"
-            class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-700 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0F6E56] md:h-9 md:w-9"
-            @click="openAboutModal"
-          >
-            <EduIcon name="info" class="text-[18px]" />
-          </button>
+        <button
+          type="button"
+          :aria-pressed="isFocusMode"
+          :aria-label="isFocusMode ? 'Tampilkan kembali panel kiri dan kanan' : 'Mode fokus sembunyikan kedua panel'"
+          :title="isFocusMode ? 'Keluar mode fokus' : 'Mode fokus (sembunyikan panel)'"
+          class="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold transition"
+          :class="
+            isFocusMode
+              ? 'bg-[#FEBC2C] text-zinc-900'
+              : 'text-zinc-700 hover:bg-stone-100'
+          "
+          @click="toggleFocusMode"
+        >
+          <EduIcon :name="isFocusMode ? 'fullscreen_exit' : 'fullscreen'" class="text-[16px]" />
+          <span>{{ isFocusMode ? 'Tampilkan Panel' : 'Fokus' }}</span>
+        </button>
 
-          <button
-            type="button"
-            :aria-pressed="isFocusMode"
-            :aria-label="isFocusMode ? 'Tampilkan kembali panel kiri dan kanan' : 'Mode fokus sembunyikan kedua panel'"
-            :title="isFocusMode ? 'Keluar mode fokus' : 'Mode fokus (sembunyikan panel)'"
-            class="hidden h-9 w-9 cursor-pointer items-center justify-center gap-1 rounded-xl border text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-[#0F6E56] md:inline-flex 2xl:w-auto 2xl:px-2.5"
-            :class="
-              isFocusMode
-                ? 'border-[#0F6E56] bg-[#0F6E56] text-white'
-                : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-100'
-            "
-            @click="toggleFocusMode"
-          >
-            <EduIcon :name="isFocusMode ? 'fullscreen_exit' : 'fullscreen'" class="text-[17px]" />
-            <span class="hidden 2xl:inline">{{ isFocusMode ? 'Panel' : 'Fokus' }}</span>
-          </button>
+        <button
+          type="button"
+          aria-label="Reset kamera ke sudut awal"
+          title="Reset kamera (Esc)"
+          class="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-full px-3 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100"
+          @click="handleResetCamera"
+        >
+          <EduIcon name="center_focus_strong" class="text-[16px]" />
+          <span>Reset</span>
+        </button>
 
-          <button
-            type="button"
-            aria-label="Reset kamera ke sudut awal"
-            title="Reset kamera (Esc)"
-            class="inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-white px-2 text-xs font-semibold text-slate-800 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#0F6E56] md:h-9 md:px-2.5 2xl:px-3"
-            @click="handleResetCamera"
-          >
-            <EduIcon name="center_focus_strong" class="text-[17px]" />
-            <span class="hidden xl:inline 2xl:hidden">Reset</span>
-            <span class="hidden 2xl:inline">Reset kamera</span>
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label="Tentang simulasi ini"
+          title="Tentang simulasi ini"
+          class="inline-flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full text-zinc-600 transition hover:bg-stone-100 hover:text-zinc-900"
+          @click="openAboutModal"
+        >
+          <EduIcon name="info" class="text-[17px]" />
+        </button>
       </div>
     </div>
 
-    <!-- Lapisan 2C (Mobile <768px): Kompas, Putar Otomatis & Efek Hemat di Kanan Atas -->
-    <div class="absolute top-[4.75rem] right-3 z-25 flex flex-col items-center gap-2 md:hidden">
+    <!-- Lapisan 2C (Mobile <768px): Kompas, Reset Kamera, Info, Putar Otomatis & Efek Hemat di Kanan Atas -->
+    <div class="absolute top-[72px] right-3 z-25 flex flex-col items-center gap-2 md:hidden">
       <CompassRose :azimuth-rad="cameraAzimuthRad" size="sm" @reset-north="handleFlyToNorth" />
+      <button
+        type="button"
+        aria-label="Reset kamera ke sudut awal"
+        title="Reset kamera"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-700 shadow-md backdrop-blur-md transition active:scale-95"
+        @click="handleResetCamera"
+      >
+        <EduIcon name="center_focus_strong" class="text-[19px]" />
+      </button>
       <button
         type="button"
         :aria-pressed="autoRotateEnabled"
         :aria-label="autoRotateEnabled ? 'Matikan putar otomatis diorama' : 'Aktifkan putar otomatis diorama'"
         :title="autoRotateEnabled ? 'Putar otomatis: Aktif' : 'Putar otomatis: Mati'"
-        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border shadow-lg backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6E56] active:scale-95"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition active:scale-95"
         :class="
           autoRotateEnabled
-            ? 'border-[#0F6E56]/40 bg-[#EAF4F1]/95 text-[#0F6E56]'
-            : 'border-slate-200/95 bg-white/95 text-slate-600'
+            ? 'border-[#FEBC2C]/60 bg-[#FEBC2C]/20 text-zinc-900'
+            : 'border-zinc-200/90 bg-white/95 text-zinc-600'
         "
         @click="toggleAutoRotate"
       >
-        <EduIcon name="360" class="text-[20px]" />
+        <EduIcon name="360" class="text-[19px]" />
       </button>
       <button
         type="button"
         :aria-pressed="qualityTier === 'hemat'"
         :aria-label="qualityTier === 'hemat' ? 'Matikan mode efek hemat' : 'Aktifkan mode efek hemat'"
         :title="qualityTier === 'hemat' ? 'Efek hemat: Aktif' : 'Efek hemat: Nonaktif'"
-        class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-xl border shadow-lg backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6E56] active:scale-95"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition active:scale-95"
         :class="
           qualityTier === 'hemat'
             ? 'border-amber-400/70 bg-amber-50/95 text-amber-900'
-            : 'border-slate-200/95 bg-white/95 text-slate-600'
+            : 'border-zinc-200/90 bg-white/95 text-zinc-600'
         "
         @click="toggleEcoMode"
       >
-        <EduIcon name="eco" class="text-[20px]" />
+        <EduIcon name="eco" class="text-[19px]" />
+      </button>
+      <button
+        type="button"
+        aria-label="Tentang simulasi ini"
+        title="Tentang simulasi ini"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-600 shadow-md backdrop-blur-md transition active:scale-95"
+        @click="openAboutModal"
+      >
+        <EduIcon name="info" class="text-[19px]" />
       </button>
     </div>
 
@@ -2048,7 +2035,7 @@ onBeforeUnmount(() => {
 
     <!-- Lapisan 3: Sidebar Kiri Mengambang (Desktop/Tablet >= 768px) -->
     <aside
-      class="absolute top-4 bottom-4 left-4 z-20 hidden w-72 origin-top-left flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:flex xl:w-[296px] 2xl:w-80"
+      class="absolute top-[74px] bottom-4 left-4 z-20 hidden w-72 origin-top-left flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:flex xl:w-[296px] 2xl:w-80"
       :class="
         isPanelsHidden || isFocusMode
           ? 'pointer-events-none scale-[0.2] opacity-0'
@@ -2307,7 +2294,7 @@ onBeforeUnmount(() => {
 
     <!-- Lapisan 4: Sidebar Kanan Mengambang — Panel Ringkas PVMBG (Maks. 340px Desktop/Tablet >= 768px) -->
     <aside
-      class="absolute top-4 right-4 z-20 hidden max-h-[calc(100%-2rem)] w-[340px] max-w-[340px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/96 shadow-xl backdrop-blur-md transition-all duration-300 md:flex"
+      class="absolute top-[74px] right-4 z-20 hidden max-h-[calc(100%-5.75rem)] w-[340px] max-w-[340px] flex-col overflow-hidden rounded-3xl border border-zinc-100 bg-white/96 shadow-xl backdrop-blur-md transition-all duration-300 md:flex"
       :class="
         !showRightPanel || isFocusMode
           ? 'pointer-events-none translate-x-6 opacity-0'
@@ -2597,17 +2584,57 @@ onBeforeUnmount(() => {
       </div>
     </aside>
 
-    <!-- Lapisan 4B: Bottom Sheet Mobile (<768px) — Tab Ringkasan | Skenario | Gunung | Rincian -->
+    <!-- Lapisan 4B: Bottom Sheet Mobile (<768px) — Identitas Gunung + Tab Ringkasan | Bahaya | Gunung | Rincian -->
     <BottomSheet
       v-if="isMobile"
       v-model="mobileSheetSnap"
       aria-label="Panel informasi simulator 3D mobile"
       bottom-offset="calc(56px + env(safe-area-inset-bottom, 0px))"
-      compact-height="112px"
-      half-height="44dvh"
+      compact-height="134px"
+      half-height="46dvh"
       full-height="calc(100dvh - 84px - 56px - env(safe-area-inset-bottom, 0px))"
       z-index-class="z-30"
     >
+      <!-- Header Identitas Gunung / Lokasi Aktif di Bagian Atas Bottom Sheet -->
+      <div class="flex shrink-0 items-center justify-between gap-2 px-4 pb-1.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 truncate text-sm font-extrabold text-zinc-900">
+            <template v-if="activeMode === 'volcano'">
+              <span class="truncate">{{ activeVolcanoState.name }}</span>
+              <span class="text-stone-300" aria-hidden="true">·</span>
+              <span :class="['shrink-0 text-xs font-bold', officialStatusTextClass]">
+                Level {{ activeVolcanoState.romanLevel }}
+              </span>
+            </template>
+            <template v-else-if="activeMode === 'landslide'">
+              <span class="truncate">{{ activeLandslideState.shortTitle }}</span>
+              <span class="text-stone-300" aria-hidden="true">·</span>
+              <span class="shrink-0 text-xs font-bold text-amber-800">
+                {{ activeLandslideState.statusLabel }}
+              </span>
+            </template>
+            <template v-else>
+              <span class="truncate">{{ activeEarthquakeState.location }}</span>
+              <span class="text-stone-300" aria-hidden="true">·</span>
+              <span class="shrink-0 text-xs font-bold text-rose-700">
+                M {{ activeEarthquakeState.magnitude }}
+              </span>
+            </template>
+          </div>
+          <p class="truncate text-[10.5px] font-medium text-stone-500">
+            Ilustrasi edukasi 3D · bukan prediksi erupsi
+          </p>
+        </div>
+        <button
+          type="button"
+          class="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1 rounded-full border border-stone-200 bg-stone-50 px-2.5 text-[11px] font-bold text-zinc-700"
+          @click="goBackToMap"
+        >
+          <EduIcon name="arrow_back" class="text-[14px]" />
+          <span>Peta</span>
+        </button>
+      </div>
+
       <!-- Tab Bar (>=44px touch targets) -->
       <div
         role="tablist"

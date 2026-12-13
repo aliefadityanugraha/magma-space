@@ -10,16 +10,18 @@ const route = useRoute()
   <div
     :class="
       route.meta?.fullWidth
-        ? 'h-screen h-[100dvh] flex flex-col overflow-hidden bg-[#F4F3EF] text-ink font-sans'
-        : 'min-h-screen min-h-[100dvh] flex flex-col bg-paper text-ink font-sans'
+        ? 'flex h-screen h-[100dvh] flex-col overflow-hidden bg-stone-50 font-sans text-zinc-900'
+        : 'flex min-h-screen min-h-[100dvh] flex-col bg-stone-50 font-sans text-zinc-900'
     "
   >
     <AppNavbar />
     <main
       :class="
         route.meta?.fullWidth
-          ? 'w-full flex-1 min-h-0 flex flex-col'
-          : 'mx-auto w-full max-w-6xl px-4 py-6 flex-1'
+          ? 'flex min-h-0 w-full flex-1 flex-col'
+          : route.name === 'home'
+            ? 'w-full flex-1 pt-[74px]'
+            : 'mx-auto w-full max-w-7xl flex-1 px-4 pt-[84px] pb-6 sm:px-6'
       "
     >
       <slot />

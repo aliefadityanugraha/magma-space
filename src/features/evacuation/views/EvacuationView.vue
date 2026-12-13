@@ -484,7 +484,7 @@ async function handleShareEmergencyLocation() {
         text: `Lokasi live aktif (${condLabel}). Diperbarui ke server tiap 15 detik & otomatis terhapus dalam 24 jam.`,
       }
       sendBrowserNotification(
-        'Lokasi Darurat Aktif — GEOPULSE',
+        'Lokasi Darurat Aktif — MAGMA SPACE',
         `Status: ${condLabel}. Tekan "Saya Sudah Aman" kapan saja untuk menghentikan siaran.`,
       )
     } else {
@@ -643,6 +643,7 @@ watch(isOnline, async (online) => {
   if (online) {
     evacStore.syncMeetingPointsFromApi()
     evacStore.syncPublicZonesFromApi()
+    evacStore.syncPublicLiveLocationsFromApi()
   }
 })
 
@@ -664,7 +665,11 @@ onMounted(async () => {
   clockTickTimer = window.setInterval(() => {
     nowTick.value = Date.now()
     magmaFreshness.value = evacStore.getMagmaCacheFreshness()
-  }, 30000)
+    if (isOnline.value) {
+      evacStore.syncPublicZonesFromApi()
+      evacStore.syncPublicLiveLocationsFromApi()
+    }
+  }, 15000)
 
   // Default langsung mencari Lokasi Saya terkini (GPS perangkat) saat halaman dibuka
   await handleUseMyGpsLocation()
@@ -680,7 +685,7 @@ onUnmounted(() => {
 
 <template>
   <section
-    class="relative h-[calc(100dvh-52px-56px)] w-full overflow-hidden bg-slate-100 text-slate-900 md:h-full"
+    class="relative h-[calc(100dvh-56px)] w-full overflow-hidden bg-slate-100 text-slate-900 md:h-full"
     aria-label="Halaman Evakuasi Cepat & Koordinasi Darurat"
   >
     <!-- 1. PETA LEAFLET PENUH + LAYER WMS PVMBG & LEGENDA -->
@@ -689,7 +694,7 @@ onUnmounted(() => {
       :assembly-points="mapAssemblyPoints"
       :volcanoes="evacStore.knownVolcanoes"
       :public-zones="evacStore.publicZoneAggregates"
-      :peer-locations="evacStore.authorizedPeerLocations"
+      :peer-locations="evacStore.visiblePeerLocations"
       :active-share="evacStore.activeShare"
       :selected-point-id="evacStore.selectedPointId"
       :user-coords="evacStore.userCoords"
@@ -723,17 +728,17 @@ onUnmounted(() => {
       </div>
     </div>
 
-    <!-- 2. TOP BAR: Tombol Panel Kiri + Status MAGMA (Popover) + Tombol Akun (1 baris rapi di mobile) -->
+    <!-- 2. TOP BAR: Tombol Panel Kiri + Status MAGMA (Popover) + Tombol Akun (di bawah floating navbar) -->
     <div
-      class="pointer-events-none absolute inset-x-2.5 top-2.5 z-30 flex flex-nowrap items-center justify-between gap-1.5 md:inset-x-4 md:top-3 md:gap-2"
+      class="pointer-events-none absolute inset-x-2.5 top-[68px] z-30 flex flex-nowrap items-center justify-between gap-1.5 md:inset-x-4 md:top-[74px] md:gap-2"
     >
       <button
         type="button"
-        class="pointer-events-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-slate-200 bg-white/95 px-2.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition hover:bg-white sm:px-3.5"
+        class="pointer-events-auto inline-flex h-9 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-zinc-100 bg-white/95 px-2.5 text-xs font-bold text-zinc-900 shadow-md backdrop-blur-md transition hover:bg-white sm:px-3.5"
         :class="{ 'md:opacity-0 md:pointer-events-none': isLeftOpen }"
         @click="isLeftOpen = true"
       >
-        <EduIcon name="menu" class="text-[18px] text-emerald-700" />
+        <EduIcon name="menu" class="text-[18px] text-[#D99600]" />
         <span class="hidden sm:inline">Panel Evakuasi</span>
         <span class="sm:hidden">Evakuasi</span>
       </button>
@@ -834,7 +839,7 @@ onUnmounted(() => {
     <!-- 3. SIDEBAR KIRI (Desktop Floating | Mobile Slide-Over Drawer di bawah navbar & menyesuaikan tinggi isi) -->
     <aside
       aria-label="Panel Koordinasi Evakuasi"
-      class="fixed top-[52px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-112px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-br-2xl border-r border-b border-slate-200/90 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-4 md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-2rem)] md:w-88 md:max-w-none md:rounded-2xl md:border md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
+      class="fixed top-[68px] bottom-auto left-0 z-45 flex max-h-[calc(100dvh-128px)] w-[82vw] max-w-[320px] flex-col overflow-hidden rounded-br-3xl border-r border-b border-zinc-100 bg-white shadow-2xl transition-all duration-300 md:absolute md:top-[74px] md:bottom-auto md:left-4 md:z-20 md:max-h-[calc(100%-5.75rem)] md:w-88 md:max-w-none md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-92"
       :class="
         isLeftOpen
           ? 'pointer-events-auto translate-x-0 opacity-100'
@@ -1411,14 +1416,14 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <!-- 4. MOBILE THUMB-REACH FLOATING ACTION BAR (< md, tepat di atas bottom sheet / mini-bar & bottom nav 56px) -->
+    <!-- 4. MOBILE THUMB-REACH FLOATING ACTION BAR (< md, rapi di atas bottom sheet / mini-bar) -->
     <div
       class="pointer-events-none fixed inset-x-3 z-35 flex justify-center transition-all duration-300 md:hidden"
       :class="
         evacStore.selectedPoint
           ? isSheetCollapsed
-            ? 'bottom-[132px]'
-            : 'bottom-[calc(38dvh+66px)]'
+            ? 'bottom-[124px]'
+            : 'bottom-[calc(38dvh+68px)]'
           : 'bottom-[70px]'
       "
     >
@@ -1442,10 +1447,10 @@ onUnmounted(() => {
       </button>
     </div>
 
-    <!-- 5A. MOBILE COLLAPSED MINI-BAR RUTE (< md, di atas bottom nav 56px) -->
+    <!-- 5A. MOBILE COLLAPSED MINI-BAR RUTE (< md, menempel rapi di atas bottom nav 56px) -->
     <div
       v-if="evacStore.selectedPoint && isSheetCollapsed"
-      class="fixed inset-x-3 bottom-[66px] z-38 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3.5 shadow-xl backdrop-blur-md md:hidden"
+      class="fixed inset-x-0 bottom-[56px] z-38 flex h-14 items-center justify-between gap-2 rounded-t-2xl border-t border-zinc-200/80 bg-white/95 px-4 shadow-lg backdrop-blur-md md:hidden"
     >
       <button
         type="button"
@@ -1474,7 +1479,7 @@ onUnmounted(() => {
     <aside
       v-if="evacStore.selectedPoint"
       aria-label="Jalur Tercepat Menuju Titik Kumpul"
-      class="fixed inset-x-0 bottom-[56px] z-38 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 md:absolute md:inset-x-auto md:top-16 md:right-4 md:bottom-auto md:z-20 md:max-h-[calc(100%-5rem)] md:w-84 md:rounded-2xl md:border md:border-slate-200/90 md:shadow-xl"
+      class="fixed inset-x-0 bottom-[56px] z-38 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 md:absolute md:inset-x-auto md:top-[122px] md:right-4 md:bottom-auto md:z-20 md:max-h-[calc(100%-8.5rem)] md:w-84 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl"
       :class="
         isSheetCollapsed
           ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-y-0 md:opacity-100'
@@ -1565,11 +1570,11 @@ onUnmounted(() => {
           <div class="flex items-center gap-2">
             <button
               type="button"
-              class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl px-3.5 py-2.5 text-xs font-extrabold transition"
+              class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-full px-3.5 py-2.5 text-xs font-extrabold transition"
               :class="
                 evacStore.isNavigating
                   ? 'border border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100'
-                  : 'bg-emerald-700 text-white hover:bg-emerald-800'
+                  : 'bg-[#FEBC2C] text-zinc-900 hover:brightness-95'
               "
               @click="handleToggleNavigation"
             >

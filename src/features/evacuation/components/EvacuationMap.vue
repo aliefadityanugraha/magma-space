@@ -547,12 +547,22 @@ function renderPeerLocations() {
       : ''
     const noteHtml = peer.note ? `<br/><span style="color:#334155">"${escapeHtml(peer.note)}"</span>` : ''
 
+    const color = LIVE_STATUS_COLOR[status] || '#0284c7'
+    const shortName = String(peer.displayName || 'Warga').trim().slice(0, 18)
+    const pillLabel = status === 'SOS' ? `SOS • ${shortName}` : shortName
+
     const marker = L.marker([lat, lng], {
-      icon: createLiveLocationIcon(status, false),
+      icon: createOriginMarkerIcon({
+        label: pillLabel,
+        color,
+        pulse: status === 'SOS',
+        glyph: status === 'SOS' ? '!' : 'P',
+      }),
+      zIndexOffset: status === 'SOS' ? 820 : 650,
     })
     marker.bindTooltip(
-      `<div style="font-size:11px;line-height:1.4"><strong>${escapeHtml(peer.displayName || 'Warga')}</strong> · <span style="color:${LIVE_STATUS_COLOR[status]};font-weight:700">${statusLabel}</span>${noteHtml}<br/><span style="color:#64748b">Akurasi ±${Math.round(Number(peer.accuracy || 20))} m${updatedStr ? ` • ${updatedStr}` : ''}</span></div>`,
-      { direction: 'top', offset: [0, -14] },
+      `<div style="font-size:11px;line-height:1.4"><strong>${escapeHtml(peer.displayName || 'Warga')}</strong> · <span style="color:${color};font-weight:700">${statusLabel}</span>${noteHtml}<br/><span style="color:#64748b">Akurasi ±${Math.round(Number(peer.accuracy || 20))} m${updatedStr ? ` • ${updatedStr}` : ''}</span></div>`,
+      { direction: 'top', offset: [0, -24] },
     )
     marker.addTo(peerLayer)
   })
@@ -819,9 +829,9 @@ onBeforeUnmount(() => {
       :class="{ 'cursor-crosshair': pickMode }"
     />
 
-    <!-- Kontrol Atas: Arti Warna + Layer & Legenda (sejajar pil MAGMA di desktop, rapi baris ke-2 di mobile) -->
+    <!-- Kontrol Atas: Layer & Legenda (sejajar pil MAGMA di desktop, rapi baris ke-2 di mobile, di bawah floating navbar) -->
     <div
-      class="pointer-events-none absolute top-13 right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-3 md:right-[25.5rem]"
+      class="pointer-events-none absolute top-[112px] right-2.5 z-[1100] flex flex-col items-end gap-2 transition-all duration-300 md:top-[74px] md:right-[25.5rem]"
     >
       <!-- Tombol Layer & Legenda + Reset Indonesia (mobile) -->
       <div class="pointer-events-auto flex items-center gap-1.5">
@@ -1126,6 +1136,12 @@ onBeforeUnmount(() => {
   100% {
     transform: scale(1.65);
     opacity: 0;
+  }
+}
+
+@media (max-width: 767px) {
+  :deep(.leaflet-control-attribution) {
+    display: none;
   }
 }
 </style>

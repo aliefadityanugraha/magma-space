@@ -1879,7 +1879,7 @@ onBeforeUnmount(() => {
     <!-- Combined Top-Right "Layer & Legenda" Trigger + Segmented Popover (280px) -->
     <div
       :class="[
-        'absolute top-3 z-25 ps-panel-transition flex flex-col items-end',
+        'absolute top-[108px] z-25 ps-panel-transition flex flex-col items-end',
         rightControlsOffsetClass,
       ]"
     >

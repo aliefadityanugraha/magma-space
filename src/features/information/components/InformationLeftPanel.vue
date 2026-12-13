@@ -435,7 +435,7 @@ onBeforeUnmount(() => {
     v-if="!isCompactViewport && !store.leftSheetOpen"
     role="navigation"
     aria-label="Rel navigasi panel Jelajah"
-    class="hidden lg:flex absolute top-3 left-3 z-25 w-[60px] bg-white border border-hairline rounded-[14px] shadow-float py-2 px-1 flex-col items-center gap-1 ps-panel-transition"
+    class="hidden lg:flex absolute top-[108px] left-3 z-25 w-[60px] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-2xl shadow-float py-2 px-1 flex-col items-center gap-1 ps-panel-transition"
   >
     <button
       v-for="tab in RAIL_TABS"
@@ -484,7 +484,7 @@ onBeforeUnmount(() => {
     :class="
       isCompactViewport
         ? ''
-        : 'absolute top-3 left-3 z-30 w-[340px] h-[65%] min-h-[340px] max-h-[min(520px,calc(100%-185px))] bg-white border border-hairline rounded-[14px] shadow-float flex flex-col overflow-hidden ps-panel-transition'
+        : 'absolute top-[108px] left-3 z-30 w-[340px] h-[62%] min-h-[320px] max-h-[min(500px,calc(100%-255px))] bg-white/95 backdrop-blur-md border border-zinc-100 rounded-3xl shadow-float flex flex-col overflow-hidden ps-panel-transition'
     "
   >
     <!-- Top Tabs Bar + Collapse / Info Button -->

@@ -1,25 +1,31 @@
 @import 'tailwindcss';
 
-/* Semantic Theme Tokens untuk 4 Tingkat Bahaya Geologi (MAGMA Indonesia) & Peta Siaga */
+/* Semantic Theme Tokens — SIAGA GEOLOGI / GEOPULSE Design System + 4 Tingkat Bahaya MAGMA */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-heading: 'Plus Jakarta Sans', 'Inter', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', monospace;
 
-  --color-paper: #f7f6f2;
+  /* Brand & Accent Tokens */
+  --color-brand-amber: #febc2c;
+  --color-brand-yellow: #fff500;
+
+  /* Surface & Neutral Tokens */
+  --color-paper: #fafaf9;
   --color-surface: #ffffff;
-  --color-hairline: #e2e0d8;
+  --color-hairline: #e7e5e4;
   --color-basalt: #0f6e56;
   --color-basalt-dark: #0b5542;
-  --color-basalt-soft: #eaf4f1;
-  --color-ink: #181a19;
-  --color-slatex: #575b58;
+  --color-basalt-soft: #fef9e7;
+  --color-ink: #18181b;
+  --color-slatex: #78716c;
   --color-lvl4: #b42318;
   --color-lvl3: #b54708;
   --color-lvl2: #a16207;
   --color-lvl1: #067647;
 
-  --shadow-civic: 0 2px 10px rgba(24, 26, 25, 0.06), 0 1px 2px rgba(24, 26, 25, 0.04);
-  --shadow-float: 0 10px 28px rgba(24, 26, 25, 0.14), 0 2px 6px rgba(24, 26, 25, 0.06);
+  --shadow-civic: 0 2px 10px rgba(24, 24, 27, 0.05), 0 1px 2px rgba(24, 24, 27, 0.03);
+  --shadow-float: 0 10px 28px rgba(24, 24, 27, 0.1), 0 2px 6px rgba(24, 24, 27, 0.05);
 
   /* Level I - Normal (Hijau) */
   --color-hazard-normal: #16a34a;
@@ -42,7 +48,24 @@
   --color-hazard-awas-text: #991b1b;
 }
 
+@layer base {
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--font-heading);
+  }
+}
+
 @layer components {
+  .font-heading {
+    font-family: var(--font-heading);
+  }
+
+  .surface-card {
+    @apply rounded-3xl border border-zinc-100 bg-white/95 shadow-sm backdrop-blur-md;
+  }
+
   .ms-icon {
     font-family: 'Material Symbols Outlined';
     font-weight: 400;
@@ -70,10 +93,14 @@
   }
 
   .btn-primary {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-lg bg-blue-600 px-3.5 py-2 text-sm font-medium text-white transition hover:bg-blue-700;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-[#FEBC2C] px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:brightness-95;
+  }
+
+  .btn-emergency {
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full bg-[#FFF500] px-4 py-2 text-sm font-semibold text-zinc-900 transition hover:brightness-95;
   }
 
   .btn-secondary {
-    @apply inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-100;
+    @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-stone-50;
   }
 }

@@ -44,7 +44,7 @@ const { isOnline, justReconnected, isSyncingOnline, iosGuideOpen, closeIosGuide 
       <div class="flex items-start justify-between gap-2">
         <div class="flex items-center gap-2">
           <EduIcon name="install_mobile" class="text-[19px] text-emerald-700" />
-          <p class="font-bold text-slate-900">Pasang GEOPULSE di Layar Utama</p>
+          <p class="font-bold text-slate-900">Pasang MAGMA SPACE di Layar Utama</p>
         </div>
         <button
           type="button"

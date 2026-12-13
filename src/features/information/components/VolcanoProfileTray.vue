@@ -525,7 +525,7 @@ async function copyLandslideWhatsApp() {
       :class="
         isCompactViewport
           ? ''
-          : 'bg-white border border-hairline shadow-float flex flex-col overflow-hidden text-ink z-35 absolute top-3 right-3 bottom-3 left-auto w-[340px] rounded-[14px]'
+          : 'bg-white/95 backdrop-blur-md border border-zinc-100 shadow-float flex flex-col overflow-hidden text-ink z-35 absolute top-[108px] right-3 bottom-3 left-auto w-[340px] rounded-3xl'
       "
     >
 

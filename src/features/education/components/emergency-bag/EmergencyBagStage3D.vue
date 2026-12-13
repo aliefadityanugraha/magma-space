@@ -758,7 +758,7 @@ onUnmounted(() => {
     <button
       type="button"
       aria-label="Buka Panel Tas Siaga Bencana"
-      class="absolute left-3 top-3 z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/90 bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-4 sm:gap-2 sm:px-3.5 sm:py-2"
+      class="absolute left-3 top-[68px] z-30 inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-zinc-100 bg-white/95 px-3 py-1.5 text-xs font-bold text-zinc-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 sm:left-4 sm:top-[74px] sm:gap-2 sm:px-3.5 sm:py-2"
       :class="
         isLeftVisible
           ? 'pointer-events-none scale-75 opacity-0'
@@ -774,7 +774,7 @@ onUnmounted(() => {
     <!-- 2B. FLOATING CONTROL BAR ATAS (Mobile: Kanan Atas | Desktop: Tengah Atas) -->
     <div
       v-if="!webglError"
-      class="pointer-events-none absolute right-3 top-3 z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-slate-200/90 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-3.5 md:-translate-x-1/2 sm:gap-1.5"
+      class="pointer-events-none absolute right-3 top-[68px] z-30 flex max-w-[calc(100vw-1rem)] items-center gap-1 rounded-full border border-zinc-100 bg-white/95 p-1 shadow-lg backdrop-blur-md md:left-1/2 md:right-auto md:top-[74px] md:-translate-x-1/2 sm:gap-1.5"
     >
       <button
         type="button"
@@ -807,7 +807,7 @@ onUnmounted(() => {
     <!-- 3. OVERLAY SIDEBAR KIRI: Checklist 11 Perlengkapan (Mobile: Slide-Over Drawer | Desktop: Minimize ke Kiri Atas) -->
     <aside
       aria-label="Checklist Tas Siaga Bencana"
-      class="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-hidden bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-4 md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-2xl md:border md:border-slate-200/90 md:bg-white/92 md:shadow-xl md:backdrop-blur-md xl:w-80"
+      class="fixed top-[68px] bottom-[56px] left-0 z-45 flex w-[82vw] max-w-xs flex-col overflow-hidden rounded-br-3xl bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:bottom-4 md:left-4 md:top-[74px] md:z-20 md:w-72 md:max-w-none md:origin-top-left md:rounded-3xl md:border md:border-zinc-100 md:bg-white/95 md:shadow-xl md:backdrop-blur-md xl:w-80"
       :class="
         isLeftVisible
           ? 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
@@ -1025,7 +1025,7 @@ onUnmounted(() => {
     <!-- 4B. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Mobile: max-h-38dvh | Desktop: Kanan) -->
     <aside
       aria-label="Detail Perlengkapan Tas Siaga"
-      class="fixed inset-x-0 bottom-0 z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-4 md:z-20 md:max-h-[calc(100%-6rem)] md:w-80 md:rounded-2xl md:border md:border-slate-200/90 md:shadow-xl xl:w-96"
+      class="fixed inset-x-0 bottom-[56px] z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-3xl border-t border-zinc-100 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 ease-out md:absolute md:bottom-auto md:left-auto md:right-4 md:top-[74px] md:z-20 md:max-h-[calc(100%-8.5rem)] md:w-80 md:rounded-3xl md:border md:border-zinc-100 md:shadow-xl xl:w-96"
       :class="
         isRightVisible && activeItem
           ? isSheetCollapsed

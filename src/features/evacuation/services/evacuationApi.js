@@ -191,6 +191,17 @@ export function fetchPublicZoneAggregates(zoneKey = '') {
 }
 
 /**
+ * 5b. GET /api/v1/locations/public-live [Public]
+ * Mengambil lokasi live aktif semua warga di mode umum untuk ditampilkan di peta.
+ */
+export function fetchPublicLiveLocations() {
+  return requestEvacApi('/api/v1/locations/public-live', {
+    method: 'GET',
+    authRequired: false,
+  })
+}
+
+/**
  * 6. POST /api/v1/locations/safe [Auth Required]
  */
 export function postMarkSafe(reason = 'SAFE') {
@@ -242,5 +253,39 @@ export function createMeetingPoint({ name, lat, lng, capacityStatus = 'AVAILABLE
       capacityStatus: String(capacityStatus || 'AVAILABLE').toUpperCase(),
       notes: String(notes || '').trim().slice(0, 200),
     },
+  })
+}
+
+/**
+ * 9. POST /api/v1/family-circles [Auth Required]
+ * Membuat kode lingkar keluarga privat di Firebase RTDB (/familyCircles/{circleCode}).
+ */
+export function createFamilyCircle() {
+  return requestEvacApi('/api/v1/family-circles', {
+    method: 'POST',
+    authRequired: true,
+    body: {},
+  })
+}
+
+/**
+ * 10. POST /api/v1/family-circles/join [Auth Required]
+ */
+export function joinFamilyCircle(circleCode) {
+  return requestEvacApi('/api/v1/family-circles/join', {
+    method: 'POST',
+    authRequired: true,
+    body: { circleCode: String(circleCode || '').trim().toUpperCase() },
+  })
+}
+
+/**
+ * 11. POST /api/v1/family-circles/revoke [Auth Required]
+ */
+export function revokeFamilyCircle(circleCode) {
+  return requestEvacApi('/api/v1/family-circles/revoke', {
+    method: 'POST',
+    authRequired: true,
+    body: { circleCode: String(circleCode || '').trim().toUpperCase() },
   })
 }

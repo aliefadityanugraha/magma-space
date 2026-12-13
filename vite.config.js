@@ -32,8 +32,8 @@ export default defineConfig(({ mode }) => {
           'pwa-512x512.png',
         ],
         manifest: {
-          name: 'GEOPULSE — Sistem Informasi & Edukasi Kebencanaan',
-          short_name: 'GEOPULSE',
+          name: 'MAGMA SPACE — Sistem Informasi & Edukasi Kebencanaan',
+          short_name: 'MAGMA SPACE',
           description:
             'Platform informasi kebencanaan geologi, simulasi 3D, glosarium, dan kesiapsiagaan warga berbasis MAGMA PVMBG.',
           start_url: '/',
