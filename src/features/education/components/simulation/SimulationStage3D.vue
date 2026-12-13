@@ -68,39 +68,6 @@ const { isMobile } = useBreakpoint()
 const containerRef = ref(null)
 const isWebGLReady = ref(true)
 
-<<<<<<< HEAD
-const SIM_PREFS_KEY = 'geopulse_sim_prefs_v1'
-
-function loadSimPrefs() {
-  try {
-    const raw = window?.localStorage?.getItem(SIM_PREFS_KEY)
-    if (!raw) return null
-    const parsed = JSON.parse(raw)
-    return parsed && typeof parsed === 'object' ? parsed : null
-  } catch {
-    return null
-  }
-}
-
-function saveSimPrefs(mode, ids) {
-  try {
-    window?.localStorage?.setItem(
-      SIM_PREFS_KEY,
-      JSON.stringify({ activeMode: mode, selectedIds: ids }),
-    )
-  } catch {
-    // Abaikan error quota/private mode
-  }
-}
-
-const savedPrefs = loadSimPrefs()
-const initialMode = ['volcano', 'landslide', 'earthquake'].includes(savedPrefs?.activeMode)
-  ? savedPrefs.activeMode
-  : 'volcano'
-
-// Mode bahaya aktif: 'volcano' | 'landslide' | 'earthquake' (persisten di localStorage)
-const activeMode = ref(initialMode)
-=======
 // Mobile (<768px) BottomSheet state & tabs: Ringkasan | Skenario | Gunung | Rincian
 const mobileSheetSnap = ref('half')
 const mobileSheetTab = ref('ringkasan')
@@ -127,7 +94,6 @@ function getLevelRomanColor(level) {
 
 // Mode bahaya aktif: 'volcano' | 'landslide' | 'earthquake'
 const activeMode = ref('volcano')
->>>>>>> 2c38b44 (update baruuuu)
 const searchQuery = ref('')
 const activeFilter = ref('all')
 
@@ -788,33 +754,6 @@ function openGlossaryPopover(termId) {
 // ===== Dynamic 3D Pins per Mode =====
 function buildPinsForMode(mode, state) {
   if (mode === 'landslide') {
-<<<<<<< HEAD
-    if (!state.isActiveSlide || state.vulnerabilityLevel === 'LOW') {
-      return [
-        {
-          id: 'ls-stable',
-          title: `Zona Stabil / Aman (${state.slopeLabel})`,
-          pinPos: { x: 5.4, y: 3.1, z: 1.4 },
-          normal: { x: 0.7, y: 0.5, z: 0.5 },
-          camPos: { x: 7.6, y: 7.4, z: 18.2 },
-          targetPos: { x: 4.8, y: 1.2, z: 1.4 },
-        },
-      ]
-    }
-    return [
-      {
-        id: 'ls-source',
-        title: `Area Sumber (${state.slopeLabel})`,
-        pinPos: { x: 5.1, y: 4.2, z: 0.3 },
-        normal: { x: 0.7, y: 0.5, z: 0.5 },
-        camPos: { x: 8.4, y: 7.2, z: 13.5 },
-        targetPos: { x: 4.8, y: 2.6, z: 0.4 },
-      },
-      {
-        id: 'ls-plane',
-        title: `Bidang Longsor • ${state.reportTypeLabel}`,
-        pinPos: { x: 5.4, y: 3.0, z: 1.2 },
-=======
     const vulnLabel = state.statusLabel ? `Kerentanan ${state.statusLabel}` : 'Kerentanan Terpetakan'
     const kindLabel = state.reportType === 'relocation' ? 'Kajian Relokasi' : 'Kejadian Longsor'
     return [
@@ -823,22 +762,15 @@ function buildPinsForMode(mode, state) {
         title: vulnLabel,
         evidenceId: 'vuln',
         pinPos: { x: 5.4, y: 2.2, z: 1.3 },
->>>>>>> 2c38b44 (update baruuuu)
         normal: { x: 0.7, y: 0.5, z: 0.5 },
         camPos: { x: 8.0, y: 6.4, z: 14.5 },
         targetPos: { x: 4.8, y: 2.0, z: 1.1 },
       },
       {
-<<<<<<< HEAD
-        id: 'ls-foot',
-        title: state.vulnerabilityLabel,
-        pinPos: { x: 5.8, y: 1.75, z: 2.4 },
-=======
         id: 'ls-kind',
         title: kindLabel,
         evidenceId: 'slope',
         pinPos: { x: 5.8, y: 1.25, z: 2.4 },
->>>>>>> 2c38b44 (update baruuuu)
         normal: { x: 0.7, y: 0.5, z: 0.5 },
         camPos: { x: 7.8, y: 5.8, z: 15.2 },
         targetPos: { x: 5.0, y: 1.2, z: 2.0 },
@@ -863,15 +795,9 @@ function buildPinsForMode(mode, state) {
       },
       {
         id: 'eq-coast',
-<<<<<<< HEAD
-        title: state.tsunamiStatusLabel,
-        // Geser 1.2 unit lebih ke dalam pantai agar label tidak menabrak tepi kanan layar HP
-        pinPos: { x: 8.2, y: 2.2, z: 1.8 },
-=======
         title: tsunamiBadge,
         evidenceId: 'sea',
         pinPos: { x: 9.4, y: 2.2, z: 1.8 },
->>>>>>> 2c38b44 (update baruuuu)
         normal: { x: 0.7, y: 0.5, z: 0.5 },
         camPos: { x: 16.0, y: 6.2, z: 9.8 },
         targetPos: { x: 8.4, y: 0.8, z: 1.6 },
@@ -1017,12 +943,8 @@ function toggleFocusMode() {
 }
 
 function toggleRightPanelCompact() {
-<<<<<<< HEAD
-  if (showRightPanel.value && !isSheetCollapsed.value) {
-=======
   isFocusMode.value = false
   if (showRightPanel.value) {
->>>>>>> 2c38b44 (update baruuuu)
     showRightPanel.value = false
   } else {
     showRightPanel.value = true
@@ -1071,13 +993,8 @@ function selectVolcano(code) {
   activePinId.value = null
   activeGlossaryTerm.value = null
   showRightPanel.value = true
-<<<<<<< HEAD
-  isSheetCollapsed.value = false
-  if (isCompactViewport()) isPanelsHidden.value = true
-=======
   if (isMobile.value) mobileSheetTab.value = 'ringkasan'
   else if (isCompactViewport()) isPanelsHidden.value = true
->>>>>>> 2c38b44 (update baruuuu)
   flyToModeOverview('volcano')
 }
 
@@ -1483,21 +1400,6 @@ function rebuildDynamicPins(mode, state) {
     const wrapper = document.createElement('div')
     wrapper.style.pointerEvents = 'none'
 
-<<<<<<< HEAD
-    const button = document.createElement('button')
-    button.type = 'button'
-    button.style.pointerEvents = 'auto'
-    button.style.transition =
-      'opacity 0.25s ease, transform 0.25s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease'
-    button.className =
-      'flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-slate-300 bg-white/95 px-2 py-0.5 text-[10px] font-semibold text-slate-800 shadow-sm hover:scale-105 hover:border-sky-600 hover:bg-sky-600 hover:text-white sm:gap-1.5 sm:px-2.5 sm:py-1 sm:text-[11px]'
-
-    const dot = document.createElement('span')
-    dot.className = `inline-block h-1.5 w-1.5 shrink-0 rounded-full sm:h-2 sm:w-2 ${dotColor}`
-
-    const label = document.createElement('span')
-    label.className = 'max-w-[115px] truncate sm:max-w-none'
-=======
     const clickable = Boolean(pin.evidenceId)
     const badge = document.createElement('div')
     badge.style.pointerEvents = clickable ? 'auto' : 'none'
@@ -1516,7 +1418,6 @@ function rebuildDynamicPins(mode, state) {
 
     const label = document.createElement('span')
     label.className = 'whitespace-nowrap tabular-nums'
->>>>>>> 2c38b44 (update baruuuu)
     label.textContent = pin.title
 
     badge.appendChild(dot)
@@ -1702,9 +1603,6 @@ watch(
 )
 
 onMounted(async () => {
-<<<<<<< HEAD
-  await hydrateDomain(activeMode.value, false)
-=======
   const rawHazard = Array.isArray(route.query.hazard) ? route.query.hazard[0] : route.query.hazard
   const rawCode = Array.isArray(route.query.code) ? route.query.code[0] : route.query.code
   const rawId = Array.isArray(route.query.id) ? route.query.id[0] : route.query.id
@@ -1727,7 +1625,6 @@ onMounted(async () => {
   if ((initCode || initId) && !isCompactViewport()) {
     showRightPanel.value = true
   }
->>>>>>> 2c38b44 (update baruuuu)
 
   tickTimerId = window.setInterval(() => {
     nowTick.value = Date.now()
@@ -1764,27 +1661,6 @@ onMounted(async () => {
     diorama.setQualityTier(qualityTier.value)
     sceneManager.scene.add(diorama.group)
 
-<<<<<<< HEAD
-    const rawInit = HAZARD_MODE_CAMERAS[activeMode.value] || HAZARD_MODE_CAMERAS.volcano
-    const { cam: initCamPos, target: initTargetPos } = adjustForMobileViewport(
-      rawInit.camPos,
-      rawInit.targetPos,
-    )
-    sceneManager.camera.position.set(initCamPos.x, initCamPos.y, initCamPos.z)
-    sceneManager.controls.target.set(initTargetPos.x, initTargetPos.y, initTargetPos.z)
-    sceneManager.controls.autoRotate = true
-    sceneManager.controls.autoRotateSpeed = 0.35
-    sceneManager.controls.update()
-
-    sceneManager.controls.addEventListener('start', () => {
-      if (!isPanelsHidden.value) isPanelsHidden.value = true
-      if (isCompactViewport()) {
-        if (showRightPanel.value) isSheetCollapsed.value = true
-      } else if (showRightPanel.value) {
-        showRightPanel.value = false
-      }
-    })
-=======
     const initCam =
       cameraDirectorMod.HAZARD_MODE_CAMERAS[activeMode.value] ||
       cameraDirectorMod.HAZARD_MODE_CAMERAS.volcano
@@ -1797,7 +1673,6 @@ onMounted(async () => {
     sceneManager.controls.addEventListener('start', onControlsStart)
     sceneManager.controls.addEventListener('end', onControlsEnd)
     sceneManager.controls.addEventListener('change', onControlsChange)
->>>>>>> 2c38b44 (update baruuuu)
 
     syncCameraAzimuth()
     applyActiveModeToDiorama(true)
@@ -1869,27 +1744,6 @@ onBeforeUnmount(() => {
       </div>
     </div>
 
-<<<<<<< HEAD
-    <!-- Lapisan 2A (Desktop md+): Tombol Minimize / Buka Panel di Kiri Atas -->
-    <button
-      type="button"
-      aria-label="Buka Panel Simulator Multi-Bahaya"
-      class="absolute top-4 left-4 z-30 hidden cursor-pointer items-center gap-2 rounded-full border border-slate-200/90 bg-white/95 px-3.5 py-2 text-xs font-bold text-slate-900 shadow-lg backdrop-blur-md transition-all duration-300 ease-out hover:bg-white hover:shadow-xl active:scale-95 md:inline-flex"
-      :class="
-        isPanelsHidden
-          ? 'pointer-events-auto scale-100 opacity-100'
-          : 'pointer-events-none scale-75 opacity-0'
-      "
-      @click="openLeftPanel"
-    >
-      <EduIcon name="dock_to_right" class="text-[18px] text-emerald-700" />
-      <span>Buka Panel</span>
-    </button>
-
-    <!-- Lapisan 2B (Desktop md+): Top Floating Control Bar di Tengah Atas -->
-    <div
-      class="pointer-events-none absolute top-3.5 left-1/2 z-30 hidden -translate-x-1/2 items-center gap-2 md:flex"
-=======
     <!-- Lapisan 2A: Rel Kecil Panel Kiri saat Dilipat (Desktop & Tablet >= 768px) -->
     <div
       v-if="isPanelsHidden && !isFocusMode"
@@ -1954,7 +1808,6 @@ onBeforeUnmount(() => {
     <div
       class="pointer-events-none absolute top-2.5 right-2.5 left-2.5 z-35 flex flex-col items-center gap-1.5 transition-all duration-300 sm:top-3.5"
       :class="desktopCenterInsetClass"
->>>>>>> 2c38b44 (update baruuuu)
     >
       <div
         class="pointer-events-auto flex w-full max-w-full items-center justify-between gap-1.5 rounded-2xl border border-slate-200/95 bg-white/96 px-1.5 py-1.5 shadow-lg backdrop-blur-md md:w-auto md:gap-2 md:px-2"
@@ -1962,15 +1815,6 @@ onBeforeUnmount(() => {
         <!-- Tombol Kembali ke Peta -->
         <button
           type="button"
-<<<<<<< HEAD
-          class="inline-flex cursor-pointer items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 transition hover:bg-slate-200"
-          title="Reset Kamera (Esc)"
-          @click="handleResetCamera"
-        >
-          <EduIcon name="center_focus_strong" class="text-[16px]" />
-          <span class="hidden sm:inline">Reset Kamera</span>
-        </button>
-=======
           aria-label="Kembali ke Peta Siaga"
           title="Kembali ke Peta Siaga"
           class="inline-flex h-10 min-w-10 shrink-0 cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-2.5 text-xs font-bold text-slate-800 transition hover:border-[#0F6E56]/40 hover:bg-[#EAF4F1] hover:text-[#0F6E56] focus-visible:outline-2 focus-visible:outline-[#0F6E56] md:h-9 md:px-2.5 2xl:px-3"
@@ -2048,7 +1892,6 @@ onBeforeUnmount(() => {
             <span class="hidden 2xl:inline">Reset kamera</span>
           </button>
         </div>
->>>>>>> 2c38b44 (update baruuuu)
       </div>
     </div>
 
@@ -2175,19 +2018,11 @@ onBeforeUnmount(() => {
 
     <!-- Lapisan 3: Sidebar Kiri Mengambang (Desktop/Tablet >= 768px) -->
     <aside
-<<<<<<< HEAD
-      class="fixed inset-y-0 left-0 z-50 flex w-[85vw] max-w-xs flex-col overflow-hidden bg-white shadow-2xl transition-all duration-300 ease-out md:absolute md:top-4 md:bottom-4 md:left-4 md:z-20 md:w-76 md:max-w-none md:origin-top-left md:rounded-2xl md:border md:border-slate-200/90 md:bg-white/92 md:shadow-xl md:backdrop-blur-md xl:w-84"
-      :class="
-        isPanelsHidden
-          ? 'pointer-events-none -translate-x-full opacity-0 md:translate-x-0 md:scale-[0.2]'
-          : 'pointer-events-auto translate-x-0 opacity-100 md:scale-100'
-=======
       class="absolute top-4 bottom-4 left-4 z-20 hidden w-72 origin-top-left flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-xl backdrop-blur-md transition-all duration-300 ease-out md:flex xl:w-[296px] 2xl:w-80"
       :class="
         isPanelsHidden || isFocusMode
           ? 'pointer-events-none scale-[0.2] opacity-0'
           : 'pointer-events-auto scale-100 opacity-100'
->>>>>>> 2c38b44 (update baruuuu)
       "
     >
       <!-- Header & 3-Segment Hazard Switcher -->
@@ -2212,15 +2047,8 @@ onBeforeUnmount(() => {
               "
             />
             <div>
-<<<<<<< HEAD
-              <h1 class="text-sm font-bold tracking-tight text-slate-900">
-                Simulator Multi-Bahaya
-              </h1>
-              <p class="text-[10px] text-slate-500">MAGMA Open API v2 • PVMBG</p>
-=======
               <h1 class="text-sm font-bold tracking-tight text-slate-900">Simulator Multi-Bahaya</h1>
               <p class="text-[10px] text-slate-500">MAGMA Indonesia • PVMBG</p>
->>>>>>> 2c38b44 (update baruuuu)
             </div>
           </div>
 
@@ -2360,13 +2188,7 @@ onBeforeUnmount(() => {
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
                 <span class="h-2 w-2 shrink-0 rounded-full" :class="state.dotClass" />
-<<<<<<< HEAD
-                <span class="truncate text-xs font-bold text-slate-900">{{
-                  state.shortTitle
-                }}</span>
-=======
                 <span class="whitespace-normal text-xs font-bold leading-snug text-slate-900">{{ state.shortTitle }}</span>
->>>>>>> 2c38b44 (update baruuuu)
               </div>
               <p class="mt-0.5 whitespace-normal pl-3.5 text-[10px] leading-snug text-slate-500">
                 {{ state.location }}
@@ -2432,15 +2254,8 @@ onBeforeUnmount(() => {
           <div class="flex min-w-0 items-center gap-2">
             <EduIcon name="database" class="text-[16px] text-slate-500" />
             <div class="min-w-0">
-<<<<<<< HEAD
-              <p class="truncate text-[10px] font-semibold text-slate-700">
-                {{ currentCacheMeta.source }}
-              </p>
-              <p class="truncate text-[10px] text-slate-500">
-=======
               <p class="whitespace-normal text-[10px] font-semibold leading-snug text-slate-700">{{ currentCacheMeta.source }}</p>
               <p class="whitespace-normal text-[10px] leading-snug text-slate-500">
->>>>>>> 2c38b44 (update baruuuu)
                 Cache browser (TTL 6j) • {{ cacheAgeLabel }}
               </p>
             </div>
@@ -2460,72 +2275,6 @@ onBeforeUnmount(() => {
       </div>
     </aside>
 
-<<<<<<< HEAD
-    <!-- Lapisan 4A: Mobile Collapsed Mini-Bar (< md saat Bottom Sheet dilipat, h-14) -->
-    <div
-      v-if="showRightPanel && isSheetCollapsed"
-      class="fixed inset-x-3 bottom-3 z-40 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3.5 shadow-xl backdrop-blur-md md:hidden"
-    >
-      <button
-        type="button"
-        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
-        @click="isSheetCollapsed = false"
-      >
-        <span class="h-2 w-2 shrink-0 rounded-full" :class="activeState.dotClass" />
-        <span class="truncate text-xs font-bold text-slate-900">
-          {{
-            activeMode === 'volcano'
-              ? `Gunung ${activeVolcanoState.name}`
-              : activeMode === 'landslide'
-                ? activeLandslideState.shortTitle
-                : `M ${activeEarthquakeState.magnitude} • ${activeEarthquakeState.location}`
-          }}
-        </span>
-      </button>
-      <div class="flex shrink-0 items-center gap-1">
-        <button
-          type="button"
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700"
-          aria-label="Perluas laporan"
-          @click="isSheetCollapsed = false"
-        >
-          <EduIcon name="expand_less" class="text-[18px]" />
-        </button>
-        <button
-          type="button"
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
-          aria-label="Tutup laporan"
-          @click="showRightPanel = false"
-        >
-          <EduIcon name="close" class="text-[18px]" />
-        </button>
-      </div>
-    </div>
-
-    <!-- Lapisan 4B: Sidebar Kanan — Mobile: Collapsible Bottom Sheet (max-h-38dvh) | Desktop: Kanan -->
-    <aside
-      class="fixed inset-x-0 bottom-0 z-40 flex max-h-[38dvh] flex-col overflow-hidden rounded-t-2xl border-t border-slate-200 bg-white/95 shadow-2xl backdrop-blur-md transition-all duration-300 md:absolute md:inset-x-auto md:top-4 md:right-4 md:bottom-auto md:z-20 md:max-h-[calc(100%-2rem)] md:w-80 md:rounded-2xl md:border md:border-slate-200/90 md:shadow-xl xl:w-96"
-      :class="
-        !showRightPanel
-          ? 'pointer-events-none translate-y-full opacity-0 md:translate-y-0 md:translate-x-6'
-          : isSheetCollapsed
-            ? 'pointer-events-none translate-y-full opacity-0 md:pointer-events-auto md:translate-y-0 md:translate-x-0 md:opacity-100'
-            : 'pointer-events-auto translate-y-0 opacity-100 md:translate-x-0'
-      "
-    >
-      <!-- Drag Handle Bar Mobile -->
-      <button
-        type="button"
-        class="flex w-full shrink-0 cursor-pointer justify-center pt-2 pb-1 md:hidden"
-        aria-label="Lipat panel laporan"
-        @click="isSheetCollapsed = true"
-      >
-        <span class="h-1 w-10 rounded-full bg-slate-300" />
-      </button>
-
-      <!-- ==================== HEADER SIDEBAR KANAN ==================== -->
-      <div class="border-b border-slate-200/80 px-4 pt-2 pb-3 md:pt-3.5">
-=======
     <!-- Lapisan 4: Sidebar Kanan Mengambang — Panel Ringkas PVMBG (Maks. 340px Desktop/Tablet >= 768px) -->
     <aside
       class="absolute top-4 right-4 z-20 hidden max-h-[calc(100%-2rem)] w-[340px] max-w-[340px] flex-col overflow-hidden rounded-2xl border border-slate-200/90 bg-white/96 shadow-xl backdrop-blur-md transition-all duration-300 md:flex"
@@ -2537,7 +2286,6 @@ onBeforeUnmount(() => {
     >
       <!-- ==================== HEADER SIDEBAR KANAN (RINGKAS & BERSIH) ==================== -->
       <div class="border-b border-slate-200/80 px-4 pt-3.5 pb-3">
->>>>>>> 2c38b44 (update baruuuu)
         <div class="flex items-start justify-between gap-2">
           <!-- Baris 1 & 2: Pill Status Resmi + Pill Klikabel Ilustrasi 3D (i) + Judul -->
           <div class="min-w-0 flex-1">
@@ -2599,38 +2347,10 @@ onBeforeUnmount(() => {
               Gunung {{ activeVolcanoState.name }}
               <span class="font-mono text-xs font-semibold text-slate-500">({{ activeVolcanoState.code }})</span>
             </h2>
-<<<<<<< HEAD
-            <p class="truncate text-[11px] tabular-nums text-slate-500">
-              {{ activeVolcanoState.location }}
-              <template v-if="activeVolcanoState.elevationMeters">
-                · {{ activeVolcanoState.elevationMeters.toLocaleString('id-ID') }} mdpl
-              </template>
-            </p>
-          </div>
-
-          <!-- Header Mode 2: Gerakan Tanah -->
-          <div v-else-if="activeMode === 'landslide'" class="min-w-0">
-            <div class="flex flex-wrap items-center gap-1.5">
-              <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
-                :class="activeLandslideState.badgeClass"
-              >
-                <span class="h-1.5 w-1.5 rounded-full" :class="activeLandslideState.dotClass" />
-                {{ activeLandslideState.vulnerabilityLabel }}
-              </span>
-              <span
-                class="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-600"
-              >
-                {{ activeLandslideState.reportTypeLabel }}
-              </span>
-            </div>
-            <h2 class="mt-1.5 line-clamp-2 text-sm font-bold leading-snug text-slate-900">
-=======
             <h2
               v-else-if="activeMode === 'landslide'"
               class="mt-1.5 whitespace-normal text-sm font-extrabold leading-snug text-slate-900"
             >
->>>>>>> 2c38b44 (update baruuuu)
               {{ activeLandslideState.title }}
             </h2>
             <h2
@@ -2641,26 +2361,6 @@ onBeforeUnmount(() => {
             </h2>
           </div>
 
-<<<<<<< HEAD
-          <div class="flex shrink-0 items-center gap-1">
-            <button
-              type="button"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 md:hidden"
-              aria-label="Lipat panel laporan"
-              @click="isSheetCollapsed = true"
-            >
-              <EduIcon name="expand_more" class="text-[20px]" />
-            </button>
-            <button
-              type="button"
-              class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
-              aria-label="Tutup panel laporan"
-              @click="showRightPanel = false"
-            >
-              <EduIcon name="close" class="text-[18px]" />
-            </button>
-          </div>
-=======
           <button
             type="button"
             class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#0F6E56]"
@@ -2670,7 +2370,6 @@ onBeforeUnmount(() => {
           >
             <EduIcon name="chevron_right" class="text-[18px]" />
           </button>
->>>>>>> 2c38b44 (update baruuuu)
         </div>
 
         <!-- Baris 3: Metadata Lokasi + Waktu Laporan Resmi vs Waktu Aplikasi -->
@@ -2918,272 +2617,6 @@ onBeforeUnmount(() => {
           </p>
         </div>
 
-<<<<<<< HEAD
-          <!-- Bagian Tertulis: Parameter Data API MAGMA yang Disimulasikan -->
-          <div class="rounded-xl border border-slate-200/90 bg-white overflow-hidden">
-            <div class="flex items-center justify-between gap-2 border-b border-slate-200/80 bg-slate-50/90 px-3 py-2">
-              <p class="inline-flex items-center gap-1.5 text-[10.5px] font-bold tracking-wide text-slate-700 uppercase">
-                <EduIcon name="data_object" class="text-[15px] text-[#0F6E56]" />
-                <span>Parameter Data API MAGMA yang Disimulasikan</span>
-              </p>
-            </div>
-
-            <dl class="divide-y divide-slate-100 text-[11px]">
-              <!-- 1. Tingkat Aktivitas -->
-              <div class="px-3 py-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <dt class="font-semibold text-slate-500">Tingkat Aktivitas</dt>
-                  <dd class="text-right font-bold text-slate-900">
-                    {{ activeVolcanoState.statusRaw }}
-                  </dd>
-                </div>
-                <p class="mt-0.5 text-[10px] text-slate-500">
-                  → Menentukan skenario visual 3D
-                  <template v-if="isManualExploration">
-                    <span class="font-semibold text-indigo-700">(sedang diuji manual di L{{ manualOverrideLevel }})</span>
-                  </template>
-                </p>
-                <p class="mt-0.5 truncate font-bold text-slate-800">
-                  {{ activeVolcanoState.ashHeightLabel }}
-                </p>
-              </div>
-
-              <!-- 2. Radius Resmi -->
-              <div class="px-3 py-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <dt class="font-semibold text-slate-500">Radius Resmi</dt>
-                  <dd class="text-right font-bold tabular-nums text-slate-900">
-                    {{
-                      activeVolcanoState.hasExplicitRadius
-                        ? `${activeVolcanoState.officialRadiusKm} km`
-                        : 'Sesuai rekomendasi PVMBG'
-                    }}
-                  </dd>
-                </div>
-                <p class="mt-0.5 text-[10px] text-slate-500">
-                  → Ditampilkan sebagai cincin batas di model 3D
-                </p>
-              </div>
-
-              <!-- 3. Arah Angin & VONA -->
-              <div class="px-3 py-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <dt class="font-semibold text-slate-500">Arah Angin &amp; VONA</dt>
-                  <dd class="text-right font-bold text-slate-900">
-                    {{ activeVolcanoState.windDirectionLabel }} · {{ activeVolcanoState.vonaStatusLabel }}
-                  </dd>
-                </div>
-                <p class="mt-0.5 text-[10px] text-slate-500">
-                  → Menentukan arah embusan asap 3D (bukan prediksi jarak abu)
-                </p>
-              </div>
-
-              <!-- 4. Visual Kawah (VAR) -->
-              <div class="px-3 py-2">
-                <div class="flex items-center justify-between gap-2">
-                  <dt class="font-semibold text-slate-500">Visual Kawah (VAR)</dt>
-                  <span class="text-[10px] font-semibold text-slate-700">{{ activeVolcanoState.ashHeightLabel }}</span>
-                </div>
-                <dd class="mt-1 leading-relaxed text-slate-700">
-                  <template v-if="volcanoVisualSegments.length">
-                    <template v-for="(seg, idx) in volcanoVisualSegments" :key="`v-${idx}`">
-                      <button
-                        v-if="seg.termId"
-                        type="button"
-                        class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2 transition hover:bg-sky-100"
-                        @click="openGlossaryPopover(seg.termId)"
-                      >
-                        {{ seg.text }}
-                      </button>
-                      <span v-else>{{ seg.text }}</span>
-                    </template>
-                  </template>
-                  <span v-else class="italic text-slate-400">Belum ada catatan visual kawah pada VAR terbaru.</span>
-                </dd>
-                <p
-                  v-if="activeVolcanoState.visualExtra"
-                  class="mt-1.5 rounded-lg border border-orange-200/80 bg-orange-50/70 px-2 py-1 text-[10.5px] leading-relaxed text-orange-900"
-                >
-                  <template v-for="(seg, idx) in volcanoExtraSegments" :key="`ve-${idx}`">
-                    <button
-                      v-if="seg.termId"
-                      type="button"
-                      class="inline cursor-pointer rounded bg-white/80 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                      @click="openGlossaryPopover(seg.termId)"
-                    >
-                      {{ seg.text }}
-                    </button>
-                    <span v-else>{{ seg.text }}</span>
-                  </template>
-                </p>
-              </div>
-
-              <!-- 5. Kegempaan Tercatat (VAR) -->
-              <div class="px-3 py-2">
-                <div class="flex items-baseline justify-between gap-2">
-                  <dt class="font-semibold text-slate-500">Kegempaan Tercatat (VAR)</dt>
-                  <span
-                    class="rounded-full border px-1.5 py-0.5 text-[9.5px] font-semibold"
-                    :class="
-                      activeVolcanoState.activePhenomena.seismicPulse
-                        ? 'border-rose-200 bg-rose-50 text-rose-800'
-                        : 'border-slate-200 bg-slate-50 text-slate-500'
-                    "
-                  >
-                    {{ activeVolcanoState.activePhenomena.seismicPulse ? 'Seismik Aktif' : 'Seismik Tenang' }}
-                  </span>
-                </div>
-                <dd class="mt-0.5 font-semibold tabular-nums text-slate-800">
-                  {{
-                    activeVolcanoState.seismicSummaryText ||
-                    (volcanoGempaSegments.length ? 'Terekam pada laporan VAR' : 'Belum ada catatan kegempaan')
-                  }}
-                </dd>
-                <p class="mt-0.5 text-[10px] text-slate-500">
-                  → Memetakan indikator aktivitas seismik pada simulasi 3D
-                </p>
-              </div>
-            </dl>
-          </div>
-
-          <!-- Ringkasan Cuaca & Fenomena Tercatat -->
-          <div class="space-y-1.5">
-            <p
-              v-if="activeVolcanoState.klimatoText || activeVolcanoState.weatherShort"
-              class="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-600"
-            >
-              <strong class="text-slate-800">Cuaca &amp; Klimatologi:</strong>
-              {{
-                activeVolcanoState.klimatoText ||
-                [activeVolcanoState.weatherShort, activeVolcanoState.tempShort].filter(Boolean).join(' · ')
-              }}
-            </p>
-
-            <div class="flex flex-wrap gap-1.5">
-              <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                :class="
-                  activeVolcanoState.activePhenomena.pyroclasticFlow
-                    ? 'border-orange-300 bg-orange-50 text-orange-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-400'
-                "
-              >
-                <EduIcon name="local_fire_department" class="text-[13px]" />
-                <span
-                  >Awan Panas:
-                  {{ activeVolcanoState.activePhenomena.pyroclasticFlow ? 'Aktif' : 'Nihil' }}</span
-                >
-              </span>
-              <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                :class="
-                  activeVolcanoState.activePhenomena.laharFlow
-                    ? 'border-amber-300 bg-amber-50 text-amber-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-400'
-                "
-              >
-                <EduIcon name="flood" class="text-[13px]" />
-                <span
-                  >Lahar Hujan:
-                  {{ activeVolcanoState.activePhenomena.laharFlow ? 'Waspada' : 'Rendah' }}</span
-                >
-              </span>
-              <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-semibold"
-                :class="
-                  activeVolcanoState.activePhenomena.seismicPulse
-                    ? 'border-rose-300 bg-rose-50 text-rose-800'
-                    : 'border-slate-200 bg-slate-50 text-slate-400'
-                "
-              >
-                <EduIcon name="vital_signs" class="text-[13px]" />
-                <span
-                  >Seismik:
-                  {{ activeVolcanoState.activePhenomena.seismicPulse ? 'Aktif' : 'Tenang' }}</span
-                >
-              </span>
-            </div>
-          </div>
-
-          <!-- Pengamatan Visual -->
-          <div>
-            <div class="flex items-center justify-between">
-              <p
-                class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-              >
-                <EduIcon name="visibility" class="text-[14px]" />
-                <span>Pengamatan Visual</span>
-              </p>
-              <span class="text-[10px] text-sky-600">Klik istilah bergaris bawah</span>
-            </div>
-            <p class="mt-1 leading-relaxed text-slate-700">
-              <template v-for="(seg, idx) in volcanoVisualSegments" :key="`v-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2 transition hover:bg-sky-100"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-            <p
-              v-if="activeVolcanoState.visualExtra"
-              class="mt-1.5 rounded-lg border border-orange-200/80 bg-orange-50/70 px-2.5 py-1.5 text-[11px] leading-relaxed text-orange-900"
-            >
-              <template v-for="(seg, idx) in volcanoExtraSegments" :key="`ve-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-white/80 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-          </div>
-
-          <!-- Data Kegempaan -->
-          <div v-if="volcanoGempaSegments.length">
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="vital_signs" class="text-[14px]" />
-              <span>Data Kegempaan</span>
-            </p>
-            <ul class="mt-1.5 space-y-1">
-              <li
-                v-for="(segs, lineIdx) in volcanoGempaSegments"
-                :key="`gl-${lineIdx}`"
-                class="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-700"
-              >
-                <template v-for="(seg, idx) in segs" :key="`g-${lineIdx}-${idx}`">
-                  <button
-                    v-if="seg.termId"
-                    type="button"
-                    class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2 transition hover:bg-sky-100"
-                    @click="openGlossaryPopover(seg.termId)"
-                  >
-                    {{ seg.text }}
-                  </button>
-                  <span v-else>{{ seg.text }}</span>
-                </template>
-              </li>
-            </ul>
-          </div>
-
-          <!-- Rekomendasi -->
-          <div v-if="activeVolcanoState.recommendationsList.length">
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="shield" class="text-[14px]" />
-              <span>Rekomendasi Resmi PVMBG</span>
-=======
         <!-- TAB 1: RINGKASAN -->
         <template v-if="mobileSheetTab === 'ringkasan'">
           <div class="mb-2.5 rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1.5 text-[10.5px] leading-snug tabular-nums">
@@ -3192,7 +2625,6 @@ onBeforeUnmount(() => {
             </p>
             <p class="mt-0.5 text-[10px] text-slate-500 whitespace-normal">
               {{ appSyncStatusLabel }}
->>>>>>> 2c38b44 (update baruuuu)
             </p>
           </div>
 
@@ -3217,107 +2649,6 @@ onBeforeUnmount(() => {
               class="aspect-video max-h-40 w-full object-cover"
               @error="photoFailed = true"
             />
-<<<<<<< HEAD
-          </div>
-
-          <div class="grid grid-cols-3 gap-1.5">
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="landscape" class="text-[13px] text-amber-600" />
-                <span>Lereng</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                {{ activeLandslideState.slopeLabel }}
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="rainy" class="text-[13px] text-sky-500" />
-                <span>Pemicu Hujan</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                {{ activeLandslideState.isRainTriggered ? 'Dominan' : 'Rendah' }}
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="warning" class="text-[13px] text-orange-500" />
-                <span>ZKGT</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                {{ activeLandslideState.statusLabel }}
-              </p>
-            </div>
-          </div>
-
-          <div>
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="visibility" class="text-[14px]" />
-              <span>Kondisi Morfologi & Geologi</span>
-            </p>
-            <p v-if="isLoadingDetail" class="mt-1 text-[11px] italic text-slate-400">
-              Memuat detail laporan lengkap...
-            </p>
-            <p class="mt-1 leading-relaxed text-slate-700">
-              <template v-for="(seg, idx) in landslideDescSegments" :key="`ld-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-          </div>
-
-          <div v-if="activeLandslideState.kerentananText">
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="crisis_alert" class="text-[14px]" />
-              <span>Zona Kerentanan (ZKGT)</span>
-            </p>
-            <p
-              class="mt-1 rounded-lg bg-amber-50/70 px-2.5 py-2 text-[11px] leading-relaxed text-slate-700"
-            >
-              <template v-for="(seg, idx) in landslideVulnSegments" :key="`lv-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-white/80 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-          </div>
-
-          <div v-if="activeLandslideState.recommendationsList.length">
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="shield" class="text-[14px]" />
-              <span>Rekomendasi Teknis PVMBG</span>
-            </p>
-            <ul class="mt-1.5 space-y-1.5">
-              <li
-                v-for="(rec, idx) in activeLandslideState.recommendationsList"
-                :key="`lr-${idx}`"
-                class="flex gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-700"
-              >
-                <span class="font-bold text-slate-400">{{ idx + 1 }}.</span>
-                <span>{{ rec }}</span>
-              </li>
-            </ul>
-          </div>
-=======
             <span class="absolute right-2 bottom-8 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2 py-1 text-[10.5px] font-semibold text-white">
               <EduIcon name="zoom_in" class="text-[14px]" />
               <span>Perbesar</span>
@@ -3335,7 +2666,6 @@ onBeforeUnmount(() => {
             <EduIcon name="description" class="text-[16px]" />
             <span>{{ fullReportButtonLabel }}</span>
           </button>
->>>>>>> 2c38b44 (update baruuuu)
         </template>
 
         <!-- TAB 2: BAHAYA -->
@@ -3362,36 +2692,6 @@ onBeforeUnmount(() => {
           </p>
         </template>
 
-<<<<<<< HEAD
-          <div class="grid grid-cols-3 gap-1.5">
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="vital_signs" class="text-[13px] text-rose-500" />
-                <span>Magnitudo</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                M {{ activeEarthquakeState.magnitude }}
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="south" class="text-[13px] text-sky-600" />
-                <span>Kedalaman</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                {{ activeEarthquakeState.depthKm }} km
-              </p>
-            </div>
-            <div class="rounded-xl border border-slate-200/80 bg-slate-50 px-2.5 py-2">
-              <p class="inline-flex items-center gap-1 text-[10px] text-slate-500">
-                <EduIcon name="tsunami" class="text-[13px] text-sky-600" />
-                <span>Intensitas</span>
-              </p>
-              <p class="mt-0.5 truncate font-bold text-slate-800">
-                {{ activeEarthquakeState.intensityLabel }}
-              </p>
-            </div>
-=======
         <!-- TAB 3: GUNUNG / DAFTAR -->
         <template v-else-if="mobileSheetTab === 'gunung'">
           <div class="relative">
@@ -3411,7 +2711,6 @@ onBeforeUnmount(() => {
               "
               class="min-h-[44px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#0F6E56] focus:outline-none"
             />
->>>>>>> 2c38b44 (update baruuuu)
           </div>
 
           <div class="flex flex-wrap gap-1.5">
@@ -3427,63 +2726,6 @@ onBeforeUnmount(() => {
               "
               @click="activeFilter = flt.key"
             >
-<<<<<<< HEAD
-              <EduIcon name="water_damage" class="text-[13px]" />
-              <span
-                >Likuefaksi / Ambles:
-                {{
-                  activeEarthquakeState.hasLiquefaction ? 'Berpotensi' : 'Tidak Terindikasi'
-                }}</span
-              >
-            </span>
-            <span
-              class="rounded-full border border-slate-200 bg-slate-50 px-2 py-0.5 font-mono text-[10px] text-slate-600"
-            >
-              {{ activeEarthquakeState.latitude.toFixed(2) }},
-              {{ activeEarthquakeState.longitude.toFixed(2) }}
-            </span>
-          </div>
-
-          <div>
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="visibility" class="text-[14px]" />
-              <span>Analisis Geologi Kejadian</span>
-            </p>
-            <p class="mt-1 leading-relaxed text-slate-700">
-              <template v-for="(seg, idx) in earthquakeDescSegments" :key="`ed-${idx}`">
-                <button
-                  v-if="seg.termId"
-                  type="button"
-                  class="inline cursor-pointer rounded bg-sky-50 px-1 font-semibold text-sky-700 underline decoration-sky-400 decoration-dotted underline-offset-2"
-                  @click="openGlossaryPopover(seg.termId)"
-                >
-                  {{ seg.text }}
-                </button>
-                <span v-else>{{ seg.text }}</span>
-              </template>
-            </p>
-          </div>
-
-          <div v-if="activeEarthquakeState.recommendationsList.length">
-            <p
-              class="inline-flex items-center gap-1 text-[10px] font-bold tracking-wider text-slate-400 uppercase"
-            >
-              <EduIcon name="shield" class="text-[14px]" />
-              <span>Rekomendasi Pasca-Gempa PVMBG</span>
-            </p>
-            <ul class="mt-1.5 space-y-1.5">
-              <li
-                v-for="(rec, idx) in activeEarthquakeState.recommendationsList"
-                :key="`er-${idx}`"
-                class="flex gap-2 rounded-lg bg-slate-50 px-2.5 py-1.5 text-[11px] leading-relaxed text-slate-700"
-              >
-                <span class="font-bold text-slate-400">{{ idx + 1 }}.</span>
-                <span>{{ rec }}</span>
-              </li>
-            </ul>
-=======
               {{ flt.label }}
             </button>
           </div>
@@ -3558,7 +2800,6 @@ onBeforeUnmount(() => {
               </span>
               <EduIcon name="chevron_right" class="text-[18px] text-slate-400" />
             </button>
->>>>>>> 2c38b44 (update baruuuu)
           </div>
         </template>
       </div>
