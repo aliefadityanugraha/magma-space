@@ -69,7 +69,7 @@ const containerRef = ref(null)
 const isWebGLReady = ref(true)
 
 // Mobile (<768px) BottomSheet state & tabs: Ringkasan | Skenario | Gunung | Rincian
-const mobileSheetSnap = ref('half')
+const mobileSheetSnap = ref('compact')
 const mobileSheetTab = ref('ringkasan')
 const mobileSheetHeightPx = ref(0)
 const isMobileSheetDragging = ref(false)
@@ -1454,6 +1454,9 @@ function onControlsStart() {
   if (sceneManager?.controls) {
     sceneManager.controls.autoRotate = false
   }
+  if (isCompactBp.value && mobileSheetSnap.value !== 'compact') {
+    mobileSheetSnap.value = 'compact'
+  }
 }
 
 function onControlsEnd() {
@@ -1518,7 +1521,7 @@ function rebuildDynamicPins(mode, state) {
       ? 'flex cursor-pointer items-center gap-1.5 rounded-full border border-slate-200/95 bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-sm backdrop-blur-xs hover:border-[#FEBC2C] hover:bg-white'
       : 'pointer-events-none flex items-center gap-1.5 rounded-full border border-slate-200/95 bg-white/92 px-2.5 py-0.5 text-[11px] font-semibold text-slate-800 shadow-sm backdrop-blur-xs'
     if (clickable) {
-      badge.title = 'Klik untuk lihat bukti data di panel kanan'
+      badge.title = 'Klik untuk fokus & lihat bukti data (klik lagi untuk tampilan luas)'
       badge.setAttribute('role', 'button')
       badge.setAttribute('tabindex', '0')
     }
@@ -1536,6 +1539,10 @@ function rebuildDynamicPins(mode, state) {
 
     const onBadgeClick = (e) => {
       e.stopPropagation()
+      if (activePinId.value === pin.id && e?.fromBar !== true) {
+        handleResetCamera()
+        return
+      }
       activePinId.value = pin.id
       focusEvidence(pin.evidenceId)
       if (sceneManager?.camera && sceneManager?.controls && cameraDirectorMod?.flyToTarget) {
@@ -1929,8 +1936,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="Buka panel kiri"
-        title="Buka panel kiri"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+        data-tip="Buka panel kiri"
+        class="ps-btn-tip ps-btn-tip--right flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
         @click="openLeftPanel"
       >
         <EduIcon name="chevron_right" class="text-[20px]" />
@@ -1941,8 +1948,8 @@ onBeforeUnmount(() => {
         :key="`rail-${tab.key}`"
         type="button"
         :aria-label="`Buka daftar ${tab.label}`"
-        :title="tab.label"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+        :data-tip="tab.label"
+        class="ps-btn-tip ps-btn-tip--right flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl transition focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
         :class="
           activeMode === tab.key
             ? 'bg-[#FEF3C7] text-[#B45309]'
@@ -1962,8 +1969,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="Buka panel rincian data PVMBG"
-        title="Buka panel rincian"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+        data-tip="Buka panel rincian"
+        class="ps-btn-tip ps-btn-tip--left flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl text-slate-700 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
         @click="openRightPanel"
       >
         <EduIcon name="chevron_left" class="text-[20px]" />
@@ -1971,8 +1978,8 @@ onBeforeUnmount(() => {
       <button
         type="button"
         aria-label="Lihat laporan PVMBG"
-        title="Ringkasan & Laporan PVMBG"
-        class="flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309] transition hover:bg-[#d8ece6] focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+        data-tip="Ringkasan & Laporan PVMBG"
+        class="ps-btn-tip ps-btn-tip--left flex h-9 w-9 cursor-pointer items-center justify-center rounded-xl bg-[#FEF3C7] text-[#B45309] transition hover:bg-[#d8ece6] focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
         @click="openRightPanel"
       >
         <EduIcon name="description" class="text-[18px]" />
@@ -1986,7 +1993,7 @@ onBeforeUnmount(() => {
       type="button"
       aria-label="Kembali ke Peta"
       title="Kembali ke Peta"
-      class="absolute top-[82px] left-3 z-25 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-700 shadow-md backdrop-blur-md transition active:scale-95 lg:hidden"
+      class="absolute top-[82px] left-3 z-25 inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-md transition active:scale-95 lg:hidden"
       @click="goBackToMap"
     >
       <EduIcon name="arrow_back" class="text-[19px]" />
@@ -1997,12 +2004,17 @@ onBeforeUnmount(() => {
       <CompassRose :azimuth-rad="cameraAzimuthRad" size="sm" @reset-north="handleFlyToNorth" />
       <button
         type="button"
-        aria-label="Reset kamera ke sudut awal"
-        title="Reset kamera"
-        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-700 shadow-md backdrop-blur-md transition active:scale-95"
+        :aria-label="activePinId ? 'Kembali ke tampilan 3D luas' : 'Reset kamera ke sudut awal'"
+        :title="activePinId ? 'Kembali ke tampilan luas' : 'Reset kamera'"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md transition active:scale-95"
+        :class="
+          activePinId
+            ? 'border-[#FEBC2C] bg-[#FEF3C7] text-[#92400E]'
+            : 'border-zinc-200 bg-white text-zinc-700'
+        "
         @click="handleResetCamera"
       >
-        <EduIcon name="center_focus_strong" class="text-[19px]" />
+        <EduIcon :name="activePinId ? 'zoom_out_map' : 'center_focus_strong'" class="text-[19px]" />
       </button>
       <button
         type="button"
@@ -2011,11 +2023,11 @@ onBeforeUnmount(() => {
           autoRotateEnabled ? 'Matikan putar otomatis diorama' : 'Aktifkan putar otomatis diorama'
         "
         :title="autoRotateEnabled ? 'Putar otomatis: Aktif' : 'Putar otomatis: Mati'"
-        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition active:scale-95"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md transition active:scale-95"
         :class="
           autoRotateEnabled
-            ? 'border-[#FEBC2C]/60 bg-[#FEBC2C]/20 text-zinc-900'
-            : 'border-zinc-200/90 bg-white/95 text-zinc-600'
+            ? 'border-[#FEBC2C] bg-[#FEBC2C] text-zinc-900'
+            : 'border-zinc-200 bg-white text-zinc-700'
         "
         @click="toggleAutoRotate"
       >
@@ -2028,11 +2040,11 @@ onBeforeUnmount(() => {
           qualityTier === 'hemat' ? 'Matikan mode efek hemat' : 'Aktifkan mode efek hemat'
         "
         :title="qualityTier === 'hemat' ? 'Efek hemat: Aktif' : 'Efek hemat: Nonaktif'"
-        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md backdrop-blur-md transition active:scale-95"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border shadow-md transition active:scale-95"
         :class="
           qualityTier === 'hemat'
-            ? 'border-amber-400/70 bg-amber-50/95 text-amber-900'
-            : 'border-zinc-200/90 bg-white/95 text-zinc-600'
+            ? 'border-[#FEBC2C] bg-[#FEF3C7] text-[#92400E]'
+            : 'border-zinc-200 bg-white text-zinc-700'
         "
         @click="toggleEcoMode"
       >
@@ -2042,7 +2054,7 @@ onBeforeUnmount(() => {
         type="button"
         aria-label="Tentang simulasi ini"
         title="Tentang simulasi ini"
-        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200/90 bg-white/95 text-zinc-600 shadow-md backdrop-blur-md transition active:scale-95"
+        class="inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-zinc-200 bg-white text-zinc-700 shadow-md transition active:scale-95"
         @click="openAboutModal"
       >
         <EduIcon name="info" class="text-[19px]" />
@@ -2079,8 +2091,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Kembali ke Peta"
-          title="Kembali ke Peta"
-          class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100 hover:text-zinc-900"
+          data-tip="Kembali ke Peta"
+          class="ps-btn-tip ps-btn-tip--bottom inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100 hover:text-zinc-900"
           @click="goBackToMap"
         >
           <EduIcon name="arrow_back" class="text-[15px]" />
@@ -2097,8 +2109,8 @@ onBeforeUnmount(() => {
               ? 'Tampilkan kembali panel kiri dan kanan'
               : 'Mode fokus sembunyikan kedua panel'
           "
-          :title="isFocusMode ? 'Keluar mode fokus' : 'Mode fokus (sembunyikan panel)'"
-          class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition"
+          :data-tip="isFocusMode ? 'Keluar mode fokus' : 'Mode fokus (sembunyikan panel)'"
+          class="ps-btn-tip ps-btn-tip--bottom inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition"
           :class="isFocusMode ? 'bg-[#FEBC2C] text-zinc-900' : 'text-zinc-700 hover:bg-stone-100'"
           @click="toggleFocusMode"
         >
@@ -2108,20 +2120,28 @@ onBeforeUnmount(() => {
 
         <button
           type="button"
-          aria-label="Reset kamera ke sudut awal"
-          title="Reset kamera (Esc)"
-          class="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold text-zinc-700 transition hover:bg-stone-100"
+          :aria-label="activePinId ? 'Kembali ke tampilan 3D luas' : 'Reset kamera ke sudut awal'"
+          :data-tip="activePinId ? 'Kembali ke tampilan luas (Esc)' : 'Reset kamera (Esc)'"
+          class="ps-btn-tip ps-btn-tip--bottom inline-flex h-8 cursor-pointer items-center gap-1 rounded-full px-2.5 text-xs font-semibold transition"
+          :class="
+            activePinId
+              ? 'bg-[#FEF3C7] text-[#92400E] hover:bg-[#FDE68A]'
+              : 'text-zinc-700 hover:bg-stone-100'
+          "
           @click="handleResetCamera"
         >
-          <EduIcon name="center_focus_strong" class="text-[15px]" />
-          <span>Reset</span>
+          <EduIcon
+            :name="activePinId ? 'zoom_out_map' : 'center_focus_strong'"
+            class="text-[15px]"
+          />
+          <span>{{ activePinId ? 'Tampilan Luas' : 'Reset' }}</span>
         </button>
 
         <button
           type="button"
           aria-label="Tentang simulasi ini"
-          title="Tentang simulasi ini"
-          class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-600 transition hover:bg-stone-100 hover:text-zinc-900"
+          data-tip="Tentang simulasi ini"
+          class="ps-btn-tip ps-btn-tip--bottom inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-full text-zinc-600 transition hover:bg-stone-100 hover:text-zinc-900"
           @click="openAboutModal"
         >
           <EduIcon name="info" class="text-[16px]" />
@@ -2142,8 +2162,8 @@ onBeforeUnmount(() => {
           :aria-label="
             autoRotateEnabled ? 'Matikan putar otomatis diorama' : 'Aktifkan putar otomatis diorama'
           "
-          :title="autoRotateEnabled ? 'Putar otomatis: Aktif' : 'Putar otomatis: Mati'"
-          class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold shadow-md backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEBC2C] active:scale-95 2xl:px-3"
+          :data-tip="autoRotateEnabled ? 'Putar otomatis: Aktif' : 'Putar otomatis: Mati'"
+          class="ps-btn-tip ps-btn-tip--top inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold shadow-md backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEBC2C] active:scale-95 2xl:px-3"
           :class="
             autoRotateEnabled
               ? 'border-[#FEBC2C]/45 bg-[#FEF9E7]/95 text-[#B45309] hover:bg-[#FEF3C7]'
@@ -2165,8 +2185,10 @@ onBeforeUnmount(() => {
               ? 'Matikan efek hemat'
               : 'Aktifkan efek hemat untuk performa lebih ringan'
           "
-          :title="isAutoDegraded ? 'Diturunkan otomatis agar tetap mulus' : 'Atur kualitas efek 3D'"
-          class="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold shadow-md backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEBC2C] active:scale-95 2xl:px-3"
+          :data-tip="
+            isAutoDegraded ? 'Diturunkan otomatis agar tetap mulus' : 'Atur kualitas efek 3D'
+          "
+          class="ps-btn-tip ps-btn-tip--top inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 text-[11.5px] font-semibold shadow-md backdrop-blur-md transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FEBC2C] active:scale-95 2xl:px-3"
           :class="
             qualityTier === 'hemat'
               ? 'border-[#FEBC2C]/60 bg-[#FEF3C7]/95 text-[#92400E] hover:bg-[#FDE68A]'
@@ -2246,9 +2268,9 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            title="Lipat panel kiri"
+            data-tip="Lipat panel kiri"
             aria-label="Lipat panel kiri"
-            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+            class="ps-btn-tip ps-btn-tip--bottom-right flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
             @click="minimizeLeftPanel"
           >
             <EduIcon name="chevron_left" class="text-[18px]" />
@@ -2284,7 +2306,7 @@ onBeforeUnmount(() => {
         <div class="relative mt-2.5">
           <EduIcon
             name="search"
-            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[16px] text-slate-400"
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-[#374151]"
           />
           <input
             v-model="searchQuery"
@@ -2296,7 +2318,7 @@ onBeforeUnmount(() => {
                   ? 'Cari lokasi gerakan tanah...'
                   : 'Cari lokasi gempa atau wilayah...'
             "
-            class="w-full rounded-xl border border-slate-200 bg-white py-1.5 pl-8 pr-7 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:outline-none"
+            class="min-h-9 w-full rounded-xl border border-[#78716C] bg-white py-1.5 pl-9 pr-7 text-xs text-slate-800 placeholder:text-slate-500 focus:border-[#FEBC2C] focus:outline-none"
           />
           <button
             v-if="searchQuery"
@@ -2329,7 +2351,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Daftar Item Kontekstual per Mode -->
-      <div class="flex-1 space-y-1.5 overflow-y-auto px-3 py-2.5">
+      <div class="flex-1 space-y-1.5 overflow-y-auto px-3 pt-2.5 pb-4">
         <!-- Mode 1: Daftar Gunung Api (2 Baris Bersih: Nama + Level Romawi; Wilayah) -->
         <template v-if="activeMode === 'volcano'">
           <button
@@ -2565,9 +2587,9 @@ onBeforeUnmount(() => {
 
           <button
             type="button"
-            class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
+            class="ps-btn-tip ps-btn-tip--bottom-right flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-2 focus-visible:outline-[#FEBC2C]"
             aria-label="Lipat panel rincian"
-            title="Lipat panel kanan"
+            data-tip="Lipat panel kanan"
             @click="showRightPanel = false"
           >
             <EduIcon name="chevron_right" class="text-[18px]" />
@@ -2604,7 +2626,7 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- ==================== ISI SCROLLABLE SIDEBAR KANAN (4 BLOK RINGKAS) ==================== -->
-      <div class="flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 py-3 text-xs">
+      <div class="flex-1 space-y-3 overflow-x-hidden overflow-y-auto px-4 pt-3 pb-4 text-xs">
         <!-- Popover Inline Definisi Glosarium (berlaku untuk semua mode) -->
         <div
           v-if="activeGlossaryTerm"
@@ -2784,14 +2806,14 @@ onBeforeUnmount(() => {
       v-if="isCompactBp"
       v-model="mobileSheetSnap"
       aria-label="Panel informasi simulator 3D mobile"
-      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
       compact-height="136px"
       half-height="44dvh"
       :full-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       :max-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       z-index-class="z-30"
       @height-change="onMobileSheetHeightChange"
@@ -2889,7 +2911,7 @@ onBeforeUnmount(() => {
       <!-- Konten Scrollable Bottom Sheet Mobile (disembunyikan saat compact agar rapi tanpa terpotong) -->
       <div
         v-show="mobileSheetSnap !== 'compact'"
-        class="flex-1 overflow-y-auto px-4 py-3 text-xs space-y-3"
+        class="flex-1 overflow-y-auto px-4 pt-3 pb-4 text-xs space-y-3"
       >
         <!-- Popover Glosarium Inline (Mobile) -->
         <div
@@ -3019,7 +3041,7 @@ onBeforeUnmount(() => {
           <div class="relative">
             <EduIcon
               name="search"
-              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-slate-400"
+              class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-[#374151]"
             />
             <input
               v-model="searchQuery"
@@ -3031,7 +3053,7 @@ onBeforeUnmount(() => {
                     ? 'Cari lokasi gerakan tanah...'
                     : 'Cari lokasi gempa...'
               "
-              class="min-h-[42px] w-full rounded-xl border border-slate-200 bg-white pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:outline-none"
+              class="min-h-[42px] w-full rounded-xl border border-[#78716C] bg-white pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#FEBC2C] focus:outline-none"
             />
           </div>
 

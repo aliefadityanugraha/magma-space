@@ -84,17 +84,29 @@ function createCashWalletMesh() {
   stitchLine.position.set(0, -0.16, 0.115)
 
   // Tumpukan uang kertas hijau & merah menyembul dari atas
-  const greenBill1 = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.015), mat(0x16a34a, { roughness: 0.8 }))
+  const greenBill1 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.28, 0.015),
+    mat(0x16a34a, { roughness: 0.8 }),
+  )
   greenBill1.position.set(-0.05, 0.22, -0.01)
   greenBill1.rotation.z = -0.1
-  const redBill = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.28, 0.015), mat(0xdc2626, { roughness: 0.8 }))
+  const redBill = new THREE.Mesh(
+    new THREE.BoxGeometry(0.5, 0.28, 0.015),
+    mat(0xdc2626, { roughness: 0.8 }),
+  )
   redBill.position.set(0.05, 0.25, 0.01)
   redBill.rotation.z = 0.08
-  const greenBill2 = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.26, 0.015), mat(0x22c55e, { roughness: 0.8 }))
+  const greenBill2 = new THREE.Mesh(
+    new THREE.BoxGeometry(0.48, 0.26, 0.015),
+    mat(0x22c55e, { roughness: 0.8 }),
+  )
   greenBill2.position.set(0.0, 0.2, 0.025)
 
   // 1 Kartu identitas biru di slot depan
-  const idCard = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.18, 0.012, 2, 0.01), mat(0x0284c7, { roughness: 0.3 }))
+  const idCard = new THREE.Mesh(
+    new RoundedBoxGeometry(0.28, 0.18, 0.012, 2, 0.01),
+    mat(0x0284c7, { roughness: 0.3 }),
+  )
   idCard.position.set(0.14, 0.12, 0.04)
   idCard.rotation.z = 0.05
 
@@ -122,24 +134,39 @@ function createToiletriesMesh() {
   g.add(pouch)
 
   // 1) Handuk mikrofiber tergulung rapi
-  const towel = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.5, 16), mat(0x38bdf8, { roughness: 0.92 }))
+  const towel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.14, 0.14, 0.5, 16),
+    mat(0x38bdf8, { roughness: 0.92 }),
+  )
   towel.rotation.z = Math.PI / 2
   towel.position.set(-0.04, -0.14, -0.06)
   g.add(towel)
 
   // 2) Kotak sabun + sabun oval pastel
-  const soapBox = new THREE.Mesh(new RoundedBoxGeometry(0.28, 0.12, 0.19, 2, 0.03), mat(0xf8fafc, { roughness: 0.4 }))
+  const soapBox = new THREE.Mesh(
+    new RoundedBoxGeometry(0.28, 0.12, 0.19, 2, 0.03),
+    mat(0xf8fafc, { roughness: 0.4 }),
+  )
   soapBox.position.set(-0.14, 0.05, 0.08)
-  const soapBar = new THREE.Mesh(new THREE.SphereGeometry(0.095, 14, 10), mat(0xf472b6, { roughness: 0.35 }))
+  const soapBar = new THREE.Mesh(
+    new THREE.SphereGeometry(0.095, 14, 10),
+    mat(0xf472b6, { roughness: 0.35 }),
+  )
   soapBar.scale.set(1.25, 0.48, 0.85)
   soapBar.position.set(-0.14, 0.12, 0.08)
   g.add(soapBox, soapBar)
 
   // 3) Tube pasta gigi putih-biru + tutup ulir
-  const pasteBody = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.075, 0.36, 14), mat(0xffffff, { roughness: 0.35 }))
+  const pasteBody = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.055, 0.075, 0.36, 14),
+    mat(0xffffff, { roughness: 0.35 }),
+  )
   pasteBody.position.set(0.16, 0.06, 0.06)
   pasteBody.rotation.z = -0.18
-  const pasteStripe = new THREE.Mesh(new THREE.CylinderGeometry(0.064, 0.07, 0.14, 14), mat(0x0284c7))
+  const pasteStripe = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.064, 0.07, 0.14, 14),
+    mat(0x0284c7),
+  )
   pasteStripe.position.set(0.16, 0.06, 0.06)
   pasteStripe.rotation.z = -0.18
   const pasteCap = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.042, 0.06, 12), mat(0x0369a1))
@@ -148,10 +175,16 @@ function createToiletriesMesh() {
   g.add(pasteBody, pasteStripe, pasteCap)
 
   // 4) Sikat gigi (gagang melengkung + kepala bulu putih)
-  const brushHandle = new THREE.Mesh(new RoundedBoxGeometry(0.045, 0.56, 0.035, 2, 0.012), mat(0x0ea5e9, { roughness: 0.3 }))
+  const brushHandle = new THREE.Mesh(
+    new RoundedBoxGeometry(0.045, 0.56, 0.035, 2, 0.012),
+    mat(0x0ea5e9, { roughness: 0.3 }),
+  )
   brushHandle.position.set(0.28, 0.14, -0.06)
   brushHandle.rotation.z = -0.12
-  const bristles = new THREE.Mesh(new RoundedBoxGeometry(0.08, 0.12, 0.055, 2, 0.01), mat(0xffffff, { roughness: 0.85 }))
+  const bristles = new THREE.Mesh(
+    new RoundedBoxGeometry(0.08, 0.12, 0.055, 2, 0.01),
+    mat(0xffffff, { roughness: 0.85 }),
+  )
   bristles.position.set(0.32, 0.38, -0.05)
   bristles.rotation.z = -0.12
   g.add(brushHandle, bristles)
@@ -201,11 +234,17 @@ function createWaterBottleMesh() {
   water.position.y = -0.03
 
   // Label sabuk biru melingkar di tengah botol
-  const label = new THREE.Mesh(new THREE.CylinderGeometry(0.225, 0.225, 0.22, 24), mat(0x0284c7, { roughness: 0.35 }))
+  const label = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.225, 0.225, 0.22, 24),
+    mat(0x0284c7, { roughness: 0.35 }),
+  )
   label.position.y = 0.05
 
   // Tutup ulir biru tua
-  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.102, 0.102, 0.11, 20), mat(0x1e3a8a, { roughness: 0.4 }))
+  const cap = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.102, 0.102, 0.11, 20),
+    mat(0x1e3a8a, { roughness: 0.4 }),
+  )
   cap.position.y = 0.65
 
   g.add(body, shoulder, neck, water, label, cap)
@@ -236,9 +275,15 @@ function createFirstAidKitMesh() {
   })
 
   // Gulungan perban putih & botol antiseptik kecil di samping
-  const bandage = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.095, 0.16, 16), mat(0xf8fafc, { roughness: 0.85 }))
+  const bandage = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.095, 0.095, 0.16, 16),
+    mat(0xf8fafc, { roughness: 0.85 }),
+  )
   bandage.position.set(0.45, -0.15, 0.05)
-  const bottle = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.22, 14), mat(0x92400e, { roughness: 0.3 }))
+  const bottle = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.065, 0.065, 0.22, 14),
+    mat(0x92400e, { roughness: 0.3 }),
+  )
   bottle.position.set(0.46, 0.04, -0.05)
   const bottleCap = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.06, 12), mat(0xffffff))
   bottleCap.position.set(0.46, 0.18, -0.05)
@@ -256,7 +301,10 @@ function createFlashlightMesh() {
   const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.1, 0.56, 20), metal)
   // Cincin grip bergerigi di pegangan
   ;[-0.18, -0.11, -0.04, 0.03].forEach((gy) => {
-    const gripRing = new THREE.Mesh(new THREE.TorusGeometry(0.1, 0.012, 8, 20), mat(0x0f172a, { roughness: 0.6 }))
+    const gripRing = new THREE.Mesh(
+      new THREE.TorusGeometry(0.1, 0.012, 8, 20),
+      mat(0x0f172a, { roughness: 0.6 }),
+    )
     gripRing.rotation.x = Math.PI / 2
     gripRing.position.y = gy
     g.add(gripRing)
@@ -294,7 +342,7 @@ function createClothesStackMesh() {
 
   const layers = [
     { y: -0.18, color: 0x475569, w: 0.72, d: 0.5 }, // Celana abu-abu
-    { y: 0.0, color: 0x1e3a5f, w: 0.7, d: 0.48 },   // Kaos biru navy
+    { y: 0.0, color: 0x1e3a5f, w: 0.7, d: 0.48 }, // Kaos biru navy
     { y: 0.17, color: 0xf5e6d3, w: 0.68, d: 0.46 }, // Pakaian hangat/handuk krem
   ]
   layers.forEach((l) => {
@@ -426,11 +474,17 @@ function createEmergencyFoodMesh() {
   )
   pouch.position.set(-0.16, 0.02, -0.02)
 
-  const band = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.14, 0.18), mat(0xfef3c7, { roughness: 0.7 }))
+  const band = new THREE.Mesh(
+    new THREE.BoxGeometry(0.45, 0.14, 0.18),
+    mat(0xfef3c7, { roughness: 0.7 }),
+  )
   band.position.set(-0.16, 0.07, -0.02)
 
   ;[-0.27, 0.29].forEach((cy) => {
-    const crimp = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.04, 0.03), mat(0xb45309, { roughness: 0.5 }))
+    const crimp = new THREE.Mesh(
+      new THREE.BoxGeometry(0.44, 0.04, 0.03),
+      mat(0xb45309, { roughness: 0.5 }),
+    )
     crimp.position.set(-0.16, cy, -0.02)
     g.add(crimp)
   })
@@ -439,7 +493,10 @@ function createEmergencyFoodMesh() {
   const metalMat = mat(0xcbd5e1, { metalness: 0.75, roughness: 0.25 })
   const can = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.34, 22), metalMat)
   can.position.set(0.24, -0.08, 0.06)
-  const canLabel = new THREE.Mesh(new THREE.CylinderGeometry(0.175, 0.175, 0.21, 22), mat(0xdc2626, { roughness: 0.5 }))
+  const canLabel = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.175, 0.175, 0.21, 22),
+    mat(0xdc2626, { roughness: 0.5 }),
+  )
   canLabel.position.set(0.24, -0.08, 0.06)
   const canRim = new THREE.Mesh(new THREE.TorusGeometry(0.168, 0.012, 8, 22), metalMat)
   canRim.rotation.x = Math.PI / 2
@@ -653,10 +710,11 @@ export function buildUniversalBag3D(items = []) {
     roughness: 0.45,
     metalness: 0.04,
   })
-  const pedestal = new THREE.Mesh(
-    new THREE.CylinderGeometry(2.4, 2.5, 0.08, 64),
-    [pedestalSideMat, pedestalTopMat, pedestalSideMat],
-  )
+  const pedestal = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.5, 0.08, 64), [
+    pedestalSideMat,
+    pedestalTopMat,
+    pedestalSideMat,
+  ])
   pedestal.position.y = -1.82
   pedestal.receiveShadow = true
   rootGroup.add(pedestal)
@@ -703,7 +761,10 @@ export function buildUniversalBag3D(items = []) {
     bagGroup.add(strap)
 
     // Strip reflektif kecil & gesper plastik (buckle) pada setiap tali bahu
-    const strapRef = new THREE.Mesh(new RoundedBoxGeometry(0.12, 0.28, 0.03, 2, 0.01), reflectiveMat)
+    const strapRef = new THREE.Mesh(
+      new RoundedBoxGeometry(0.12, 0.28, 0.03, 2, 0.01),
+      reflectiveMat,
+    )
     strapRef.position.set(sx * 1.54, 0.18, -0.78)
     bagGroup.add(strapRef)
 
@@ -739,7 +800,10 @@ export function buildUniversalBag3D(items = []) {
     bagGroup.add(innerMeshPocket)
 
     // Saku botol elastis berjaring di sisi luar kiri & kanan
-    const outerBottlePocket = new THREE.Mesh(new RoundedBoxGeometry(0.14, 0.92, 0.84, 3, 0.04), meshPocketMat)
+    const outerBottlePocket = new THREE.Mesh(
+      new RoundedBoxGeometry(0.14, 0.92, 0.84, 3, 0.04),
+      meshPocketMat,
+    )
     outerBottlePocket.position.set(sx < 0 ? sx - 0.11 : sx + 0.11, -0.96, -0.04)
     bagGroup.add(outerBottlePocket)
 
@@ -773,7 +837,10 @@ export function buildUniversalBag3D(items = []) {
     new THREE.Vector3(0.98, 1.12, 0.64),
     new THREE.Vector3(1.02, -1.32, 0.65),
   ])
-  const mainZipper = new THREE.Mesh(new THREE.TubeGeometry(zipCurve, 40, 0.036, 8, false), zipperTrackMat)
+  const mainZipper = new THREE.Mesh(
+    new THREE.TubeGeometry(zipCurve, 40, 0.036, 8, false),
+    zipperTrackMat,
+  )
   bagGroup.add(mainZipper)
 
   // ===== 3. Sekat Kompartemen Dalam & Lampu Interior Hangat =====
@@ -817,15 +884,24 @@ export function buildUniversalBag3D(items = []) {
   pocketZipTrack.position.set(0, 1.24, 0.295)
   frontFlapGroup.add(pocketZipTrack)
 
-  const pocketPullTab = new THREE.Mesh(new RoundedBoxGeometry(0.06, 0.14, 0.04, 2, 0.015), buckleMat)
+  const pocketPullTab = new THREE.Mesh(
+    new RoundedBoxGeometry(0.06, 0.14, 0.04, 2, 0.015),
+    buckleMat,
+  )
   pocketPullTab.position.set(0.58, 1.19, 0.32)
   frontFlapGroup.add(pocketPullTab)
 
-  const upperReflective = new THREE.Mesh(new RoundedBoxGeometry(1.56, 0.08, 0.025, 2, 0.01), reflectiveMat)
+  const upperReflective = new THREE.Mesh(
+    new RoundedBoxGeometry(1.56, 0.08, 0.025, 2, 0.01),
+    reflectiveMat,
+  )
   upperReflective.position.set(0, 2.02, 0.09)
   frontFlapGroup.add(upperReflective)
 
-  const lowerReflective = new THREE.Mesh(new RoundedBoxGeometry(1.24, 0.065, 0.025, 2, 0.01), reflectiveMat)
+  const lowerReflective = new THREE.Mesh(
+    new RoundedBoxGeometry(1.24, 0.065, 0.025, 2, 0.01),
+    reflectiveMat,
+  )
   lowerReflective.position.set(0, 0.56, 0.3)
   frontFlapGroup.add(lowerReflective)
 
@@ -836,7 +912,11 @@ export function buildUniversalBag3D(items = []) {
   items.forEach((item, index) => {
     const meshGroup = buildItemById(item.id, textures)
     const insideVec = new THREE.Vector3(item.insidePos.x, item.insidePos.y, item.insidePos.z)
-    const explodedVec = new THREE.Vector3(item.explodedPos.x, item.explodedPos.y, item.explodedPos.z)
+    const explodedVec = new THREE.Vector3(
+      item.explodedPos.x,
+      item.explodedPos.y,
+      item.explodedPos.z,
+    )
 
     meshGroup.position.copy(insideVec)
     bagGroup.add(meshGroup)
@@ -869,7 +949,16 @@ export function buildUniversalBag3D(items = []) {
     statusRing.position.set(0, 0, -0.23)
     meshGroup.add(statusRing)
 
-    const lineGeo = new THREE.BufferGeometry().setFromPoints([insideVec.clone(), insideVec.clone()])
+    const dx = explodedVec.x
+    const dy = explodedVec.y - 0.15
+    const radialLen = Math.hypot(dx, dy) || 1
+    const anchorVec = new THREE.Vector3(
+      Math.max(-0.92, Math.min(0.92, (dx / radialLen) * 0.92)),
+      Math.max(-0.85, Math.min(1.18, 0.15 + (dy / radialLen) * 1.05)),
+      0.24,
+    )
+
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([anchorVec.clone(), anchorVec.clone()])
     const lineMat = new THREE.LineDashedMaterial({
       color: 0x475569,
       dashSize: 0.14,
@@ -887,6 +976,7 @@ export function buildUniversalBag3D(items = []) {
       index,
       group: meshGroup,
       insideVec,
+      anchorVec,
       explodedVec,
       leaderLine,
       lineMat,
@@ -900,7 +990,20 @@ export function buildUniversalBag3D(items = []) {
 
   function syncLeaderLine(entry) {
     const pos = entry.leaderLine.geometry.attributes.position
-    pos.setXYZ(1, entry.group.position.x, entry.group.position.y, entry.group.position.z)
+    const ax = entry.anchorVec.x
+    const ay = entry.anchorVec.y
+    const az = entry.anchorVec.z
+    const tx = entry.group.position.x
+    const ty = entry.group.position.y
+    const tz = entry.group.position.z
+    const vx = tx - ax
+    const vy = ty - ay
+    const vz = tz - az
+    const dist = Math.hypot(vx, vy, vz) || 1
+    const trim = Math.min(0.64, dist * 0.35)
+    const scale = Math.max(0, (dist - trim) / dist)
+    pos.setXYZ(0, ax, ay, az)
+    pos.setXYZ(1, ax + vx * scale, ay + vy * scale, az + vz * scale)
     pos.needsUpdate = true
     entry.leaderLine.computeLineDistances()
   }
@@ -926,7 +1029,8 @@ export function buildUniversalBag3D(items = []) {
 
       if (isExploded) {
         const amp = isSelected || isPriority ? 0.095 : 0.055
-        entry.group.position.y = entry.explodedVec.y + Math.sin(elapsedTime * 1.9 + entry.index) * amp
+        entry.group.position.y =
+          entry.explodedVec.y + Math.sin(elapsedTime * 1.9 + entry.index) * amp
         entry.group.rotation.y =
           Math.sin(elapsedTime * 0.8 + entry.bobPhase) * (isSelected || isPriority ? 0.52 : 0.22)
         syncLeaderLine(entry)

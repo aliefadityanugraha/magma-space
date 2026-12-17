@@ -62,7 +62,9 @@ function getFocusableElements() {
     'textarea:not([disabled])',
     '[tabindex]:not([tabindex="-1"])',
   ].join(',')
-  return Array.from(drawerRef.value.querySelectorAll(selector)).filter((el) => el.offsetParent !== null)
+  return Array.from(drawerRef.value.querySelectorAll(selector)).filter(
+    (el) => el.offsetParent !== null,
+  )
 }
 
 function handleKeydown(e) {
@@ -83,7 +85,10 @@ function handleKeydown(e) {
         e.preventDefault()
         last.focus()
       }
-    } else if (document.activeElement === last || !drawerRef.value?.contains(document.activeElement)) {
+    } else if (
+      document.activeElement === last ||
+      !drawerRef.value?.contains(document.activeElement)
+    ) {
       e.preventDefault()
       first.focus()
     }
@@ -164,7 +169,10 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="mt-2.5">
-            <h2 id="rincian-drawer-title" class="text-[15px] font-extrabold leading-snug text-slate-900">
+            <h2
+              id="rincian-drawer-title"
+              class="text-[15px] font-extrabold leading-snug text-slate-900"
+            >
               {{ headerTitle }}
             </h2>
             <p class="mt-0.5 font-mono text-[11px] tabular-nums text-slate-600">
@@ -176,7 +184,9 @@ onBeforeUnmount(() => {
         <!-- Body Scrollable -->
         <div class="flex-1 space-y-4 overflow-y-auto px-4 py-3.5 text-xs">
           <!-- 1 Banner Tipis Tunggal -->
-          <div class="rounded-lg border border-[#FEBC2C]/40 bg-[#FEF9E7] px-3 py-2 text-[11px] font-semibold text-[#92400E]">
+          <div
+            class="rounded-lg border border-[#FEBC2C]/40 bg-[#FEF9E7] px-3 py-2 text-[11px] font-semibold text-[#92400E]"
+          >
             Teks resmi PVMBG — ditampilkan utuh tanpa perubahan.
           </div>
 
@@ -212,7 +222,10 @@ onBeforeUnmount(() => {
             <section aria-label="Kegempaan Resmi PVMBG" class="space-y-1.5">
               <h3 class="text-xs font-bold text-slate-900">Kegempaan</h3>
               <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
-                <ul v-if="gempaLines.length" class="list-disc space-y-1.5 pl-4 text-[12px] leading-relaxed text-slate-800">
+                <ul
+                  v-if="gempaLines.length"
+                  class="list-disc space-y-1.5 pl-4 text-[12px] leading-relaxed text-slate-800"
+                >
                   <li v-for="(line, idx) in gempaLines" :key="`rg-${idx}`">{{ line }}</li>
                 </ul>
                 <p v-else class="text-[12px] text-slate-600">Tidak tersedia di laporan</p>
@@ -226,12 +239,17 @@ onBeforeUnmount(() => {
 
           <!-- ==================== MODE 2: GEMPA BUMI & TSUNAMI ==================== -->
           <template v-else-if="mode === 'earthquake'">
-            <div class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold tabular-nums text-slate-800">
+            <div
+              class="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-[11px] font-semibold tabular-nums text-slate-800"
+            >
               <span>M {{ earthquakeState.magnitude }}</span>
               <span class="text-slate-300">·</span>
               <span>Kedalaman {{ earthquakeState.depthKm }} km</span>
               <span class="text-slate-300">·</span>
-              <span class="font-mono">{{ Number(earthquakeState.latitude || 0).toFixed(2) }}, {{ Number(earthquakeState.longitude || 0).toFixed(2) }}</span>
+              <span class="font-mono"
+                >{{ Number(earthquakeState.latitude || 0).toFixed(2) }},
+                {{ Number(earthquakeState.longitude || 0).toFixed(2) }}</span
+              >
               <span class="text-slate-300">·</span>
               <span>{{ earthquakeState.tsunamiStatusLabel }}</span>
             </div>
@@ -240,7 +258,12 @@ onBeforeUnmount(() => {
               v-if="earthquakeState.thumbnailUrl"
               type="button"
               class="group relative w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-left"
-              @click="emit('open-photo', { url: earthquakeState.thumbnailUrl, caption: earthquakeState.title })"
+              @click="
+                emit('open-photo', {
+                  url: earthquakeState.thumbnailUrl,
+                  caption: earthquakeState.title,
+                })
+              "
             >
               <img
                 :src="earthquakeState.thumbnailUrl"
@@ -248,7 +271,9 @@ onBeforeUnmount(() => {
                 referrerpolicy="no-referrer"
                 class="max-h-44 w-full object-cover"
               />
-              <span class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2 py-1 text-[10.5px] font-semibold text-white opacity-90 transition group-hover:opacity-100">
+              <span
+                class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2 py-1 text-[10.5px] font-semibold text-white opacity-90 transition group-hover:opacity-100"
+              >
                 <EduIcon name="zoom_in" class="text-[14px]" />
                 <span>Perbesar</span>
               </span>
@@ -258,15 +283,26 @@ onBeforeUnmount(() => {
               <h3 class="text-xs font-bold text-slate-900">Analisis Geologi / Tanggapan PVMBG</h3>
               <div class="rounded-r-xl border-l-[3px] border-[#FEBC2C] bg-slate-50 px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
-                  {{ earthquakeState.deskripsi || 'Analisis geologi lengkap belum tersedia untuk kejadian ini.' }}
+                  {{
+                    earthquakeState.deskripsi ||
+                    'Analisis geologi lengkap belum tersedia untuk kejadian ini.'
+                  }}
                 </p>
               </div>
             </section>
 
-            <section v-if="earthquakeState.recommendationsList?.length" aria-label="Rekomendasi PVMBG" class="space-y-1.5">
+            <section
+              v-if="earthquakeState.recommendationsList?.length"
+              aria-label="Rekomendasi PVMBG"
+              class="space-y-1.5"
+            >
               <h3 class="text-xs font-bold text-slate-900">Rekomendasi Resmi</h3>
-              <ol class="list-decimal space-y-1.5 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-7 text-[12px] leading-relaxed text-slate-800">
-                <li v-for="(rec, idx) in earthquakeState.recommendationsList" :key="`eq-r-${idx}`">{{ rec }}</li>
+              <ol
+                class="list-decimal space-y-1.5 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-7 text-[12px] leading-relaxed text-slate-800"
+              >
+                <li v-for="(rec, idx) in earthquakeState.recommendationsList" :key="`eq-r-${idx}`">
+                  {{ rec }}
+                </li>
               </ol>
             </section>
           </template>
@@ -277,7 +313,12 @@ onBeforeUnmount(() => {
               v-if="landslideState.thumbnailUrl"
               type="button"
               class="group relative w-full cursor-pointer overflow-hidden rounded-xl border border-slate-200 bg-slate-100 text-left"
-              @click="emit('open-photo', { url: landslideState.thumbnailUrl, caption: landslideState.title })"
+              @click="
+                emit('open-photo', {
+                  url: landslideState.thumbnailUrl,
+                  caption: landslideState.title,
+                })
+              "
             >
               <img
                 :src="landslideState.thumbnailUrl"
@@ -285,7 +326,9 @@ onBeforeUnmount(() => {
                 referrerpolicy="no-referrer"
                 class="max-h-44 w-full object-cover"
               />
-              <span class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2 py-1 text-[10.5px] font-semibold text-white opacity-90 transition group-hover:opacity-100">
+              <span
+                class="absolute right-2 bottom-2 inline-flex items-center gap-1 rounded-lg bg-slate-900/75 px-2 py-1 text-[10.5px] font-semibold text-white opacity-90 transition group-hover:opacity-100"
+              >
                 <EduIcon name="zoom_in" class="text-[14px]" />
                 <span>Perbesar</span>
               </span>
@@ -295,12 +338,18 @@ onBeforeUnmount(() => {
               <h3 class="text-xs font-bold text-slate-900">Kondisi Daerah &amp; Kronologi</h3>
               <div class="rounded-r-xl border-l-[3px] border-[#FEBC2C] bg-slate-50 px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
-                  {{ landslideState.deskripsi || 'Keterangan kronologi belum tersedia di laporan.' }}
+                  {{
+                    landslideState.deskripsi || 'Keterangan kronologi belum tersedia di laporan.'
+                  }}
                 </p>
               </div>
             </section>
 
-            <section v-if="landslideState.kerentananText" aria-label="Zona Kerentanan Gerakan Tanah" class="space-y-1.5">
+            <section
+              v-if="landslideState.kerentananText"
+              aria-label="Zona Kerentanan Gerakan Tanah"
+              class="space-y-1.5"
+            >
               <h3 class="text-xs font-bold text-slate-900">Kerentanan Wilayah</h3>
               <div class="rounded-xl border border-slate-200 bg-white px-3 py-2.5">
                 <p class="whitespace-pre-wrap text-[12px] leading-relaxed text-slate-800">
@@ -309,10 +358,18 @@ onBeforeUnmount(() => {
               </div>
             </section>
 
-            <section v-if="landslideState.recommendationsList?.length" aria-label="Rekomendasi Gerakan Tanah PVMBG" class="space-y-1.5">
+            <section
+              v-if="landslideState.recommendationsList?.length"
+              aria-label="Rekomendasi Gerakan Tanah PVMBG"
+              class="space-y-1.5"
+            >
               <h3 class="text-xs font-bold text-slate-900">Rekomendasi Resmi</h3>
-              <ol class="list-decimal space-y-1.5 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-7 text-[12px] leading-relaxed text-slate-800">
-                <li v-for="(rec, idx) in landslideState.recommendationsList" :key="`ls-r-${idx}`">{{ rec }}</li>
+              <ol
+                class="list-decimal space-y-1.5 rounded-xl border border-slate-200 bg-white py-2.5 pr-3 pl-7 text-[12px] leading-relaxed text-slate-800"
+              >
+                <li v-for="(rec, idx) in landslideState.recommendationsList" :key="`ls-r-${idx}`">
+                  {{ rec }}
+                </li>
               </ol>
             </section>
           </template>
@@ -327,7 +384,9 @@ onBeforeUnmount(() => {
                 · <span class="font-mono">VAR #{{ volcanoState.noticeNumber }}</span>
               </template>
               · {{ updatedWibLabel }}
-              <span v-if="isFallbackData" class="font-semibold text-amber-800"> (Snapshot Lokal)</span>
+              <span v-if="isFallbackData" class="font-semibold text-amber-800">
+                (Snapshot Lokal)</span
+              >
             </p>
             <p class="whitespace-normal text-[10px] text-slate-500">
               Aplikasi ini bukan kanal peringatan resmi PVMBG.
@@ -342,7 +401,9 @@ onBeforeUnmount(() => {
 <style scoped>
 .rincian-drawer-enter-active,
 .rincian-drawer-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .rincian-drawer-enter-from,

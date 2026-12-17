@@ -161,12 +161,16 @@ onUnmounted(() => {
     <!-- 1. HEADER EDITORIAL & PENCARIAN -->
     <header class="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div class="max-w-2xl space-y-2.5">
-        <div class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-[11px] font-bold tracking-wider text-zinc-700 uppercase shadow-2xs">
+        <div
+          class="inline-flex items-center gap-2 rounded-full border border-zinc-200 bg-white px-3.5 py-1 text-[11px] font-bold tracking-wider text-zinc-700 uppercase shadow-2xs"
+        >
           <span
             class="h-2 w-2 rounded-full"
             :class="isOnline ? 'bg-emerald-500' : 'bg-amber-500'"
           />
-          <span>{{ isOnline ? 'Edukasi Mitigasi • Offline-Ready' : 'Mode Luring • Materi Tersimpan' }}</span>
+          <span>{{
+            isOnline ? 'Edukasi Mitigasi • Offline-Ready' : 'Mode Luring • Materi Tersimpan'
+          }}</span>
         </div>
 
         <h1 class="font-heading text-3xl font-extrabold tracking-tight text-zinc-900 sm:text-4xl">
@@ -182,14 +186,14 @@ onUnmounted(() => {
       <div class="relative w-full lg:w-80">
         <EduIcon
           name="search"
-          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[18px] text-stone-400"
+          class="pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 text-[18px] text-[#374151]"
         />
         <input
           v-model="searchQuery"
           type="text"
           placeholder="Cari judul atau topik mitigasi..."
           aria-label="Cari materi edukasi"
-          class="w-full rounded-full border border-stone-200 bg-white py-2.5 pr-9 pl-10 text-xs text-zinc-900 shadow-2xs placeholder:text-stone-400 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
+          class="min-h-9 w-full rounded-xl border border-[#78716C] bg-white py-2 pr-9 pl-10 text-xs text-zinc-900 shadow-2xs placeholder:text-stone-500 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
         />
         <button
           v-if="searchQuery"
@@ -322,7 +326,10 @@ onUnmounted(() => {
           <span
             class="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2.5 py-1 text-[10.5px] font-bold text-zinc-800 shadow-xs backdrop-blur-xs"
           >
-            <EduIcon :name="getCategoryStyle(item.category).icon" class="text-[13px] text-[#D99600]" />
+            <EduIcon
+              :name="getCategoryStyle(item.category).icon"
+              class="text-[13px] text-[#D99600]"
+            />
             <span>{{ item.category }}</span>
           </span>
 
@@ -331,7 +338,9 @@ onUnmounted(() => {
             type="button"
             class="absolute top-2.5 right-2.5 flex h-8 w-8 cursor-pointer items-center justify-center rounded-full bg-white/95 shadow-xs backdrop-blur-xs transition hover:scale-105"
             :class="savedSet.has(item.id) ? 'text-[#D99600]' : 'text-stone-500 hover:text-zinc-900'"
-            :aria-label="savedSet.has(item.id) ? 'Hapus dari tersimpan' : 'Simpan untuk dibaca luring'"
+            :aria-label="
+              savedSet.has(item.id) ? 'Hapus dari tersimpan' : 'Simpan untuk dibaca luring'
+            "
             @click.stop="toggleBookmark(item.id)"
           >
             <EduIcon
@@ -458,118 +467,133 @@ onUnmounted(() => {
       <!-- Konten Scrollable Full-Page -->
       <div class="min-h-0 flex-1 overflow-y-auto">
         <div class="mx-auto w-full max-w-5xl px-4 py-6 sm:px-8 sm:py-8">
-          <div
-            class="space-y-6 rounded-3xl border border-zinc-100 bg-white p-5 shadow-xs sm:p-8"
-          >
+          <div class="space-y-6 rounded-3xl border border-zinc-100 bg-white p-5 shadow-xs sm:p-8">
             <h1 class="font-heading text-xl font-extrabold leading-snug text-zinc-900 sm:text-2xl">
               {{ activeModalItem.title }}
             </h1>
-          <!-- Pemutar Video Lazy Iframe (khusus tipe video) -->
-          <div v-if="activeModalItem.type === 'video' && activeModalItem.youtubeId">
-            <div
-              v-if="isOnline"
-              class="aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900"
-            >
-              <iframe
-                :src="`https://www.youtube-nocookie.com/embed/${activeModalItem.youtubeId}?autoplay=1&rel=0`"
-                :title="activeModalItem.title"
-                class="h-full w-full"
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowfullscreen
-              />
-            </div>
-
-            <!-- Fallback ramah saat offline -->
-            <div
-              v-else
-              class="flex flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50/80 p-6 text-center"
-            >
-              <EduIcon name="cloud_off" class="text-[32px] text-amber-600" />
-              <p class="mt-2 text-sm font-bold text-amber-900">
-                Pemutar Video Membutuhkan Koneksi Internet
-              </p>
-              <p class="mt-1 max-w-md text-xs leading-relaxed text-amber-800">
-                Anda sedang dalam Mode Luring. Anda tetap dapat membaca ringkasan materi dan poin
-                langkah keselamatan di bawah ini.
-              </p>
-            </div>
-          </div>
-
-          <!-- Ringkasan / Isi Artikel -->
-          <div>
-            <p class="text-sm leading-relaxed text-slate-700 whitespace-pre-line">
-              {{ activeModalItem.body || activeModalItem.summary }}
-            </p>
-          </div>
-
-          <!-- Tabel Data Terstruktur (jika artikel memiliki tabel, misal Daftar 127 Gunung Api) -->
-          <div v-if="activeModalItem.tables?.length" class="space-y-4">
-            <div
-              v-for="(tbl, tIdx) in activeModalItem.tables"
-              :key="`tbl-${tIdx}`"
-              class="overflow-hidden rounded-xl border border-slate-200 bg-white"
-            >
-              <div class="border-b border-slate-200 bg-slate-50 px-3.5 py-2">
-                <h3 class="text-xs font-bold text-slate-800">{{ tbl.title }}</h3>
-              </div>
-              <div class="max-h-64 overflow-auto">
-                <table class="w-full border-collapse text-left text-xs">
-                  <thead class="sticky top-0 bg-slate-100 text-[11px] font-bold text-slate-700">
-                    <tr>
-                      <th
-                        v-for="(col, cIdx) in tbl.columns"
-                        :key="`col-${cIdx}`"
-                        class="whitespace-nowrap border-b border-slate-200 px-3 py-2"
-                      >
-                        {{ col }}
-                      </th>
-                    </tr>
-                  </thead>
-                  <tbody class="divide-y divide-slate-100 text-slate-700">
-                    <tr v-for="(row, rIdx) in tbl.rows" :key="`row-${rIdx}`" class="hover:bg-slate-50/80">
-                      <td
-                        v-for="(cell, cellIdx) in row"
-                        :key="`cell-${cellIdx}`"
-                        class="px-3 py-2 align-top"
-                        :class="
-                          cellIdx === 0
-                            ? 'whitespace-nowrap font-semibold text-slate-900'
-                            : row.length === 5 && cellIdx === 1
-                              ? 'whitespace-nowrap font-semibold text-slate-900'
-                              : row.length === 5 && cellIdx >= 2 && cellIdx <= 3
-                                ? 'whitespace-nowrap font-mono text-[11px] text-slate-500'
-                                : 'min-w-[160px] leading-relaxed'
-                        "
-                      >
-                        {{ cell }}
-                      </td>
-                    </tr>
-                  </tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <!-- Kotak Poin Penting Keselamatan -->
-          <div
-            v-if="activeModalItem.keyTakeaways?.length"
-            class="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4"
-          >
-            <h3 class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-emerald-900 uppercase">
-              <EduIcon name="shield" class="text-[16px] text-emerald-700" />
-              <span>Poin Penting Keselamatan</span>
-            </h3>
-            <ul class="mt-2.5 space-y-2">
-              <li
-                v-for="(point, idx) in activeModalItem.keyTakeaways"
-                :key="idx"
-                class="flex items-start gap-2 text-xs leading-relaxed text-slate-800 sm:text-sm"
+            <!-- Pemutar Video Lazy Iframe (khusus tipe video) -->
+            <div v-if="activeModalItem.type === 'video' && activeModalItem.youtubeId">
+              <div
+                v-if="isOnline"
+                class="aspect-video w-full overflow-hidden rounded-xl border border-slate-200 bg-slate-900"
               >
-                <EduIcon name="check_circle" :filled="true" class="mt-0.5 text-[16px] text-emerald-600" />
-                <span>{{ point }}</span>
-              </li>
-            </ul>
-          </div>
+                <iframe
+                  :src="`https://www.youtube-nocookie.com/embed/${activeModalItem.youtubeId}?autoplay=1&rel=0`"
+                  :title="activeModalItem.title"
+                  class="h-full w-full"
+                  allow="
+                    accelerometer;
+                    autoplay;
+                    clipboard-write;
+                    encrypted-media;
+                    gyroscope;
+                    picture-in-picture;
+                  "
+                  allowfullscreen
+                />
+              </div>
+
+              <!-- Fallback ramah saat offline -->
+              <div
+                v-else
+                class="flex flex-col items-center justify-center rounded-xl border border-amber-200 bg-amber-50/80 p-6 text-center"
+              >
+                <EduIcon name="cloud_off" class="text-[32px] text-amber-600" />
+                <p class="mt-2 text-sm font-bold text-amber-900">
+                  Pemutar Video Membutuhkan Koneksi Internet
+                </p>
+                <p class="mt-1 max-w-md text-xs leading-relaxed text-amber-800">
+                  Anda sedang dalam Mode Luring. Anda tetap dapat membaca ringkasan materi dan poin
+                  langkah keselamatan di bawah ini.
+                </p>
+              </div>
+            </div>
+
+            <!-- Ringkasan / Isi Artikel -->
+            <div>
+              <p class="text-sm leading-relaxed text-slate-700 whitespace-pre-line">
+                {{ activeModalItem.body || activeModalItem.summary }}
+              </p>
+            </div>
+
+            <!-- Tabel Data Terstruktur (jika artikel memiliki tabel, misal Daftar 127 Gunung Api) -->
+            <div v-if="activeModalItem.tables?.length" class="space-y-4">
+              <div
+                v-for="(tbl, tIdx) in activeModalItem.tables"
+                :key="`tbl-${tIdx}`"
+                class="overflow-hidden rounded-xl border border-slate-200 bg-white"
+              >
+                <div class="border-b border-slate-200 bg-slate-50 px-3.5 py-2">
+                  <h3 class="text-xs font-bold text-slate-800">{{ tbl.title }}</h3>
+                </div>
+                <div class="max-h-64 overflow-auto">
+                  <table class="w-full border-collapse text-left text-xs">
+                    <thead class="sticky top-0 bg-slate-100 text-[11px] font-bold text-slate-700">
+                      <tr>
+                        <th
+                          v-for="(col, cIdx) in tbl.columns"
+                          :key="`col-${cIdx}`"
+                          class="whitespace-nowrap border-b border-slate-200 px-3 py-2"
+                        >
+                          {{ col }}
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100 text-slate-700">
+                      <tr
+                        v-for="(row, rIdx) in tbl.rows"
+                        :key="`row-${rIdx}`"
+                        class="hover:bg-slate-50/80"
+                      >
+                        <td
+                          v-for="(cell, cellIdx) in row"
+                          :key="`cell-${cellIdx}`"
+                          class="px-3 py-2 align-top"
+                          :class="
+                            cellIdx === 0
+                              ? 'whitespace-nowrap font-semibold text-slate-900'
+                              : row.length === 5 && cellIdx === 1
+                                ? 'whitespace-nowrap font-semibold text-slate-900'
+                                : row.length === 5 && cellIdx >= 2 && cellIdx <= 3
+                                  ? 'whitespace-nowrap font-mono text-[11px] text-slate-500'
+                                  : 'min-w-[160px] leading-relaxed'
+                          "
+                        >
+                          {{ cell }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- Kotak Poin Penting Keselamatan -->
+            <div
+              v-if="activeModalItem.keyTakeaways?.length"
+              class="rounded-2xl border border-emerald-200/80 bg-emerald-50/70 p-4"
+            >
+              <h3
+                class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-emerald-900 uppercase"
+              >
+                <EduIcon name="shield" class="text-[16px] text-emerald-700" />
+                <span>Poin Penting Keselamatan</span>
+              </h3>
+              <ul class="mt-2.5 space-y-2">
+                <li
+                  v-for="(point, idx) in activeModalItem.keyTakeaways"
+                  :key="idx"
+                  class="flex items-start gap-2 text-xs leading-relaxed text-slate-800 sm:text-sm"
+                >
+                  <EduIcon
+                    name="check_circle"
+                    :filled="true"
+                    class="mt-0.5 text-[16px] text-emerald-600"
+                  />
+                  <span>{{ point }}</span>
+                </li>
+              </ul>
+            </div>
           </div>
         </div>
       </div>

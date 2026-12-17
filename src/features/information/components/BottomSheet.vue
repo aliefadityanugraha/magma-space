@@ -153,7 +153,9 @@ let heightEmitTimer = 0
 
 function emitTargetHeight() {
   if (isDragging.value || !sheetEl.value) return
-  const h = targetProbeEl.value?.getBoundingClientRect().height || sheetEl.value.getBoundingClientRect().height
+  const h =
+    targetProbeEl.value?.getBoundingClientRect().height ||
+    sheetEl.value.getBoundingClientRect().height
   emit('height-change', Math.round(h))
 }
 
@@ -169,7 +171,13 @@ function emitSettledHeight(immediate = false) {
 }
 
 watch(
-  () => [props.modelValue, props.compactHeight, props.halfHeight, props.fullHeight, props.maxHeight],
+  () => [
+    props.modelValue,
+    props.compactHeight,
+    props.halfHeight,
+    props.fullHeight,
+    props.maxHeight,
+  ],
   () => {
     nextTick(() => emitTargetHeight())
   },
@@ -205,7 +213,7 @@ onBeforeUnmount(() => {
     role="region"
     :aria-label="ariaLabel"
     :class="[
-      'fixed inset-x-1.5 sm:inset-x-0 bg-white border border-hairline rounded-t-[18px] rounded-b-[14px] sm:rounded-b-none shadow-float flex flex-col overflow-hidden text-ink',
+      'fixed inset-x-0 bg-white border-t border-x border-hairline rounded-t-[20px] rounded-b-none shadow-float flex flex-col overflow-hidden text-ink',
       zIndexClass,
       isDragging ? '' : 'ps-sheet-transition',
     ]"
@@ -249,7 +257,9 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .ps-sheet-transition {
-  transition: height 220ms cubic-bezier(0.22, 1, 0.36, 1), transform 220ms ease;
+  transition:
+    height 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 220ms ease;
 }
 
 @media (prefers-reduced-motion: reduce) {

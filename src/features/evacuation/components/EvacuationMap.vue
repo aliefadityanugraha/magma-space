@@ -4,12 +4,7 @@ import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import '@/features/information/styles/information.css'
 import EduIcon from '@/features/education/components/EduIcon.vue'
-import {
-  WMS_PUBLIC_URL,
-  WMS_LAYERS,
-  WMS_LAYER_LABELS,
-  getWmsLegendUrl,
-} from '@/shared/api'
+import { WMS_PUBLIC_URL, WMS_LAYERS, WMS_LAYER_LABELS, getWmsLegendUrl } from '@/shared/api'
 import {
   buildVolcanoMarkerIcon,
   getVolcanoPinSize,
@@ -151,20 +146,26 @@ const EVAC_LAYER_CONTROLS = [
   { key: 'assembly', label: 'Titik Kumpul & Estimasi', dotClass: 'bg-emerald-600' },
   { key: 'volcanoes', label: 'Puncak Gunung Api & Label', dotClass: 'bg-red-600' },
   { key: 'peers', label: 'Lokasi Live Warga / Keluarga', dotClass: 'bg-rose-600' },
-  { key: 'zones', label: 'Zona Agregat Warga (UU PDP)', dotClass: 'border border-dashed border-orange-600 bg-orange-400/35' },
+  {
+    key: 'zones',
+    label: 'Zona Agregat Warga (UU PDP)',
+    dotClass: 'border border-dashed border-orange-600 bg-orange-400/35',
+  },
 ]
 
 const HAZARD_LAYER_CONTROLS = [
   { key: 'krb', label: 'KRB Gunungapi (PVMBG)', dotClass: 'bg-rose-600' },
-  { key: 'radius', label: 'Zona Rekomendasi GA', dotClass: 'border-2 border-dashed border-amber-600 bg-amber-400/20' },
+  {
+    key: 'radius',
+    label: 'Zona Rekomendasi GA',
+    dotClass: 'border-2 border-dashed border-amber-600 bg-amber-400/20',
+  },
   { key: 'landslide', label: 'Kerentanan Gerakan Tanah', dotClass: 'bg-amber-600' },
   { key: 'quake', label: 'KRB Gempabumi', dotClass: 'bg-sky-600' },
   { key: 'tsunami', label: 'KRB & Potensi Tsunami', dotClass: 'bg-cyan-600' },
 ]
 
-const activeLayerCount = computed(
-  () => Object.values(layerState.value).filter(Boolean).length,
-)
+const activeLayerCount = computed(() => Object.values(layerState.value).filter(Boolean).length)
 
 let map = null
 let currentTileLayer = null
@@ -598,10 +599,14 @@ function renderPeerLocations() {
           second: '2-digit',
         })
       : ''
-    const noteHtml = peer.note ? `<br/><span style="color:#334155">"${escapeHtml(peer.note)}"</span>` : ''
+    const noteHtml = peer.note
+      ? `<br/><span style="color:#334155">"${escapeHtml(peer.note)}"</span>`
+      : ''
 
     const color = LIVE_STATUS_COLOR[status] || '#0284c7'
-    const shortName = String(peer.displayName || 'Warga').trim().slice(0, 18)
+    const shortName = String(peer.displayName || 'Warga')
+      .trim()
+      .slice(0, 18)
     const pillLabel = status === 'SOS' ? `SOS • ${shortName}` : shortName
 
     const screenPt = map ? map.latLngToContainerPoint([lat, lng]) : null
@@ -637,9 +642,7 @@ function createOriginMarkerIcon({
   labelPos = 'top',
   staggerPx = 0,
 }) {
-  const ring = pulse
-    ? `<span class="evac-pulse-ring" style="border-color:${color};"></span>`
-    : ''
+  const ring = pulse ? `<span class="evac-pulse-ring" style="border-color:${color};"></span>` : ''
   let labelPosCss = `top:${-25 - staggerPx}px;left:50%;transform:translateX(-50%);`
   if (labelPos === 'bottom') {
     labelPosCss = `top:${30 + staggerPx}px;left:50%;transform:translateX(-50%);`
@@ -764,7 +767,11 @@ function renderRoute() {
     map.stop()
     const bounds = polyline.getBounds()
     const activeOrigin = props.userCoords || props.originCoords
-    if (activeOrigin && Number.isFinite(Number(activeOrigin.lat)) && Number.isFinite(Number(activeOrigin.lng))) {
+    if (
+      activeOrigin &&
+      Number.isFinite(Number(activeOrigin.lat)) &&
+      Number.isFinite(Number(activeOrigin.lng))
+    ) {
       bounds.extend([Number(activeOrigin.lat), Number(activeOrigin.lng)])
     }
     const isDesktop = typeof window !== 'undefined' && window.innerWidth >= 768
@@ -880,10 +887,17 @@ onMounted(() => {
 watch(layerState, syncWmsAndVectorVisibility, { deep: true })
 watch(() => props.publicZones, renderZones, { deep: true })
 watch(() => props.volcanoes, renderVolcanoes, { deep: true })
-watch([() => props.assemblyPoints, () => props.selectedPointId], renderAssemblyPoints, { deep: true })
+watch([() => props.assemblyPoints, () => props.selectedPointId], renderAssemblyPoints, {
+  deep: true,
+})
 watch(() => props.peerLocations, renderPeerLocations, { deep: true })
 watch(
-  [() => props.userCoords, () => props.originCoords, () => props.originSource, () => props.activeShare],
+  [
+    () => props.userCoords,
+    () => props.originCoords,
+    () => props.originSource,
+    () => props.activeShare,
+  ],
   renderUserCoords,
   { deep: true },
 )
@@ -917,25 +931,28 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="inline-flex h-8.5 cursor-pointer items-center gap-1 rounded-full border bg-white/95 px-2.5 text-[11px] font-semibold text-slate-800 shadow-md backdrop-blur-md transition md:h-9 md:gap-1.5 md:px-3 md:text-xs"
-          :class="
+          :class="[
+            'ps-btn-tip ps-btn-tip--left',
             showLayerPopover
               ? 'border-[#0F6E56] ring-2 ring-[#0F6E56]/15'
-              : 'border-slate-200 hover:border-[#0F6E56]'
-          "
-          title="Atur Layer, Peta Dasar & Legenda"
+              : 'border-slate-200 hover:border-[#0F6E56]',
+          ]"
+          data-tip="Atur Layer, Peta Dasar & Legenda"
           @click.stop="showLayerPopover = !showLayerPopover"
         >
           <EduIcon name="layers" class="text-[16px] text-[#0F6E56] md:text-[17px]" />
           <span>Layer &amp; Legenda</span>
-          <span class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EAF4F1] px-1 font-mono text-[10px] font-bold text-[#0F6E56] md:h-4.5 md:min-w-[18px] md:px-1.5">
+          <span
+            class="flex h-4 min-w-[16px] items-center justify-center rounded-full bg-[#EAF4F1] px-1 font-mono text-[10px] font-bold text-[#0F6E56] md:h-4.5 md:min-w-[18px] md:px-1.5"
+          >
             {{ activeLayerCount }}
           </span>
         </button>
 
         <button
           type="button"
-          class="flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-md transition hover:bg-white md:hidden"
-          title="Lihat Seluruh Indonesia"
+          class="ps-btn-tip ps-btn-tip--left flex h-8.5 w-8.5 cursor-pointer items-center justify-center rounded-full border border-slate-200 bg-white/95 text-slate-700 shadow-md backdrop-blur-md transition hover:bg-white md:hidden"
+          data-tip="Lihat Seluruh Indonesia"
           aria-label="Lihat Seluruh Indonesia"
           @click="fitIndonesia"
         >
@@ -1047,7 +1064,9 @@ onBeforeUnmount(() => {
           </button>
 
           <!-- Layer Bahaya PVMBG WMS -->
-          <p class="mt-2 border-t border-slate-100 px-1 pt-2 text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+          <p
+            class="mt-2 border-t border-slate-100 px-1 pt-2 text-[10px] font-bold tracking-wide text-slate-400 uppercase"
+          >
             Bahaya Geologi (WMS PVMBG)
           </p>
           <button
@@ -1085,21 +1104,28 @@ onBeforeUnmount(() => {
               Legenda Warna Bahaya &amp; KRB
             </p>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-sm border border-rose-600 bg-rose-500/65" />
+              <span
+                class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-sm border border-rose-600 bg-rose-500/65"
+              />
               <p class="leading-snug">
-                <strong class="text-slate-900">Zona Merah / KRB I–III (PVMBG):</strong> Kawasan Rawan
-                Bencana &amp; potensi bahaya langsung (awan panas, aliran lava, lontaran material).
+                <strong class="text-slate-900">Zona Merah / KRB I–III (PVMBG):</strong> Kawasan
+                Rawan Bencana &amp; potensi bahaya langsung (awan panas, aliran lava, lontaran
+                material).
               </p>
             </div>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-sm border border-amber-600 bg-gradient-to-r from-amber-400/80 to-emerald-500/70" />
+              <span
+                class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-sm border border-amber-600 bg-gradient-to-r from-amber-400/80 to-emerald-500/70"
+              />
               <p class="leading-snug">
                 <strong class="text-slate-900">Alur Kuning / Hijau Memanjang:</strong> Alur potensi
                 bahaya aliran, lahar hujan, atau lembah sungai berhulu di puncak.
               </p>
             </div>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-dashed border-orange-600 bg-orange-400/15" />
+              <span
+                class="mt-0.5 inline-block h-3.5 w-3.5 shrink-0 rounded-full border-2 border-dashed border-orange-600 bg-orange-400/15"
+              />
               <p class="leading-snug">
                 <strong class="text-slate-900">Garis Lingkaran Putus-Putus / Radius:</strong> Batas
                 radius bahaya &amp; acuan estimasi zona aman di luar radius.
@@ -1112,28 +1138,40 @@ onBeforeUnmount(() => {
               Simbol Lokasi &amp; Evakuasi
             </p>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[9px] font-extrabold text-white">●</span>
+              <span
+                class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sky-600 text-[9px] font-extrabold text-white"
+                >●</span
+              >
               <p class="leading-snug">
                 <strong class="text-slate-900">Pin Biru ("Lokasi Saya"):</strong> Posisi GPS / titik
                 acuan pengguna saat ini.
               </p>
             </div>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-extrabold text-white">K</span>
+              <span
+                class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-[9px] font-extrabold text-white"
+                >K</span
+              >
               <p class="leading-snug">
-                <strong class="text-slate-900">Pin K / Titik Kumpul:</strong> Posko aman atau
-                titik kumpul di luar zona bahaya.
+                <strong class="text-slate-900">Pin K / Titik Kumpul:</strong> Posko aman atau titik
+                kumpul di luar zona bahaya.
               </p>
             </div>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-dashed border-white bg-sky-600 text-[9px] font-extrabold text-white">E</span>
+              <span
+                class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full border border-dashed border-white bg-sky-600 text-[9px] font-extrabold text-white"
+                >E</span
+              >
               <p class="leading-snug">
                 <strong class="text-slate-900">Pin E / Estimasi MAGMA:</strong> Estimasi titik aman
                 di luar radius bahaya gunung api terdekat.
               </p>
             </div>
             <div class="flex items-start gap-2">
-              <span class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-600 text-[9px] font-extrabold text-white">!</span>
+              <span
+                class="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-rose-600 text-[9px] font-extrabold text-white"
+                >!</span
+              >
               <p class="leading-snug">
                 <strong class="text-slate-900">Pin Merah (!):</strong> Lokasi live darurat (SOS /
                 sedang evakuasi).
@@ -1142,8 +1180,14 @@ onBeforeUnmount(() => {
           </div>
 
           <div v-if="activeWmsLegends.length" class="border-t border-slate-100 pt-2 space-y-2">
-            <p class="text-[10px] font-bold tracking-wide text-slate-400 uppercase">Legenda WMS PVMBG</p>
-            <div v-for="leg in activeWmsLegends" :key="leg.layer" class="text-[10px] text-slate-600">
+            <p class="text-[10px] font-bold tracking-wide text-slate-400 uppercase">
+              Legenda WMS PVMBG
+            </p>
+            <div
+              v-for="leg in activeWmsLegends"
+              :key="leg.layer"
+              class="text-[10px] text-slate-600"
+            >
               <p class="font-semibold text-slate-800">{{ leg.label }}</p>
               <img
                 v-if="!wmsLegendErrors[leg.layer]"
@@ -1153,7 +1197,9 @@ onBeforeUnmount(() => {
                 class="mt-0.5 max-h-16 object-contain"
                 @error="wmsLegendErrors[leg.layer] = true"
               />
-              <p v-else class="mt-0.5 italic text-slate-400">Legenda WMS tidak tersedia saat luring.</p>
+              <p v-else class="mt-0.5 italic text-slate-400">
+                Legenda WMS tidak tersedia saat luring.
+              </p>
             </div>
           </div>
         </div>
@@ -1162,11 +1208,13 @@ onBeforeUnmount(() => {
 
     <!-- Kontrol Zoom & Reset Indonesia (Kanan Bawah, desktop md+ karena mobile memakai pinch-to-zoom) -->
     <div class="pointer-events-none absolute right-4 bottom-6 z-[1050] hidden md:block">
-      <div class="pointer-events-auto inline-flex h-9 items-center overflow-hidden rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur-md">
+      <div
+        class="pointer-events-auto inline-flex h-9 items-center rounded-xl border border-slate-200 bg-white/95 shadow-lg backdrop-blur-md"
+      >
         <button
           type="button"
-          class="flex h-full w-9 cursor-pointer items-center justify-center text-slate-700 transition hover:bg-slate-100"
-          title="Perbesar peta"
+          class="ps-btn-tip ps-btn-tip--top flex h-full w-9 cursor-pointer items-center justify-center rounded-l-xl text-slate-700 transition hover:bg-slate-100"
+          data-tip="Perbesar peta"
           aria-label="Perbesar peta"
           @click="zoomIn"
         >
@@ -1175,8 +1223,8 @@ onBeforeUnmount(() => {
         <span class="h-4 w-px bg-slate-200" />
         <button
           type="button"
-          class="flex h-full w-9 cursor-pointer items-center justify-center text-slate-700 transition hover:bg-slate-100"
-          title="Perkecil peta"
+          class="ps-btn-tip ps-btn-tip--top flex h-full w-9 cursor-pointer items-center justify-center text-slate-700 transition hover:bg-slate-100"
+          data-tip="Perkecil peta"
           aria-label="Perkecil peta"
           @click="zoomOut"
         >
@@ -1185,8 +1233,8 @@ onBeforeUnmount(() => {
         <span class="h-4 w-px bg-slate-200" />
         <button
           type="button"
-          class="flex h-full w-9 cursor-pointer items-center justify-center text-slate-700 transition hover:bg-slate-100"
-          title="Lihat Seluruh Indonesia"
+          class="ps-btn-tip ps-btn-tip--top flex h-full w-9 cursor-pointer items-center justify-center rounded-r-xl text-slate-700 transition hover:bg-slate-100"
+          data-tip="Lihat Seluruh Indonesia"
           aria-label="Lihat Seluruh Indonesia"
           @click="fitIndonesia"
         >

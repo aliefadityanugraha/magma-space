@@ -3,9 +3,10 @@ import { splitCleanRecommendations, stripHtmlSafe } from './volcanoVarMapper'
 function detectSecondaryHazards(text = '') {
   const lower = String(text || '').toLowerCase()
   // Hormati kalimat negasi resmi PVMBG ("tidak diikuti oleh bahaya ikutan seperti ...")
-  const negated = /tidak\s+(?:diikuti|memicu|berpotensi)[^.]{0,90}(?:bahaya\s+ikutan|likuefaksi|retakan\s+tanah|penurunan\s+lahan)/.test(
-    lower,
-  )
+  const negated =
+    /tidak\s+(?:diikuti|memicu|berpotensi)[^.]{0,90}(?:bahaya\s+ikutan|likuefaksi|retakan\s+tanah|penurunan\s+lahan)/.test(
+      lower,
+    )
   if (negated) {
     return {
       hasLiquefaction: false,
@@ -94,7 +95,13 @@ export function mapEarthquakeTo3DState(item) {
       : magnitude < 6.0
         ? 'Ilustrasi umum skala MMI: getaran dapat terasa kuat di dekat episenter. Bukan prakiraan kerusakan di lokasi Anda.'
         : 'Ilustrasi umum skala MMI: getaran dapat merusak bangunan lemah di dekat episenter. Bukan prakiraan kerusakan di lokasi Anda.'
-  const tsunamiStatusQuote = String(raw.berpotensi_tsunami === undefined ? '' : isTsunami ? 'Berpotensi tsunami.' : 'Tidak berpotensi tsunami.')
+  const tsunamiStatusQuote = String(
+    raw.berpotensi_tsunami === undefined
+      ? ''
+      : isTsunami
+        ? 'Berpotensi tsunami.'
+        : 'Tidak berpotensi tsunami.',
+  )
 
   return {
     id: String(raw.id || 'eq-sim'),

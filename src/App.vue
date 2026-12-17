@@ -7,9 +7,7 @@ import { useSystemStore } from '@/shared/stores/useSystemStore'
 
 const systemStore = useSystemStore()
 
-const activeLayout = computed(() =>
-  systemStore.isTacticalMode ? TacticalLayout : PublicLayout,
-)
+const activeLayout = computed(() => (systemStore.isTacticalMode ? TacticalLayout : PublicLayout))
 </script>
 
 <template>

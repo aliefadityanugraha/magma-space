@@ -10,15 +10,14 @@ export const MAGMA_VERSIONS = {
   public: '/api/public',
 }
 
-export const WMS_PUBLIC_URL =
-  'https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms'
+export const WMS_PUBLIC_URL = 'https://vsi.esdm.go.id/data/api/public/geohazard/map-layer/wms'
 
 export const WMS_BOUNDS = [
   [-12.5, 92.0],
   [8.5, 148.0],
 ]
 
-export const WMS_LAYERS = { 
+export const WMS_LAYERS = {
   KRB_GUNUNGAPI: 'pmbgi:KRB_GA_2023_KSP',
   ZONA_REKOMENDASI_GA: 'pmbgi:ga_rek',
   GERAKAN_TANAH: 'pmbgi:zkgt_indonesia',

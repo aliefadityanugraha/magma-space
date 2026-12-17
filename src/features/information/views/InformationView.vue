@@ -94,7 +94,7 @@ const cacheStatusMeta = computed(() => {
   }
   return {
     dotColor: '#575B58',
-    textClass: 'text-[#575B58] font-medium',
+    textClass: 'text-[#434745] font-medium',
     text: 'Menunggu pembaruan MAGMA API',
   }
 })
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
       <div
         v-if="isCompactViewport && !isAnyDetailOpen && mapScale.label"
         aria-label="Skala jarak peta"
-        class="lg:hidden absolute top-[104px] md:top-[108px] left-3 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/92 backdrop-blur-sm border border-[#E2E0D8] shadow-sm text-[10.5px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
+        class="lg:hidden absolute top-[118px] md:top-[120px] left-3 z-20 inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white border border-[#E2E0D8] shadow-sm text-[11px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
       >
         <div
           class="border-b-2 border-l-2 border-r-2 border-[#181A19] h-1.5 shrink-0"
@@ -261,7 +261,7 @@ onBeforeUnmount(() => {
         <div
           v-if="mapScale.label"
           aria-label="Skala jarak peta"
-          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/92 backdrop-blur-sm border border-[#E2E0D8] shadow-sm text-[10.5px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
+          class="inline-flex items-center gap-2 px-2.5 py-1 rounded-lg bg-white/95 backdrop-blur-sm border border-[#E2E0D8] shadow-sm text-[11px] font-mono font-semibold text-[#181A19] pointer-events-none select-none tabular-nums"
         >
           <div
             class="border-b-2 border-l-2 border-r-2 border-[#181A19] h-1.5 shrink-0"
@@ -275,16 +275,16 @@ onBeforeUnmount(() => {
         <div
           role="contentinfo"
           aria-label="Sumber data, status cache, dan penafian resmi"
-          class="pointer-events-auto w-fit min-w-[340px] max-w-full rounded-xl bg-white/95 backdrop-blur-sm border border-[#E2E0D8] shadow-sm px-2.5 py-1.5 space-y-0.5 text-[10px] leading-tight text-[#1C1F1D]"
+          class="pointer-events-auto w-fit min-w-[340px] max-w-full rounded-xl bg-white border border-[#E2E0D8] shadow-sm px-3 py-2 space-y-0.5 text-[11px] leading-tight text-[#1C1F1D]"
         >
           <!-- Baris 1: Sumber Resmi & Nomor VAR Aktif -->
           <div class="flex items-center justify-between gap-3">
-            <span class="font-semibold text-[#1C1F1D] text-[10.5px] whitespace-nowrap">
+            <span class="font-semibold text-[#1C1F1D] text-[11.5px] whitespace-nowrap">
               Sumber: MAGMA Indonesia, PVMBG
             </span>
             <span
               v-if="activeVolcanoNotice"
-              class="font-mono text-[10px] text-[#575B58] tabular-nums shrink-0"
+              class="font-mono text-[11px] text-[#434745] tabular-nums shrink-0"
             >
               VAR #{{ activeVolcanoNotice }}
             </span>
@@ -294,7 +294,7 @@ onBeforeUnmount(() => {
           <div
             :title="cacheStatusTooltip"
             :class="[
-              'flex items-center gap-1.5 text-[10px] tabular-nums',
+              'flex items-center gap-1.5 text-[11px] tabular-nums',
               cacheStatusMeta.textClass,
             ]"
           >
@@ -307,7 +307,7 @@ onBeforeUnmount(() => {
 
           <!-- Baris 3: Disclaimer Resmi & Atribusi Basemap Dinamis -->
           <div
-            class="pt-1 mt-0.5 border-t border-[#F0EFEA] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[10px] leading-tight text-[#454A47]"
+            class="pt-1 mt-0.5 border-t border-[#F0EFEA] flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] leading-tight text-[#434745]"
           >
             <span>Aplikasi ini bukan kanal peringatan resmi PVMBG.</span>
             <span class="font-medium">{{ basemapAttribution }}</span>

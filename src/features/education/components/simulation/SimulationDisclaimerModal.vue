@@ -60,7 +60,10 @@ function handleKeydown(e) {
         e.preventDefault()
         last.focus()
       }
-    } else if (document.activeElement === last || !dialogRef.value?.contains(document.activeElement)) {
+    } else if (
+      document.activeElement === last ||
+      !dialogRef.value?.contains(document.activeElement)
+    ) {
       e.preventDefault()
       first.focus()
     }
@@ -203,17 +206,18 @@ onBeforeUnmount(() => {
 
         <p class="px-5 pt-2.5 text-[10.5px] tabular-nums text-slate-500">
           <template v-if="noticeNumber">
-            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong>
-            · Berdasarkan VAR <span class="font-mono font-semibold text-slate-700">#{{ noticeNumber }}</span>
-            · {{ reportDate || updatedWibLabel }}
+            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong> ·
+            Berdasarkan VAR
+            <span class="font-mono font-semibold text-slate-700">#{{ noticeNumber }}</span> ·
+            {{ reportDate || updatedWibLabel }}
           </template>
           <template v-else-if="reportDate && reportDate !== '-'">
-            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong>
-            · Berdasarkan laporan {{ reportDate }} · Diperbarui {{ updatedWibLabel }}
+            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong> ·
+            Berdasarkan laporan {{ reportDate }} · Diperbarui {{ updatedWibLabel }}
           </template>
           <template v-else>
-            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong>
-            · Diperbarui {{ updatedWibLabel }}
+            Sumber: <strong class="font-semibold text-slate-700">MAGMA Indonesia, PVMBG</strong> ·
+            Diperbarui {{ updatedWibLabel }}
           </template>
         </p>
 

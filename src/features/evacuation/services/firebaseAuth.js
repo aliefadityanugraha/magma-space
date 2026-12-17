@@ -90,7 +90,9 @@ export function mapFirebaseAuthError(err) {
  */
 export async function registerWithEmail({ email, password, displayName }) {
   const auth = getFirebaseAuth()
-  const cleanName = String(displayName || '').trim().slice(0, 60)
+  const cleanName = String(displayName || '')
+    .trim()
+    .slice(0, 60)
   const credential = await createUserWithEmailAndPassword(auth, String(email).trim(), password)
   if (cleanName) {
     await updateProfile(credential.user, { displayName: cleanName })
@@ -119,7 +121,8 @@ export async function loginWithEmail({ email, password }) {
     user: {
       uid: credential.user.uid,
       email: credential.user.email || '',
-      displayName: credential.user.displayName || credential.user.email?.split('@')[0] || 'Warga Siaga',
+      displayName:
+        credential.user.displayName || credential.user.email?.split('@')[0] || 'Warga Siaga',
       photoURL: credential.user.photoURL || '',
       provider: 'password',
     },
@@ -138,7 +141,8 @@ export async function loginWithGoogle() {
     user: {
       uid: credential.user.uid,
       email: credential.user.email || '',
-      displayName: credential.user.displayName || credential.user.email?.split('@')[0] || 'Warga Siaga',
+      displayName:
+        credential.user.displayName || credential.user.email?.split('@')[0] || 'Warga Siaga',
       photoURL: credential.user.photoURL || '',
       provider: 'google',
     },

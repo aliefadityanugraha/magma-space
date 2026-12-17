@@ -31,10 +31,10 @@ const sizeClass = computed(() => (props.size === 'sm' ? 'h-11 w-11' : 'h-11 w-11
     type="button"
     :class="[
       sizeClass,
-      'group relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/95 bg-white/95 text-slate-800 shadow-lg backdrop-blur-md transition hover:border-[#0F6E56] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6E56] active:scale-95',
+      'ps-btn-tip ps-btn-tip--top group relative inline-flex shrink-0 cursor-pointer items-center justify-center rounded-full border border-slate-200/95 bg-white/95 text-slate-800 shadow-lg backdrop-blur-md transition hover:border-[#0F6E56] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0F6E56] active:scale-95',
     ]"
     aria-label="Hadapkan kamera ke arah Utara"
-    title="Klik untuk hadapkan kamera ke Utara"
+    data-tip="Hadapkan ke Utara"
     @click="emit('reset-north')"
   >
     <svg viewBox="0 0 48 48" class="h-full w-full p-1" aria-hidden="true">

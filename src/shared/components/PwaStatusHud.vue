@@ -56,10 +56,9 @@ const { isOnline, justReconnected, isSyncingOnline, iosGuideOpen, closeIosGuide 
         </button>
       </div>
       <p class="mt-2 leading-relaxed text-slate-600">
-        Di Safari iOS, ketuk tombol <strong class="text-slate-900">Bagikan (Share)</strong> di
-        bilah bawah browser, lalu pilih
-        <strong class="text-slate-900">Tambah ke Layar Utama</strong> agar dapat dibuka seperti
-        aplikasi native secara luring.
+        Di Safari iOS, ketuk tombol <strong class="text-slate-900">Bagikan (Share)</strong> di bilah
+        bawah browser, lalu pilih <strong class="text-slate-900">Tambah ke Layar Utama</strong> agar
+        dapat dibuka seperti aplikasi native secara luring.
       </p>
     </div>
   </div>
