@@ -26,10 +26,7 @@ export function destPoint(lat, lng, brg, km) {
   const p2 = Math.asin(Math.sin(p1) * Math.cos(d) + Math.cos(p1) * Math.sin(d) * Math.cos(b))
   const l2 =
     l1 +
-    Math.atan2(
-      Math.sin(b) * Math.sin(d) * Math.cos(p1),
-      Math.cos(d) - Math.sin(p1) * Math.sin(p2),
-    )
+    Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(p1), Math.cos(d) - Math.sin(p1) * Math.sin(p2))
   return [toDeg(p2), toDeg(l2)]
 }
 

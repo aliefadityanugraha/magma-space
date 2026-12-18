@@ -13,7 +13,10 @@ export const MULTI_HAZARD_GLOSSARY_MATCHERS = [
   ...BASE_MATCHERS,
   { regex: /bidang\s+longsor|bidang\s+gelincir/gi, id: 'bidang-longsor' },
   { regex: /area\s+sumber|mahkota\s+longsoran/gi, id: 'area-sumber' },
-  { regex: /ujung\s+kaki\s+(?:bidang\s+)?longsor|kaki\s+lereng/gi, id: 'ujung-kaki-bidang-longsor' },
+  {
+    regex: /ujung\s+kaki\s+(?:bidang\s+)?longsor|kaki\s+lereng/gi,
+    id: 'ujung-kaki-bidang-longsor',
+  },
   { regex: /likuefaksi|zona\s+ambles|penurunan\s+lahan/gi, id: 'zona-ambles' },
   { regex: /tsunami/gi, id: 'tsunami-gunung-api' },
   { regex: /zona\s+kerentanan\s+gerakan\s+tanah|zkgt/gi, id: 'gerakan-tanah' },

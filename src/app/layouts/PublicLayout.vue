@@ -19,8 +19,8 @@ const route = useRoute()
       :class="
         route.meta?.fullWidth
           ? 'flex min-h-0 w-full flex-1 flex-col'
-          : route.name === 'home'
-            ? 'w-full flex-1 pt-[74px]'
+          : route.name === 'home' || route.name === 'about'
+            ? 'w-full flex-1'
             : 'mx-auto w-full max-w-7xl flex-1 px-4 pt-[84px] pb-6 sm:px-6'
       "
     >

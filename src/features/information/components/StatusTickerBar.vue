@@ -34,11 +34,9 @@ const tickerItems = computed(() => {
   const activeVols = store.volcanoes.filter((v) => v.ga_status >= 3)
   const list = activeVols.map((v) => {
     const dist = formatVolcanoDistance(v)
-    const parts = [
-      v.ga_prov_gapi || '',
-      v.radiusKm ? `Radius ${v.radiusKm} km` : '',
-      dist,
-    ].filter(Boolean)
+    const parts = [v.ga_prov_gapi || '', v.radiusKm ? `Radius ${v.radiusKm} km` : '', dist].filter(
+      Boolean,
+    )
     return {
       code: v.ga_code,
       status: v.ga_status,
@@ -152,23 +150,27 @@ onBeforeUnmount(() => {
 <template>
   <!-- Status Ticker Bar: Fixed 32px Single-Line Strip -->
   <div
-    class="relative min-h-[34px] shrink-0 z-30 bg-[#F7EFE6] border-b border-[#E7D8C9] text-ink"
+    class="relative w-full min-w-0 min-h-[34px] shrink-0 z-30 bg-[#F7EFE6] border-b border-[#E7D8C9] text-ink"
     @mouseenter="tickerHover = true"
     @mouseleave="tickerHover = false"
   >
-    <div class="min-h-[34px] px-4 md:px-5 py-1 flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]">
+    <div
+      class="w-full min-w-0 min-h-[34px] px-3 sm:px-4 md:px-5 py-1 flex items-center justify-between gap-2 text-[12.5px] sm:text-[13px]"
+    >
       <button
         type="button"
-        class="flex-1 min-w-0 text-left flex items-center gap-2 hover:underline decoration-lvl3/50 underline-offset-2 focus-visible:outline-2 focus-visible:outline-basalt rounded overflow-hidden cursor-pointer"
-        title="Klik untuk membuka detail gunung api ini"
+        class="flex-1 min-w-0 min-h-8 text-left flex items-center gap-2 hover:underline decoration-lvl3/50 underline-offset-2 focus-visible:outline-2 focus-visible:outline-basalt rounded overflow-hidden cursor-pointer"
+        aria-label="Klik untuk membuka detail gunung api ini"
         @click="handleTickerClick"
       >
         <span :class="['font-bold shrink-0 text-[12px] tracking-tight', statusTextClass]">
           {{ activeTickerItem?.badge || 'SIAGA III' }}
         </span>
-        <span v-if="activeTickerItem" class="truncate text-ink">
-          <strong class="font-semibold">{{ activeTickerItem.name }}</strong
-          ><span class="text-slatex">{{ activeTickerItem.rest }}</span>
+        <span v-if="activeTickerItem" class="min-w-0 flex-1 truncate text-ink">
+          <strong class="font-semibold">{{ activeTickerItem.name }}</strong><span
+            class="text-slatex"
+            >{{ activeTickerItem.rest }}</span
+          >
         </span>
       </button>
 
@@ -178,12 +180,12 @@ onBeforeUnmount(() => {
           <button
             type="button"
             aria-label="Filter cakupan pita notifikasi (Nasional atau Sekitar Saya)"
-            :title="
+            :data-tip="
               tickerMode === 'dekat'
                 ? 'Cakupan aktif: Sekitar Saya (≤50 km)'
                 : 'Cakupan aktif: Nasional'
             "
-            class="w-6 h-6 rounded-full flex items-center justify-center transition-colors cursor-pointer"
+            class="ps-btn-tip ps-btn-tip--bottom-right min-h-8 min-w-8 w-8 h-8 rounded-full flex items-center justify-center transition-colors cursor-pointer"
             :class="
               tickerMode === 'dekat'
                 ? 'bg-basalt text-zinc-900'
@@ -196,7 +198,7 @@ onBeforeUnmount(() => {
 
           <div
             v-if="showFilterPopover"
-            class="absolute right-0 top-8 w-44 bg-white border border-hairline rounded-[14px] shadow-float py-1 z-50 text-[13px]"
+            class="absolute right-0 top-9 w-44 bg-white border border-hairline rounded-[14px] shadow-float py-1 z-[60] text-[13px]"
           >
             <button
               type="button"
@@ -233,8 +235,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Notifikasi sebelumnya"
-          title="Sebelumnya"
-          class="hidden sm:flex w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
+          data-tip="Sebelumnya"
+          class="ps-btn-tip ps-btn-tip--bottom-right hidden sm:flex min-h-8 min-w-8 w-8 h-8 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
           @click="prevTicker"
         >
           <span class="ms-icon !text-[16px]" aria-hidden="true">chevron_left</span>
@@ -243,8 +245,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Notifikasi berikutnya"
-          title="Berikutnya"
-          class="hidden sm:flex w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
+          data-tip="Berikutnya"
+          class="ps-btn-tip ps-btn-tip--bottom-right hidden sm:flex min-h-8 min-w-8 w-8 h-8 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink items-center justify-center cursor-pointer"
           @click="nextTicker"
         >
           <span class="ms-icon !text-[16px]" aria-hidden="true">chevron_right</span>
@@ -253,8 +255,8 @@ onBeforeUnmount(() => {
         <button
           type="button"
           :aria-label="tickerPaused ? 'Lanjutkan rotasi notifikasi' : 'Jeda rotasi notifikasi'"
-          :title="tickerPaused ? 'Lanjutkan' : 'Jeda'"
-          class="w-6 h-6 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink flex items-center justify-center cursor-pointer"
+          :data-tip="tickerPaused ? 'Lanjutkan' : 'Jeda'"
+          class="ps-btn-tip ps-btn-tip--bottom-right min-h-8 min-w-8 w-8 h-8 rounded-full bg-white/90 border border-[#E2D2C2] hover:bg-white text-slatex hover:text-ink flex items-center justify-center cursor-pointer"
           @click="tickerPaused = !tickerPaused"
         >
           <span class="ms-icon !text-[15px]" aria-hidden="true">

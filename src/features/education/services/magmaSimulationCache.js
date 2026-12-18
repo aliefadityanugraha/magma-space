@@ -155,7 +155,10 @@ export async function loadHazardSimulationData(domain, { forceRefresh = false } 
         return {
           ...infoSession,
           cooldownBlocked: false,
-          cooldownRemainingMs: Math.max(0, REFRESH_COOLDOWN_MS - (Date.now() - infoSession.timestamp)),
+          cooldownRemainingMs: Math.max(
+            0,
+            REFRESH_COOLDOWN_MS - (Date.now() - infoSession.timestamp),
+          ),
         }
       }
     }
@@ -309,11 +312,21 @@ export async function loadPressReleasesCached({ forceRefresh = false } = {}) {
   const cached = readDomainCache(domain)
 
   if (!forceRefresh && cached && now - cached.timestamp < CACHE_TTL_MS) {
-    return { data: cached.data, timestamp: cached.timestamp, source: cached.source, fromCache: true }
+    return {
+      data: cached.data,
+      timestamp: cached.timestamp,
+      source: cached.source,
+      fromCache: true,
+    }
   }
 
   if (forceRefresh && cached && now - cached.timestamp < REFRESH_COOLDOWN_MS) {
-    return { data: cached.data, timestamp: cached.timestamp, source: cached.source, fromCache: true }
+    return {
+      data: cached.data,
+      timestamp: cached.timestamp,
+      source: cached.source,
+      fromCache: true,
+    }
   }
 
   if (inflightDomainPromises.has(domain)) {
@@ -321,7 +334,12 @@ export async function loadPressReleasesCached({ forceRefresh = false } = {}) {
   }
 
   if (getApiLockUntil() > now) {
-    return { data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }
+    return {
+      data: cached?.data || [],
+      timestamp: cached?.timestamp || now,
+      source: 'Cache Lokal',
+      fromCache: true,
+    }
   }
 
   const promise = geohazardApi
@@ -329,11 +347,26 @@ export async function loadPressReleasesCached({ forceRefresh = false } = {}) {
     .then((res) => {
       if (res?.ok && Array.isArray(res.data) && res.data.length > 0) {
         const saved = writeDomainCache(domain, res.data, 'MAGMA Open API v2 (Press Release)')
-        return { data: saved.data, timestamp: saved.timestamp, source: saved.source, fromCache: false }
+        return {
+          data: saved.data,
+          timestamp: saved.timestamp,
+          source: saved.source,
+          fromCache: false,
+        }
       }
-      return { data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }
+      return {
+        data: cached?.data || [],
+        timestamp: cached?.timestamp || now,
+        source: 'Cache Lokal',
+        fromCache: true,
+      }
     })
-    .catch(() => ({ data: cached?.data || [], timestamp: cached?.timestamp || now, source: 'Cache Lokal', fromCache: true }))
+    .catch(() => ({
+      data: cached?.data || [],
+      timestamp: cached?.timestamp || now,
+      source: 'Cache Lokal',
+      fromCache: true,
+    }))
     .finally(() => {
       inflightDomainPromises.delete(domain)
     })

@@ -70,7 +70,13 @@ const coordsText = computed(() => {
           class="w-7 h-7 rounded-lg hover:bg-paper text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           @click="store.clearSelectedEarthquake()"
         >
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg
+            class="w-4 h-4"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+          >
             <path d="M18 6 6 18M6 6l12 12" />
           </svg>
         </button>
@@ -114,7 +120,9 @@ const coordsText = computed(() => {
           {{ eq.intensity }}
         </span>
 
-        <div class="w-full flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-mono tabular-nums text-slatex">
+        <div
+          class="w-full flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-mono tabular-nums text-slatex"
+        >
           <span v-if="eq.datetime">{{ eq.datetime }}</span>
           <span v-if="eq.datetime && coordsText" class="text-hairline">·</span>
           <span v-if="coordsText">{{ coordsText }}</span>
@@ -122,12 +130,15 @@ const coordsText = computed(() => {
       </div>
 
       <!-- Body -->
-      <div class="px-4 py-3 border-t border-hairline space-y-2.5 max-h-[34vh] overflow-y-auto thin-scroll">
+      <div
+        class="px-4 py-3 border-t border-hairline space-y-2.5 max-h-[34vh] overflow-y-auto thin-scroll"
+      >
         <!-- Ringkasan Kejadian -->
         <div class="space-y-1.5 text-xs leading-relaxed text-ink">
           <p>
             <template v-if="eq.magnitude !== null">
-              Gempa dengan magnitudo <strong class="font-mono tabular-nums">{{ eq.magnitude }}</strong> terjadi di wilayah
+              Gempa dengan magnitudo
+              <strong class="font-mono tabular-nums">{{ eq.magnitude }}</strong> terjadi di wilayah
               <strong>{{ eq.keterangan || eq.area }}</strong>.
             </template>
             <template v-else>
@@ -140,8 +151,10 @@ const coordsText = computed(() => {
             class="flex items-center justify-between gap-2 text-[11.5px] text-slatex"
           >
             <span>
-              Dekat dengan <strong class="text-ink">G. {{ eq.nearestVolcano.name }}</strong>
-              (<span class="font-mono tabular-nums">± {{ eq.nearestVolcano.distanceKm }} km</span>)
+              Dekat dengan <strong class="text-ink">G. {{ eq.nearestVolcano.name }}</strong> (<span
+                class="font-mono tabular-nums"
+                >± {{ eq.nearestVolcano.distanceKm }} km</span
+              >)
             </span>
             <button
               type="button"
@@ -152,10 +165,7 @@ const coordsText = computed(() => {
             </button>
           </div>
 
-          <p
-            class="font-bold text-xs"
-            :class="eq.tsunamiPotential ? 'text-lvl4' : 'text-ink'"
-          >
+          <p class="font-bold text-xs" :class="eq.tsunamiPotential ? 'text-lvl4' : 'text-ink'">
             {{ eq.tsunamiStatus || 'Tidak berpotensi tsunami.' }}
           </p>
         </div>
@@ -201,7 +211,9 @@ const coordsText = computed(() => {
 <style scoped>
 .eq-card-enter-active,
 .eq-card-leave-active {
-  transition: opacity 200ms ease, transform 200ms ease;
+  transition:
+    opacity 200ms ease,
+    transform 200ms ease;
 }
 
 .eq-card-enter-from,

@@ -9,7 +9,9 @@ const ABSOLUTE_URL = /^https?:\/\//i
  * @returns {string} Path gabungan yang bersih (misal: `'/v1/volcano'`).
  */
 export function joinPaths(prefix = '', path = '') {
-  const cleanPrefix = String(prefix || '').trim().replace(/\/+$/, '')
+  const cleanPrefix = String(prefix || '')
+    .trim()
+    .replace(/\/+$/, '')
   const cleanPath = String(path || '').trim()
 
   if (!cleanPath) return cleanPrefix
@@ -19,9 +21,7 @@ export function joinPaths(prefix = '', path = '') {
   if (!cleanPrefix) return `/${normalizedPath}`
 
   const normalizedPrefix =
-    ABSOLUTE_URL.test(cleanPrefix) || cleanPrefix.startsWith('/')
-      ? cleanPrefix
-      : `/${cleanPrefix}`
+    ABSOLUTE_URL.test(cleanPrefix) || cleanPrefix.startsWith('/') ? cleanPrefix : `/${cleanPrefix}`
 
   return `${normalizedPrefix}/${normalizedPath}`
 }

@@ -27,6 +27,20 @@ const routes = [
   ...educationRoutes,
   ...evacuationRoutes,
   {
+    path: '/tentang',
+    name: 'about',
+    component: () => import('@/features/about/views/AboutView.vue'),
+    meta: {
+      title: 'Tentang MAGMA SPACE | Peta Siaga',
+      description:
+        'Profil platform MAGMA SPACE (Peta Siaga), empat pilar fitur kebencanaan geologi berbasis data resmi MAGMA Indonesia PVMBG, prinsip transparansi data, dan tim pengembang.',
+      keywords: 'tentang MAGMA SPACE, Peta Siaga, PVMBG, MAGMA Indonesia, tim pengembang',
+      ogImage: '/images/main/bromo.jpg',
+      pillar: 'about',
+      fullWidth: false,
+    },
+  },
+  {
     // Fallback aman agar URL tak dikenal tidak menyebabkan blank screen
     path: '/:pathMatch(.*)*',
     redirect: { name: 'home' },
@@ -107,12 +121,18 @@ function applyRouteSeo(to) {
   upsertCanonical(canonicalUrl)
 
   upsertMeta('meta[property="og:title"]', { property: 'og:title', content: fullTitle })
-  upsertMeta('meta[property="og:description"]', { property: 'og:description', content: description })
+  upsertMeta('meta[property="og:description"]', {
+    property: 'og:description',
+    content: description,
+  })
   upsertMeta('meta[property="og:url"]', { property: 'og:url', content: canonicalUrl })
   upsertMeta('meta[property="og:image"]', { property: 'og:image', content: ogImage })
 
   upsertMeta('meta[name="twitter:title"]', { name: 'twitter:title', content: fullTitle })
-  upsertMeta('meta[name="twitter:description"]', { name: 'twitter:description', content: description })
+  upsertMeta('meta[name="twitter:description"]', {
+    name: 'twitter:description',
+    content: description,
+  })
   upsertMeta('meta[name="twitter:image"]', { name: 'twitter:image', content: ogImage })
 }
 

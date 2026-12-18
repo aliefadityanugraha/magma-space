@@ -17,12 +17,18 @@ const emit = defineEmits(['row-action'])
     data-evidence-card
   >
     <!-- Header Ringkas: Visual 3D Saat Ini + Pill Status Resmi -->
-    <div class="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2">
-      <p class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-slate-800 uppercase">
+    <div
+      class="flex items-center justify-between gap-2 border-b border-slate-100 bg-slate-50/80 px-3 py-2"
+    >
+      <p
+        class="inline-flex items-center gap-1.5 text-[11px] font-extrabold tracking-wide text-slate-800 uppercase"
+      >
         <EduIcon name="view_in_ar" class="text-[15px] text-[#B45309]" />
         <span>Visual 3D Saat Ini</span>
       </p>
-      <span class="inline-flex items-center rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]">
+      <span
+        class="inline-flex items-center rounded-full bg-[#FEF3C7] px-2 py-0.5 text-[10px] font-bold text-[#92400E]"
+      >
         Sesuai data resmi
       </span>
     </div>
@@ -34,7 +40,9 @@ const emit = defineEmits(['row-action'])
         :key="row.id"
         :data-evidence-id="row.id"
         class="px-3 py-2 transition-colors duration-300"
-        :class="highlightId === row.id ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : 'bg-white'"
+        :class="
+          highlightId === row.id ? 'bg-amber-100 ring-2 ring-inset ring-amber-400' : 'bg-white'
+        "
       >
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold text-slate-900">{{ row.part }}</span>
@@ -65,7 +73,10 @@ const emit = defineEmits(['row-action'])
       </li>
     </ul>
 
-    <p v-if="staticNote" class="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-[10px] leading-snug text-slate-500">
+    <p
+      v-if="staticNote"
+      class="border-t border-slate-100 bg-slate-50 px-3 py-1.5 text-[10px] leading-snug text-slate-500"
+    >
       {{ staticNote }}
     </p>
   </section>

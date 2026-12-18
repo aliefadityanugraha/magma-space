@@ -190,7 +190,13 @@ export const useInformationStore = defineStore('information', () => {
     if (!cleanCode) return
     const existing = volcanoVisualCache.value[cleanCode]
     const now = Date.now()
-    if (!force && existing && !existing.loading && existing.fetchedAt && now - existing.fetchedAt < CACHE_TTL_MS) {
+    if (
+      !force &&
+      existing &&
+      !existing.loading &&
+      existing.fetchedAt &&
+      now - existing.fetchedAt < CACHE_TTL_MS
+    ) {
       return
     }
     if (existing?.loading) return
@@ -275,7 +281,13 @@ export const useInformationStore = defineStore('information', () => {
     if (!cleanCode) return
     const existing = volcanoVarHistoryCache.value[cleanCode]
     const now = Date.now()
-    if (!force && existing && !existing.loading && existing.fetchedAt && now - existing.fetchedAt < CACHE_TTL_MS) {
+    if (
+      !force &&
+      existing &&
+      !existing.loading &&
+      existing.fetchedAt &&
+      now - existing.fetchedAt < CACHE_TTL_MS
+    ) {
       return
     }
     if (existing?.loading) return
@@ -667,9 +679,7 @@ export const useInformationStore = defineStore('information', () => {
       const nom = nomSettled.status === 'fulfilled' ? nomSettled.value : null
 
       const pvmbgAdm =
-        res?.ok && res.data
-          ? [res.data.kab_kota, res.data.provinsi].filter(Boolean).join(', ')
-          : ''
+        res?.ok && res.data ? [res.data.kab_kota, res.data.provinsi].filter(Boolean).join(', ') : ''
 
       const finalName =
         presetTitle ||
@@ -678,10 +688,7 @@ export const useInformationStore = defineStore('information', () => {
         (sourceType === 'gps' ? 'Lokasi GPS Anda' : 'Titik Pilihan Peta')
 
       const finalRegency =
-        presetSubtitle ||
-        nom?.subtitle ||
-        pvmbgAdm ||
-        `${numLat.toFixed(4)}, ${numLng.toFixed(4)}`
+        presetSubtitle || nom?.subtitle || pvmbgAdm || `${numLat.toFixed(4)}, ${numLng.toFixed(4)}`
 
       if (customMapArea.value) {
         customMapArea.value = {
@@ -783,7 +790,12 @@ export const useInformationStore = defineStore('information', () => {
     if (!cleanId) return
     const existing = landslideDetailCache.value[cleanId]
     const now = Date.now()
-    if (existing && !existing.loading && existing.fetchedAt && now - existing.fetchedAt < CACHE_TTL_MS) {
+    if (
+      existing &&
+      !existing.loading &&
+      existing.fetchedAt &&
+      now - existing.fetchedAt < CACHE_TTL_MS
+    ) {
       return
     }
     if (existing?.loading) return
@@ -853,7 +865,8 @@ export const useInformationStore = defineStore('information', () => {
 
   function focusLandslideOnMap(item) {
     const target = item || selectedLandslide.value
-    if (!target || !Number.isFinite(Number(target.lat)) || !Number.isFinite(Number(target.lng))) return
+    if (!target || !Number.isFinite(Number(target.lat)) || !Number.isFinite(Number(target.lng)))
+      return
     if (!layerState.value.landslide) {
       layerState.value.landslide = true
     }
@@ -954,7 +967,12 @@ export const useInformationStore = defineStore('information', () => {
    */
   async function fetchLiveMagmaData({ force = false } = {}) {
     const now = Date.now()
-    if (!force && lastFetchedAt.value && now - lastFetchedAt.value < CACHE_TTL_MS && isLiveData.value) {
+    if (
+      !force &&
+      lastFetchedAt.value &&
+      now - lastFetchedAt.value < CACHE_TTL_MS &&
+      isLiveData.value
+    ) {
       dataSource.value = 'cache'
       isStale.value = false
       return
@@ -983,25 +1001,17 @@ export const useInformationStore = defineStore('information', () => {
 
     isLoading.value = true
     try {
-      const [
-        volListRes,
-        volVarRes,
-        venRes,
-        vonaRes,
-        eqRes,
-        lsRes,
-        prRes,
-        statsRes,
-      ] = await Promise.allSettled([
-        volcanoApi.getRawList({ version: 'v2' }),
-        volcanoApi.getVarList({ version: 'v2' }),
-        volcanoApi.getVenList({ version: 'v2', page: 1 }),
-        volcanoApi.getVonaList({ version: 'v2', page: 1 }),
-        earthquakeApi.getList({ version: 'v2' }),
-        landslideApi.getList({ version: 'v2' }),
-        geohazardApi.getPressReleases({ version: 'v2' }),
-        geohazardApi.getStatistics({ version: 'v2', period: 1 }),
-      ])
+      const [volListRes, volVarRes, venRes, vonaRes, eqRes, lsRes, prRes, statsRes] =
+        await Promise.allSettled([
+          volcanoApi.getRawList({ version: 'v2' }),
+          volcanoApi.getVarList({ version: 'v2' }),
+          volcanoApi.getVenList({ version: 'v2', page: 1 }),
+          volcanoApi.getVonaList({ version: 'v2', page: 1 }),
+          earthquakeApi.getList({ version: 'v2' }),
+          landslideApi.getList({ version: 'v2' }),
+          geohazardApi.getPressReleases({ version: 'v2' }),
+          geohazardApi.getStatistics({ version: 'v2', period: 1 }),
+        ])
 
       let anyLive = false
 
@@ -1038,7 +1048,11 @@ export const useInformationStore = defineStore('information', () => {
         events.value = [...liveEvents, ...fallbackHoax]
       }
 
-      if (vonaRes.status === 'fulfilled' && vonaRes.value?.ok && Array.isArray(vonaRes.value.data)) {
+      if (
+        vonaRes.status === 'fulfilled' &&
+        vonaRes.value?.ok &&
+        Array.isArray(vonaRes.value.data)
+      ) {
         vonaList.value = vonaRes.value.data
         if (vonaRes.value.data.length > 0) anyLive = true
       }

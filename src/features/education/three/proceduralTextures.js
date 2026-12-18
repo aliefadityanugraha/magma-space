@@ -331,9 +331,7 @@ export function createTopographicGridTexture() {
       const steps = 80
       for (let s = 0; s <= steps; s++) {
         const a = (s / steps) * Math.PI * 2
-        const wobble =
-          Math.sin(a * 3 + phase + rIdx * 0.35) * 14 +
-          Math.cos(a * 5 - phase) * 7
+        const wobble = Math.sin(a * 3 + phase + rIdx * 0.35) * 14 + Math.cos(a * 5 - phase) * 7
         const px = x + Math.cos(a) * (r + wobble)
         const py = y + Math.sin(a) * (r * 0.84 + wobble)
         if (s === 0) ctx.moveTo(px, py)

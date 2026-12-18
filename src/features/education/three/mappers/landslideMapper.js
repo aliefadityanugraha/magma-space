@@ -75,7 +75,10 @@ function detectVulnerabilityLevel(judul = '', deskripsi = '', kerentananText = '
     if (HIGH_TEXT_REGEX.test(vulnLower) || HIGH_TEXT_REGEX.test(descLower)) {
       return 'HIGH'
     }
-    if (/menengah|\bnendatan\b|\bslump\b/.test(vulnLower) || /menengah|\bnendatan\b|\bslump\b/.test(descLower)) {
+    if (
+      /menengah|\bnendatan\b|\bslump\b/.test(vulnLower) ||
+      /menengah|\bnendatan\b|\bslump\b/.test(descLower)
+    ) {
       return 'MEDIUM'
     }
     return 'HIGH'
@@ -95,7 +98,9 @@ function detectVulnerabilityLevel(judul = '', deskripsi = '', kerentananText = '
 }
 
 function extractSlopeLabel(text = '') {
-  const angleMatch = text.match(/(\d+(?:[.,]\d+)?\s*°?\s*(?:-|–|s\.?d\.?|hingga)\s*\d+(?:[.,]\d+)?\s*°)/i)
+  const angleMatch = text.match(
+    /(\d+(?:[.,]\d+)?\s*°?\s*(?:-|–|s\.?d\.?|hingga)\s*\d+(?:[.,]\d+)?\s*°)/i,
+  )
   if (angleMatch) return angleMatch[1].replace(/\s+/g, '')
   const singleMatch = text.match(/kemiringan[^.\n]{0,20}?(\d+(?:[.,]\d+)?\s*°)/i)
   if (singleMatch) return singleMatch[1].replace(/\s+/g, '')
@@ -215,7 +220,9 @@ export function mapLandslideTo3DState(item, detailData = null) {
     hazardType: 'landslide',
     title: judul,
     shortTitle: raw.kecamatan
-      ? `Kec. ${String(raw.kecamatan).toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase())}`
+      ? `Kec. ${String(raw.kecamatan)
+          .toLowerCase()
+          .replace(/\b\w/g, (c) => c.toUpperCase())}`
       : judul.slice(0, 42),
     reporter: String(detailLaporan?.pelapor || raw.pelapor || 'PVMBG'),
     datetimeLabel: `${raw.local_datetime || '-'} ${raw.time_zone || ''}`.trim(),

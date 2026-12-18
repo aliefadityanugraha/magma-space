@@ -34,10 +34,7 @@
       "id": "awan-panas-guguran",
       "letter": "A",
       "title": "Awan Panas Guguran",
-      "synonyms": [
-        "Wedhus Gembel",
-        "Pyroclastic Density Current"
-      ],
+      "synonyms": ["Wedhus Gembel", "Pyroclastic Density Current"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -69,10 +66,7 @@
       "id": "awan-panas",
       "letter": "A",
       "title": "Awan Panas",
-      "synonyms": [
-        "Awan panas letusan",
-        "Aliran piroklastik"
-      ],
+      "synonyms": ["Awan panas letusan", "Aliran piroklastik"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -84,9 +78,7 @@
       "id": "active-degassing",
       "letter": "A",
       "title": "Active Degassing",
-      "synonyms": [
-        "Pelepasan Gas Aktif"
-      ],
+      "synonyms": ["Pelepasan Gas Aktif"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -110,9 +102,7 @@
       "id": "air-sulfat",
       "letter": "A",
       "title": "Air Sulfat",
-      "synonyms": [
-        "Acid Sulfate Water"
-      ],
+      "synonyms": ["Acid Sulfate Water"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -124,10 +114,7 @@
       "id": "air-klorida",
       "letter": "A",
       "title": "Air Klorida",
-      "synonyms": [
-        "Alkali klorida",
-        "Netral-klorida"
-      ],
+      "synonyms": ["Alkali klorida", "Netral-klorida"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -139,9 +126,7 @@
       "id": "area-sumber",
       "letter": "A",
       "title": "Area Sumber",
-      "synonyms": [
-        "Source Area"
-      ],
+      "synonyms": ["Source Area"],
       "category": "GERAKAN_TANAH",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -173,9 +158,7 @@
       "id": "area-pengendapan",
       "letter": "A",
       "title": "Area Pengendapan",
-      "synonyms": [
-        "Deposition Area"
-      ],
+      "synonyms": ["Deposition Area"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -211,9 +194,7 @@
       "id": "bahaya-primer",
       "letter": "B",
       "title": "Bahaya Primer",
-      "synonyms": [
-        "Primary Volcanic Hazard"
-      ],
+      "synonyms": ["Primary Volcanic Hazard"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -225,9 +206,7 @@
       "id": "bahaya-sekunder",
       "letter": "B",
       "title": "Bahaya Sekunder",
-      "synonyms": [
-        "Secondary Volcanic Hazard"
-      ],
+      "synonyms": ["Secondary Volcanic Hazard"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -251,9 +230,7 @@
       "id": "busur-gunung-api",
       "letter": "B",
       "title": "Busur Gunung Api",
-      "synonyms": [
-        "Volcanic Arc"
-      ],
+      "synonyms": ["Volcanic Arc"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -265,9 +242,7 @@
       "id": "bicarbonate-waters",
       "letter": "B",
       "title": "Bicarbonate Waters",
-      "synonyms": [
-        "Fluida bikarbonat"
-      ],
+      "synonyms": ["Fluida bikarbonat"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -279,9 +254,7 @@
       "id": "bongkah",
       "letter": "B",
       "title": "Bongkah",
-      "synonyms": [
-        "Boulder"
-      ],
+      "synonyms": ["Boulder"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -293,10 +266,7 @@
       "id": "bidang-longsor",
       "letter": "B",
       "title": "Bidang Longsor (Bidang Runtuh)",
-      "synonyms": [
-        "Bidang runtuh",
-        "Slip surface"
-      ],
+      "synonyms": ["Bidang runtuh", "Slip surface"],
       "category": "GERAKAN_TANAH",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -328,9 +298,7 @@
       "id": "bencana-gerakan-tanah",
       "letter": "B",
       "title": "Bencana Gerakan Tanah",
-      "synonyms": [
-        "Bencana Tanah Longsor"
-      ],
+      "synonyms": ["Bencana Tanah Longsor"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -342,10 +310,7 @@
       "id": "batuan-dasar",
       "letter": "B",
       "title": "Batuan Dasar",
-      "synonyms": [
-        "Bedrock",
-        "Batuan insitu"
-      ],
+      "synonyms": ["Bedrock", "Batuan insitu"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -357,10 +322,7 @@
       "id": "conduit",
       "letter": "C",
       "title": "Conduit (Konduit)",
-      "synonyms": [
-        "Konduit",
-        "Pipa kepundan"
-      ],
+      "synonyms": ["Konduit", "Pipa kepundan"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -392,9 +354,7 @@
       "id": "deposit",
       "letter": "D",
       "title": "Deposit (Endapan)",
-      "synonyms": [
-        "Endapan"
-      ],
+      "synonyms": ["Endapan"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -406,9 +366,7 @@
       "id": "dike",
       "letter": "D",
       "title": "Dike (Retas)",
-      "synonyms": [
-        "Retas"
-      ],
+      "synonyms": ["Retas"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -440,9 +398,7 @@
       "id": "deformasi-gunung-api",
       "letter": "D",
       "title": "Deformasi Gunung Api",
-      "synonyms": [
-        "Volcanic Deformation"
-      ],
+      "synonyms": ["Volcanic Deformation"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -454,9 +410,7 @@
       "id": "deflasi",
       "letter": "D",
       "title": "Deflasi",
-      "synonyms": [
-        "Deflation"
-      ],
+      "synonyms": ["Deflation"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -468,10 +422,7 @@
       "id": "danau-kawah",
       "letter": "D",
       "title": "Danau Kawah",
-      "synonyms": [
-        "Danau kaldera",
-        "Crater lake"
-      ],
+      "synonyms": ["Danau kaldera", "Crater lake"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -503,9 +454,7 @@
       "id": "double-bounce-scattering",
       "letter": "D",
       "title": "Double Bounce Scattering / Multiple Scattering",
-      "synonyms": [
-        "Hamburan pantulan ganda"
-      ],
+      "synonyms": ["Hamburan pantulan ganda"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -517,9 +466,7 @@
       "id": "data-citra",
       "letter": "D",
       "title": "Data Citra",
-      "synonyms": [
-        "Citra penginderaan jauh"
-      ],
+      "synonyms": ["Citra penginderaan jauh"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -531,9 +478,7 @@
       "id": "doas",
       "letter": "D",
       "title": "Differential Optical Absorption Spectroscopy (DOAS)",
-      "synonyms": [
-        "DOAS"
-      ],
+      "synonyms": ["DOAS"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -545,9 +490,7 @@
       "id": "diferensiasi-magma",
       "letter": "D",
       "title": "Diferensiasi Magma",
-      "synonyms": [
-        "Proses FARM"
-      ],
+      "synonyms": ["Proses FARM"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -559,9 +502,7 @@
       "id": "debris-avalanche",
       "letter": "D",
       "title": "Debris Avalanche",
-      "synonyms": [
-        "Longsoran puing gunung api"
-      ],
+      "synonyms": ["Longsoran puing gunung api"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -573,9 +514,7 @@
       "id": "erupsi-sentral",
       "letter": "E",
       "title": "Erupsi Sentral",
-      "synonyms": [
-        "Central Eruption"
-      ],
+      "synonyms": ["Central Eruption"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -587,9 +526,7 @@
       "id": "erupsi-magmatik",
       "letter": "E",
       "title": "Erupsi Magmatik",
-      "synonyms": [
-        "Magmatic Eruption"
-      ],
+      "synonyms": ["Magmatic Eruption"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -613,9 +550,7 @@
       "id": "edm",
       "letter": "E",
       "title": "EDM (Electronic Distance Measurement)",
-      "synonyms": [
-        "Electronic Distance Measurement"
-      ],
+      "synonyms": ["Electronic Distance Measurement"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -627,9 +562,7 @@
       "id": "endapan-talus-colluvial",
       "letter": "E",
       "title": "Endapan Talus / Colluvial",
-      "synonyms": [
-        "Endapan koluvial"
-      ],
+      "synonyms": ["Endapan koluvial"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -641,9 +574,7 @@
       "id": "endapan-alluvial",
       "letter": "E",
       "title": "Endapan Alluvial",
-      "synonyms": [
-        "Endapan sungai"
-      ],
+      "synonyms": ["Endapan sungai"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -655,9 +586,7 @@
       "id": "endapan-danau",
       "letter": "E",
       "title": "Endapan Danau",
-      "synonyms": [
-        "Lacustrine deposit"
-      ],
+      "synonyms": ["Lacustrine deposit"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -669,9 +598,7 @@
       "id": "endapan-eolian",
       "letter": "E",
       "title": "Endapan Eolian",
-      "synonyms": [
-        "Aeolian deposit"
-      ],
+      "synonyms": ["Aeolian deposit"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -683,9 +610,7 @@
       "id": "endapan-residual",
       "letter": "E",
       "title": "Endapan Residual",
-      "synonyms": [
-        "Tanah residual"
-      ],
+      "synonyms": ["Tanah residual"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -745,10 +670,7 @@
       "id": "fumarola",
       "letter": "F",
       "title": "Fumarola",
-      "synonyms": [
-        "Fumarole",
-        "Fumerol"
-      ],
+      "synonyms": ["Fumarole", "Fumerol"],
       "category": "HIDROGEOKIMIA",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -780,9 +702,7 @@
       "id": "gunung-api",
       "letter": "G",
       "title": "Gunung Api",
-      "synonyms": [
-        "Volcano"
-      ],
+      "synonyms": ["Volcano"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -794,9 +714,7 @@
       "id": "gunung-api-strato",
       "letter": "G",
       "title": "Gunung Api Strato",
-      "synonyms": [
-        "Stratovolcano"
-      ],
+      "synonyms": ["Stratovolcano"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -808,9 +726,7 @@
       "id": "gunung-api-perisai",
       "letter": "G",
       "title": "Gunung Api Perisai",
-      "synonyms": [
-        "Shield volcano"
-      ],
+      "synonyms": ["Shield volcano"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -834,9 +750,7 @@
       "id": "gps",
       "letter": "G",
       "title": "GPS (Global Positioning System)",
-      "synonyms": [
-        "Global Positioning System"
-      ],
+      "synonyms": ["Global Positioning System"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -848,9 +762,7 @@
       "id": "graben",
       "letter": "G",
       "title": "Graben",
-      "synonyms": [
-        "Nendatan tektonik"
-      ],
+      "synonyms": ["Nendatan tektonik"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -862,9 +774,7 @@
       "id": "gempa-vulkanik-dalam",
       "letter": "G",
       "title": "Gempa Vulkanik Dalam (Tipe A)",
-      "synonyms": [
-        "Volcanic-Tectonic (VT) Earthquake"
-      ],
+      "synonyms": ["Volcanic-Tectonic (VT) Earthquake"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -888,9 +798,7 @@
       "id": "gempa-tremor",
       "letter": "G",
       "title": "Gempa Tremor",
-      "synonyms": [
-        "Volcanic Tremor"
-      ],
+      "synonyms": ["Volcanic Tremor"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -902,9 +810,7 @@
       "id": "gempa-letusan",
       "letter": "G",
       "title": "Gempa Letusan",
-      "synonyms": [
-        "Explosion Earthquake"
-      ],
+      "synonyms": ["Explosion Earthquake"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -916,10 +822,7 @@
       "id": "hujan-abu",
       "letter": "H",
       "title": "Hujan Abu",
-      "synonyms": [
-        "Ashfall",
-        "Jatuhan piroklastik halus"
-      ],
+      "synonyms": ["Ashfall", "Jatuhan piroklastik halus"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -951,9 +854,7 @@
       "id": "hujan-lumpur",
       "letter": "H",
       "title": "Hujan Lumpur",
-      "synonyms": [
-        "Mud rain"
-      ],
+      "synonyms": ["Mud rain"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -965,9 +866,7 @@
       "id": "hot-springs",
       "letter": "H",
       "title": "Hot Springs (Mata Air Panas)",
-      "synonyms": [
-        "Mata air panas"
-      ],
+      "synonyms": ["Mata air panas"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -991,9 +890,7 @@
       "id": "hamburan-mie",
       "letter": "H",
       "title": "Hamburan Mie",
-      "synonyms": [
-        "Mie scattering"
-      ],
+      "synonyms": ["Mie scattering"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1005,9 +902,7 @@
       "id": "hamburan-rayleigh",
       "letter": "H",
       "title": "Hamburan Rayleigh",
-      "synonyms": [
-        "Rayleigh scattering"
-      ],
+      "synonyms": ["Rayleigh scattering"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1019,10 +914,7 @@
       "id": "hiposenter",
       "letter": "H",
       "title": "Hiposenter",
-      "synonyms": [
-        "Hypocenter",
-        "Fokus gempa"
-      ],
+      "synonyms": ["Hypocenter", "Fokus gempa"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1034,9 +926,7 @@
       "id": "inflasi",
       "letter": "I",
       "title": "Inflasi",
-      "synonyms": [
-        "Inflation"
-      ],
+      "synonyms": ["Inflation"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1048,9 +938,7 @@
       "id": "insar",
       "letter": "I",
       "title": "InSAR (Interferometry Synthetic Aperture Radar)",
-      "synonyms": [
-        "InSAR"
-      ],
+      "synonyms": ["InSAR"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1062,9 +950,7 @@
       "id": "indeks-plastisitas",
       "letter": "I",
       "title": "Indeks Plastisitas",
-      "synonyms": [
-        "Plasticity Index"
-      ],
+      "synonyms": ["Plasticity Index"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1088,9 +974,7 @@
       "id": "intrusi",
       "letter": "I",
       "title": "Intrusi",
-      "synonyms": [
-        "Plutonik"
-      ],
+      "synonyms": ["Plutonik"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1102,9 +986,7 @@
       "id": "intensitas-gempa-bumi",
       "letter": "I",
       "title": "Intensitas Gempa Bumi",
-      "synonyms": [
-        "Skala MMI"
-      ],
+      "synonyms": ["Skala MMI"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1116,9 +998,7 @@
       "id": "ignimbrite",
       "letter": "I",
       "title": "Ignimbrite (Ignimbrit)",
-      "synonyms": [
-        "Endapan aliran piroklastik"
-      ],
+      "synonyms": ["Endapan aliran piroklastik"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1130,9 +1010,7 @@
       "id": "jaringan-seismometer",
       "letter": "J",
       "title": "Jaringan Seismometer",
-      "synonyms": [
-        "Seismic Network"
-      ],
+      "synonyms": ["Seismic Network"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1144,9 +1022,7 @@
       "id": "jarak-miring",
       "letter": "J",
       "title": "Jarak Miring",
-      "synonyms": [
-        "Slope distance"
-      ],
+      "synonyms": ["Slope distance"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1158,9 +1034,7 @@
       "id": "jarak-datar",
       "letter": "J",
       "title": "Jarak Datar",
-      "synonyms": [
-        "Horizontal distance"
-      ],
+      "synonyms": ["Horizontal distance"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1172,9 +1046,7 @@
       "id": "jenis-gerakan-tanah",
       "letter": "J",
       "title": "Jenis Gerakan Tanah",
-      "synonyms": [
-        "Klasifikasi Varnes"
-      ],
+      "synonyms": ["Klasifikasi Varnes"],
       "category": "GERAKAN_TANAH",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -1186,9 +1058,7 @@
       "id": "jenis-gelombang-gempa-bumi",
       "letter": "J",
       "title": "Jenis Gelombang Gempa Bumi",
-      "synonyms": [
-        "Body wave & Surface wave"
-      ],
+      "synonyms": ["Body wave & Surface wave"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -1200,9 +1070,7 @@
       "id": "jarak-landaan-inundansi",
       "letter": "J",
       "title": "Jarak Landaan / Inundansi",
-      "synonyms": [
-        "Inundation distance"
-      ],
+      "synonyms": ["Inundation distance"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1214,9 +1082,7 @@
       "id": "juvenile",
       "letter": "J",
       "title": "Juvenile",
-      "synonyms": [
-        "Tephra segar"
-      ],
+      "synonyms": ["Tephra segar"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1240,9 +1106,7 @@
       "id": "krb-gunung-api-iii",
       "letter": "K",
       "title": "Kawasan Rawan Bencana Gunung Api III",
-      "synonyms": [
-        "KRB III"
-      ],
+      "synonyms": ["KRB III"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -1254,9 +1118,7 @@
       "id": "krb-gunung-api-ii",
       "letter": "K",
       "title": "Kawasan Rawan Bencana Gunung Api II",
-      "synonyms": [
-        "KRB II"
-      ],
+      "synonyms": ["KRB II"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -1268,9 +1130,7 @@
       "id": "krb-gunung-api-i",
       "letter": "K",
       "title": "Kawasan Rawan Bencana Gunung Api I",
-      "synonyms": [
-        "KRB I"
-      ],
+      "synonyms": ["KRB I"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -1354,10 +1214,7 @@
       "id": "lontaran-batu",
       "letter": "L",
       "title": "Lontaran Batu (Pijar)",
-      "synonyms": [
-        "Bom gunung api",
-        "Volcanic bomb"
-      ],
+      "synonyms": ["Bom gunung api", "Volcanic bomb"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1369,9 +1226,7 @@
       "id": "longsoran-gunung-api",
       "letter": "L",
       "title": "Longsoran Gunung Api",
-      "synonyms": [
-        "Sector collapse"
-      ],
+      "synonyms": ["Sector collapse"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1383,9 +1238,7 @@
       "id": "lava-tali",
       "letter": "L",
       "title": "Lava Tali",
-      "synonyms": [
-        "Pahoehoe lava"
-      ],
+      "synonyms": ["Pahoehoe lava"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1397,9 +1250,7 @@
       "id": "lava-bongkah",
       "letter": "L",
       "title": "Lava Bongkah",
-      "synonyms": [
-        "Block lava"
-      ],
+      "synonyms": ["Block lava"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1411,9 +1262,7 @@
       "id": "lava-bantal",
       "letter": "L",
       "title": "Lava Bantal",
-      "synonyms": [
-        "Pillow lava"
-      ],
+      "synonyms": ["Pillow lava"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1425,10 +1274,7 @@
       "id": "lahar-hujan",
       "letter": "L",
       "title": "Lahar Hujan (Sekunder)",
-      "synonyms": [
-        "Lahar dingin",
-        "Rain-triggered lahar"
-      ],
+      "synonyms": ["Lahar dingin", "Rain-triggered lahar"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -1460,9 +1306,7 @@
       "id": "lahar-letusan",
       "letter": "L",
       "title": "Lahar Letusan (Primer)",
-      "synonyms": [
-        "Primary lahar"
-      ],
+      "synonyms": ["Primary lahar"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1486,9 +1330,7 @@
       "id": "longsoran-berurutan",
       "letter": "L",
       "title": "Longsoran Berurutan",
-      "synonyms": [
-        "Successive slips"
-      ],
+      "synonyms": ["Successive slips"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1512,10 +1354,7 @@
       "id": "monitoring-gunung-api",
       "letter": "M",
       "title": "Monitoring Gunung Api",
-      "synonyms": [
-        "Pemantauan gunung api",
-        "Pengamatan gunung api"
-      ],
+      "synonyms": ["Pemantauan gunung api", "Pengamatan gunung api"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1539,10 +1378,7 @@
       "id": "mud-pool",
       "letter": "M",
       "title": "Mud Pool",
-      "synonyms": [
-        "Mudpot",
-        "Mud volcano"
-      ],
+      "synonyms": ["Mudpot", "Mud volcano"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1554,9 +1390,7 @@
       "id": "multi-gas",
       "letter": "M",
       "title": "Multi-component Gas Analyzer System (Multi-GAS)",
-      "synonyms": [
-        "Multi-GAS"
-      ],
+      "synonyms": ["Multi-GAS"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1604,9 +1438,7 @@
       "id": "melange",
       "letter": "M",
       "title": "Melange",
-      "synonyms": [
-        "Bancuh"
-      ],
+      "synonyms": ["Bancuh"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1618,9 +1450,7 @@
       "id": "material-pindahan",
       "letter": "M",
       "title": "Material Pindahan",
-      "synonyms": [
-        "Displaced material"
-      ],
+      "synonyms": ["Displaced material"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1632,9 +1462,7 @@
       "id": "mata-air",
       "letter": "M",
       "title": "Mata Air",
-      "synonyms": [
-        "Spring"
-      ],
+      "synonyms": ["Spring"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1646,9 +1474,7 @@
       "id": "nab-psd",
       "letter": "N",
       "title": "Nilai Ambang Batas Paparan Singkat (PSD)",
-      "synonyms": [
-        "STEL"
-      ],
+      "synonyms": ["STEL"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1660,9 +1486,7 @@
       "id": "nab-ktd",
       "letter": "N",
       "title": "Nilai Ambang Batas Kadar Tertinggi Diperkenankan (KTD)",
-      "synonyms": [
-        "Ceiling limit"
-      ],
+      "synonyms": ["Ceiling limit"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1674,9 +1498,7 @@
       "id": "nilai-ambang-batas",
       "letter": "N",
       "title": "Nilai Ambang Batas (NAB)",
-      "synonyms": [
-        "Threshold Limit Value"
-      ],
+      "synonyms": ["Threshold Limit Value"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1688,9 +1510,7 @@
       "id": "objek-bencana-gunung-api",
       "letter": "O",
       "title": "Objek Bencana Gunung Api",
-      "synonyms": [
-        "Elemen terpapar"
-      ],
+      "synonyms": ["Elemen terpapar"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1726,9 +1546,7 @@
       "id": "obsidian",
       "letter": "O",
       "title": "Obsidian",
-      "synonyms": [
-        "Gelas vulkanik"
-      ],
+      "synonyms": ["Gelas vulkanik"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1788,9 +1606,7 @@
       "id": "pengurangan-risiko-bencana-gunung-api",
       "letter": "P",
       "title": "Pengurangan Risiko Bencana Gunung Api",
-      "synonyms": [
-        "PRB Gunung Api"
-      ],
+      "synonyms": ["PRB Gunung Api"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1802,9 +1618,7 @@
       "id": "pyroclastic-surge",
       "letter": "P",
       "title": "Pyroclastic Surge",
-      "synonyms": [
-        "Piroklastik surge"
-      ],
+      "synonyms": ["Piroklastik surge"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1816,9 +1630,7 @@
       "id": "pengamat-gunung-api",
       "letter": "P",
       "title": "Pengamat Gunung Api",
-      "synonyms": [
-        "Petugas Pos PGA"
-      ],
+      "synonyms": ["Petugas Pos PGA"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1866,9 +1678,7 @@
       "id": "rover",
       "letter": "R",
       "title": "Rover",
-      "synonyms": [
-        "Titik ukur bergerak"
-      ],
+      "synonyms": ["Titik ukur bergerak"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1880,9 +1690,7 @@
       "id": "reflektor",
       "letter": "R",
       "title": "Reflektor",
-      "synonyms": [
-        "Prisma reflektor"
-      ],
+      "synonyms": ["Prisma reflektor"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1894,9 +1702,7 @@
       "id": "rhyolite",
       "letter": "R",
       "title": "Rhyolite (Riolit)",
-      "synonyms": [
-        "Riolit"
-      ],
+      "synonyms": ["Riolit"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1908,9 +1714,7 @@
       "id": "referens",
       "letter": "R",
       "title": "Referens",
-      "synonyms": [
-        "Titik ikat tetap"
-      ],
+      "synonyms": ["Titik ikat tetap"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1958,9 +1762,7 @@
       "id": "robohan",
       "letter": "R",
       "title": "Robohan",
-      "synonyms": [
-        "Topple"
-      ],
+      "synonyms": ["Topple"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -1996,10 +1798,7 @@
       "id": "seismograf",
       "letter": "S",
       "title": "Seismograf",
-      "synonyms": [
-        "Seismometer",
-        "Seismogram"
-      ],
+      "synonyms": ["Seismometer", "Seismogram"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2011,9 +1810,7 @@
       "id": "seismologi-gunung-api",
       "letter": "S",
       "title": "Seismologi Gunung Api",
-      "synonyms": [
-        "Volcano Seismology"
-      ],
+      "synonyms": ["Volcano Seismology"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2037,9 +1834,7 @@
       "id": "sistem-peringatan-dini-gunung-api",
       "letter": "S",
       "title": "Sistem Peringatan Dini Gunung Api",
-      "synonyms": [
-        "Volcano Early Warning System"
-      ],
+      "synonyms": ["Volcano Early Warning System"],
       "category": "STATUS_ZONASI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2051,9 +1846,7 @@
       "id": "sipat-datar",
       "letter": "S",
       "title": "Sipat Datar",
-      "synonyms": [
-        "Levelling"
-      ],
+      "synonyms": ["Levelling"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2065,9 +1858,7 @@
       "id": "siklus-vulkanik",
       "letter": "S",
       "title": "Siklus Vulkanik",
-      "synonyms": [
-        "Volcanic cycle"
-      ],
+      "synonyms": ["Volcanic cycle"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2079,9 +1870,7 @@
       "id": "sejarah-letusan",
       "letter": "S",
       "title": "Sejarah Letusan",
-      "synonyms": [
-        "Eruption history"
-      ],
+      "synonyms": ["Eruption history"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2093,9 +1882,7 @@
       "id": "sampel",
       "letter": "S",
       "title": "Sampel (Conto)",
-      "synonyms": [
-        "Conto"
-      ],
+      "synonyms": ["Conto"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2107,9 +1894,7 @@
       "id": "surface-scattering",
       "letter": "S",
       "title": "Surface Scattering",
-      "synonyms": [
-        "Hamburan permukaan"
-      ],
+      "synonyms": ["Hamburan permukaan"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2121,9 +1906,7 @@
       "id": "sun-synchronous-polar-orbit",
       "letter": "S",
       "title": "Sun-Synchronous Polar Orbit",
-      "synonyms": [
-        "Orbit polar sinkron matahari"
-      ],
+      "synonyms": ["Orbit polar sinkron matahari"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2135,9 +1918,7 @@
       "id": "sensor-aktif",
       "letter": "S",
       "title": "Sensor Aktif",
-      "synonyms": [
-        "Active sensor"
-      ],
+      "synonyms": ["Active sensor"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2149,9 +1930,7 @@
       "id": "sensor-pasif",
       "letter": "S",
       "title": "Sensor Pasif",
-      "synonyms": [
-        "Passive sensor"
-      ],
+      "synonyms": ["Passive sensor"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2163,9 +1942,7 @@
       "id": "tipe-saint-vincent",
       "letter": "T",
       "title": "Tipe Saint-Vincent",
-      "synonyms": [
-        "Erupsi Tipe Saint-Vincent"
-      ],
+      "synonyms": ["Erupsi Tipe Saint-Vincent"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2177,9 +1954,7 @@
       "id": "tipe-gunung-api",
       "letter": "T",
       "title": "Tipe Gunung Api (Tipe A, B, C)",
-      "synonyms": [
-        "Klasifikasi gunung api Indonesia"
-      ],
+      "synonyms": ["Klasifikasi gunung api Indonesia"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2203,9 +1978,7 @@
       "id": "tsunami-gunung-api",
       "letter": "T",
       "title": "Tsunami Gunung Api",
-      "synonyms": [
-        "Volcanic tsunami"
-      ],
+      "synonyms": ["Volcanic tsunami"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -2237,9 +2010,7 @@
       "id": "titik-ukur",
       "letter": "T",
       "title": "Titik Ukur (Benchmark)",
-      "synonyms": [
-        "Benchmark"
-      ],
+      "synonyms": ["Benchmark"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2251,9 +2022,7 @@
       "id": "tingkat-aktivitas-gunung-api",
       "letter": "T",
       "title": "Tingkat Aktivitas Gunung Api",
-      "synonyms": [
-        "Status gunung api"
-      ],
+      "synonyms": ["Status gunung api"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2265,9 +2034,7 @@
       "id": "tingkat-aktivitas-normal",
       "letter": "T",
       "title": "Tingkat Aktivitas Normal (Level I)",
-      "synonyms": [
-        "Status Normal"
-      ],
+      "synonyms": ["Status Normal"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2279,9 +2046,7 @@
       "id": "tingkat-aktivitas-waspada",
       "letter": "T",
       "title": "Tingkat Aktivitas Waspada (Level II)",
-      "synonyms": [
-        "Status Waspada"
-      ],
+      "synonyms": ["Status Waspada"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2293,9 +2058,7 @@
       "id": "tingkat-aktivitas-siaga",
       "letter": "T",
       "title": "Tingkat Aktivitas Siaga (Level III)",
-      "synonyms": [
-        "Status Siaga"
-      ],
+      "synonyms": ["Status Siaga"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2307,9 +2070,7 @@
       "id": "tingkat-aktivitas-awas",
       "letter": "T",
       "title": "Tingkat Aktivitas Awas (Level IV)",
-      "synonyms": [
-        "Status Awas"
-      ],
+      "synonyms": ["Status Awas"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2321,9 +2082,7 @@
       "id": "ujung-kaki-bidang-longsor",
       "letter": "U",
       "title": "Ujung Kaki Bidang Longsor",
-      "synonyms": [
-        "Toe of surface of rupture"
-      ],
+      "synonyms": ["Toe of surface of rupture"],
       "category": "GERAKAN_TANAH",
       "visualType": "3D_PIN",
       "is3DFeatured": true,
@@ -2355,9 +2114,7 @@
       "id": "ujung-kaki",
       "letter": "U",
       "title": "Ujung Kaki (Longsoran)",
-      "synonyms": [
-        "Toe"
-      ],
+      "synonyms": ["Toe"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2369,9 +2126,7 @@
       "id": "ujung-bawah",
       "letter": "U",
       "title": "Ujung Bawah (Longsoran)",
-      "synonyms": [
-        "Tip"
-      ],
+      "synonyms": ["Tip"],
       "category": "GERAKAN_TANAH",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2383,9 +2138,7 @@
       "id": "vulkanologi",
       "letter": "V",
       "title": "Vulkanologi",
-      "synonyms": [
-        "Volcanology"
-      ],
+      "synonyms": ["Volcanology"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2397,9 +2150,7 @@
       "id": "vulkanik-swarm",
       "letter": "V",
       "title": "Vulkanik Swarm",
-      "synonyms": [
-        "Volcanic earthquake swarm"
-      ],
+      "synonyms": ["Volcanic earthquake swarm"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2411,9 +2162,7 @@
       "id": "vesikel",
       "letter": "V",
       "title": "Vesikel",
-      "synonyms": [
-        "Vesicle"
-      ],
+      "synonyms": ["Vesicle"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2425,9 +2174,7 @@
       "id": "vent",
       "letter": "V",
       "title": "Vent (Kepundan)",
-      "synonyms": [
-        "Lubang kepundan"
-      ],
+      "synonyms": ["Lubang kepundan"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2439,9 +2186,7 @@
       "id": "vakum",
       "letter": "V",
       "title": "Vakum",
-      "synonyms": [
-        "Vacuum"
-      ],
+      "synonyms": ["Vacuum"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2453,9 +2198,7 @@
       "id": "vei",
       "letter": "V",
       "title": "VEI (Volcanic Explosivity Index)",
-      "synonyms": [
-        "Indeks Eksplosivitas Gunung Api"
-      ],
+      "synonyms": ["Indeks Eksplosivitas Gunung Api"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2467,9 +2210,7 @@
       "id": "volume-diffusion-scattering",
       "letter": "V",
       "title": "Volume Diffusion Scattering",
-      "synonyms": [
-        "Hamburan volume"
-      ],
+      "synonyms": ["Hamburan volume"],
       "category": "PEMANTAUAN_INDERJA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2493,9 +2234,7 @@
       "id": "vulkanisme",
       "letter": "V",
       "title": "Vulkanisme",
-      "synonyms": [
-        "Volcanism"
-      ],
+      "synonyms": ["Volcanism"],
       "category": "ERUPSI_VULKANIK",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2507,9 +2246,7 @@
       "id": "warm-ground",
       "letter": "W",
       "title": "Warm Ground (Tanah Hangat)",
-      "synonyms": [
-        "Tanah hangat"
-      ],
+      "synonyms": ["Tanah hangat"],
       "category": "HIDROGEOKIMIA",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2533,9 +2270,7 @@
       "id": "waktu-tiba-gelombang-s",
       "letter": "W",
       "title": "Waktu Tiba Gelombang S",
-      "synonyms": [
-        "S-wave arrival time"
-      ],
+      "synonyms": ["S-wave arrival time"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2547,9 +2282,7 @@
       "id": "waktu-tiba-gelombang-p",
       "letter": "W",
       "title": "Waktu Tiba Gelombang P",
-      "synonyms": [
-        "P-wave arrival time"
-      ],
+      "synonyms": ["P-wave arrival time"],
       "category": "GEMPA_TSUNAMI",
       "visualType": "DICTIONARY",
       "is3DFeatured": false,
@@ -2609,9 +2342,7 @@
       "id": "zona-kerentanan-gerakan-tanah",
       "letter": "Z",
       "title": "Zona Kerentanan Gerakan Tanah",
-      "synonyms": [
-        "ZKGT"
-      ],
+      "synonyms": ["ZKGT"],
       "category": "STATUS_ZONASI",
       "visualType": "INTERACTIVE_SCALE",
       "is3DFeatured": false,
@@ -2671,9 +2402,7 @@
       "id": "zona-ambles",
       "letter": "Z",
       "title": "Zona Ambles",
-      "synonyms": [
-        "Subsidence zone"
-      ],
+      "synonyms": ["Subsidence zone"],
       "category": "GERAKAN_TANAH",
       "visualType": "3D_PIN",
       "is3DFeatured": true,

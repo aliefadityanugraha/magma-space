@@ -23,7 +23,7 @@ export function createFabricTexture() {
   const step = 4
   for (let y = 0; y < size; y += step) {
     for (let x = 0; x < size; x += step) {
-      const checker = ((x / step) + (y / step)) % 2 === 0
+      const checker = (x / step + y / step) % 2 === 0
       ctx.fillStyle = checker ? '#969696' : '#6c6c6c'
       ctx.fillRect(x, y, step - 1, step - 1)
     }

@@ -66,8 +66,7 @@ onBeforeUnmount(() => {
 })
 
 const shareVolcano = computed(
-  () =>
-    store.volcanoes.find((v) => v.ga_code === store.modalVolcanoCode) || store.volcanoes[0],
+  () => store.volcanoes.find((v) => v.ga_code === store.modalVolcanoCode) || store.volcanoes[0],
 )
 const shareMeta = computed(() => levelMeta(shareVolcano.value?.ga_status || 1))
 const shareRadarSvg = computed(() =>
@@ -212,7 +211,9 @@ async function copyEmergencyNumber(contact) {
       class="max-w-[460px] w-full rounded-2xl bg-white shadow-float border border-hairline overflow-hidden flex flex-col max-h-[90vh]"
     >
       <!-- Header Bersih -->
-      <div class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3 shrink-0">
+      <div
+        class="px-5 py-3.5 border-b border-hairline flex items-center justify-between gap-3 shrink-0"
+      >
         <div class="flex items-center gap-3 min-w-0">
           <span
             class="w-9 h-9 rounded-full bg-[#EAF4F1] text-[#0F6E56] flex items-center justify-center shrink-0"
@@ -263,11 +264,16 @@ async function copyEmergencyNumber(contact) {
           </div>
 
           <div class="flex items-center gap-3.5">
-            <div class="w-16 h-16 shrink-0 flex items-center justify-center" v-html="shareRadarSvg"></div>
+            <div
+              class="w-16 h-16 shrink-0 flex items-center justify-center"
+              v-html="shareRadarSvg"
+            ></div>
             <div class="flex-1 min-w-0 grid grid-cols-2 gap-x-3 gap-y-1.5 text-[11.5px]">
               <div class="col-span-2">
                 <span class="text-[10.5px] text-slatex block">Wilayah</span>
-                <strong class="text-ink font-semibold leading-snug block">{{ shareRegionText }}</strong>
+                <strong class="text-ink font-semibold leading-snug block">{{
+                  shareRegionText
+                }}</strong>
               </div>
               <div>
                 <span class="text-[10.5px] text-slatex block">Radius Resmi</span>
@@ -301,7 +307,8 @@ async function copyEmergencyNumber(contact) {
             class="text-[10px] font-mono text-slatex flex items-center justify-between gap-2 pt-2 border-t border-hairline"
           >
             <span class="truncate">
-              MAGMA Indonesia, PVMBG · {{ compactTimeDisplay || shareVolcano.laporan_terakhir?.tanggal || '-' }}
+              MAGMA Indonesia, PVMBG ·
+              {{ compactTimeDisplay || shareVolcano.laporan_terakhir?.tanggal || '-' }}
             </span>
             <span class="shrink-0">Bukan kanal resmi PVMBG</span>
           </div>
@@ -370,7 +377,9 @@ async function copyEmergencyNumber(contact) {
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
-    <div class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
+    <div
+      class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden"
+    >
       <div class="p-4 border-b border-hairline flex items-center justify-between">
         <h3 class="text-base font-extrabold text-ink">Arti Tingkat Aktivitas Gunung Api</h3>
         <button
@@ -441,7 +450,9 @@ async function copyEmergencyNumber(contact) {
     class="fixed inset-0 z-50 bg-ink/45 backdrop-blur-[2px] flex items-center justify-center p-4"
     @click.self="store.closeModal()"
   >
-    <div class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden">
+    <div
+      class="bg-white border border-hairline rounded-2xl shadow-float max-w-lg w-full overflow-hidden"
+    >
       <div class="p-4 border-b border-hairline flex items-center justify-between gap-2">
         <div>
           <span class="font-mono text-[10px] font-bold text-lvl4">
@@ -458,7 +469,9 @@ async function copyEmergencyNumber(contact) {
           <span class="ms-icon !text-[20px]" aria-hidden="true">close</span>
         </button>
       </div>
-      <div class="p-4 space-y-2.5 text-xs text-ink leading-relaxed max-h-[60vh] overflow-y-auto thin-scroll">
+      <div
+        class="p-4 space-y-2.5 text-xs text-ink leading-relaxed max-h-[60vh] overflow-y-auto thin-scroll"
+      >
         <div class="p-3 rounded-xl bg-paper border border-hairline">
           <div class="font-mono text-[10px] font-bold text-lvl4 mb-1 flex items-center gap-1.5">
             <span class="ms-icon !text-[15px]" aria-hidden="true">cancel</span>
@@ -467,7 +480,9 @@ async function copyEmergencyNumber(contact) {
           <p>{{ pressAlert.claim }}</p>
         </div>
         <div class="p-3 rounded-xl bg-basalt-soft border border-basalt/25">
-          <div class="font-mono text-[10px] font-bold text-[#B45309] mb-1 flex items-center gap-1.5">
+          <div
+            class="font-mono text-[10px] font-bold text-[#B45309] mb-1 flex items-center gap-1.5"
+          >
             <span class="ms-icon !text-[15px]" aria-hidden="true">check_circle</span>
             <span>Fakta resmi PVMBG</span>
           </div>
@@ -478,7 +493,9 @@ async function copyEmergencyNumber(contact) {
           <strong class="text-ink">{{ pressAlert.author }}</strong>
         </div>
       </div>
-      <div class="px-4 py-2.5 border-t border-hairline flex items-center justify-between gap-2 bg-white">
+      <div
+        class="px-4 py-2.5 border-t border-hairline flex items-center justify-between gap-2 bg-white"
+      >
         <span class="text-[11px] font-semibold text-[#B45309]">{{ pressCopyFeedback }}</span>
         <button
           type="button"
@@ -489,8 +506,8 @@ async function copyEmergencyNumber(contact) {
         </button>
       </div>
       <div class="px-4 py-2 bg-paper border-t border-hairline font-mono text-[10px] text-slatex">
-        Sumber: MAGMA Indonesia, PVMBG · Pelapor: {{ pressAlert.author }} · Aplikasi ini bukan
-        kanal peringatan resmi PVMBG.
+        Sumber: MAGMA Indonesia, PVMBG · Pelapor: {{ pressAlert.author }} · Aplikasi ini bukan kanal
+        peringatan resmi PVMBG.
       </div>
     </div>
   </div>
@@ -508,7 +525,9 @@ async function copyEmergencyNumber(contact) {
       class="bg-white border border-hairline rounded-2xl shadow-float max-w-[440px] w-full overflow-hidden flex flex-col max-h-[90vh]"
     >
       <!-- Header Modal -->
-      <div class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3 shrink-0">
+      <div
+        class="px-5 py-4 border-b border-hairline flex items-center justify-between gap-3 shrink-0"
+      >
         <div class="flex items-center gap-3 min-w-0">
           <span
             class="w-9 h-9 rounded-xl bg-[#FEF3F2] text-[#B42318] flex items-center justify-center shrink-0"
@@ -576,7 +595,9 @@ async function copyEmergencyNumber(contact) {
                     <span class="font-mono font-bold text-base tabular-nums text-ink leading-tight">
                       {{ item.number }}
                     </span>
-                    <span class="text-xs font-semibold text-ink group-hover:text-[#B45309] truncate">
+                    <span
+                      class="text-xs font-semibold text-ink group-hover:text-[#B45309] truncate"
+                    >
                       {{ item.name }}
                     </span>
                   </div>

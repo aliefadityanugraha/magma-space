@@ -769,7 +769,7 @@ onUnmounted(() => {
         <span>Ketuk peta untuk menentukan lokasi Titik Kumpul</span>
         <button
           type="button"
-          class="ml-1 cursor-pointer rounded-full bg-white/20 px-2 py-0.5 text-[10px] hover:bg-white/30"
+          class="ml-1 inline-flex min-h-8 cursor-pointer items-center rounded-full bg-white/20 px-2.5 py-1 text-xs hover:bg-white/30"
           @click="isPickMode = false"
         >
           Batal
@@ -809,7 +809,7 @@ onUnmounted(() => {
             {{ zoneAlertBanner.title }}
           </p>
           <p
-            class="mt-0.5 text-[11px] leading-relaxed"
+            class="mt-0.5 text-xs leading-relaxed"
             :class="zoneAlertBanner.level === 'danger' ? 'text-rose-50' : 'text-stone-600'"
           >
             {{ zoneAlertBanner.detail }}
@@ -817,7 +817,7 @@ onUnmounted(() => {
           <div v-if="zoneAlertBanner.level === 'danger'" class="mt-2.5 flex items-center gap-2">
             <button
               type="button"
-              class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-50"
+              class="inline-flex cursor-pointer items-center gap-1 rounded-full bg-white px-3 py-1 text-xs font-extrabold text-rose-700 shadow-xs transition hover:bg-rose-50"
               @click="handleZoneAlertEscapeClick"
             >
               <EduIcon name="alt_route" class="text-[14px]" />
@@ -828,7 +828,7 @@ onUnmounted(() => {
         <button
           type="button"
           aria-label="Tutup notifikasi status lokasi"
-          class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
+          class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full transition"
           :class="
             zoneAlertBanner.level === 'danger'
               ? 'text-rose-100 hover:bg-white/15 hover:text-white'
@@ -851,7 +851,7 @@ onUnmounted(() => {
         :class="{ 'md:opacity-0 md:pointer-events-none': isLeftOpen }"
         @click="isLeftOpen = true"
       >
-        <EduIcon name="menu" class="text-[18px] text-[#D99600]" />
+        <EduIcon name="menu" class="text-[18px] text-[#181A19]" />
         <span class="hidden sm:inline">Panel Evakuasi</span>
         <span class="sm:hidden">Evakuasi</span>
       </button>
@@ -861,7 +861,7 @@ onUnmounted(() => {
         <!-- Pill Status Kesegaran MAGMA -->
         <button
           type="button"
-          class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-[11px] font-semibold shadow-md backdrop-blur-md transition sm:gap-1.5 sm:px-3"
+          class="inline-flex h-9 shrink-0 cursor-pointer items-center gap-1 rounded-full border px-2.5 text-xs font-semibold shadow-md backdrop-blur-md transition sm:gap-1.5 sm:px-3"
           :class="
             magmaFreshness.isStale
               ? 'border-amber-300 bg-amber-50/95 text-amber-900 hover:bg-amber-100/90'
@@ -872,7 +872,7 @@ onUnmounted(() => {
           <EduIcon
             :name="magmaFreshness.isStale ? 'warning' : 'verified'"
             class="text-[15px]"
-            :class="magmaFreshness.isStale ? 'text-amber-600' : 'text-emerald-600'"
+            :class="magmaFreshness.isStale ? 'text-[#92400E]' : 'text-emerald-700'"
           />
           <span v-if="magmaFreshness.isStale" class="font-bold text-amber-800">
             <span class="hidden sm:inline">Data tidak terkini</span>
@@ -899,14 +899,13 @@ onUnmounted(() => {
               <EduIcon name="close" class="text-[16px]" />
             </button>
           </div>
-          <p class="mt-1.5 text-[11px] leading-relaxed text-slate-600">
+          <p class="mt-1.5 text-xs leading-relaxed text-slate-600">
             Sinkronisasi terakhir:
-            <strong class="text-slate-800">{{ magmaFreshness.updatedText }}</strong
-            ><br />
+            <strong class="text-slate-800">{{ magmaFreshness.updatedText }}</strong><br />
             Sumber: {{ magmaFreshness.source }}
           </p>
           <p
-            class="mt-2 rounded-lg px-2.5 py-1.5 text-[11px] font-semibold"
+            class="mt-2 rounded-lg px-2.5 py-1.5 text-xs font-semibold"
             :class="
               magmaFreshness.isStale
                 ? 'bg-amber-50 text-amber-900'
@@ -970,14 +969,14 @@ onUnmounted(() => {
               <h1 class="text-sm font-extrabold tracking-tight text-slate-900">
                 Evakuasi &amp; Posko
               </h1>
-              <p class="text-[11px] text-slate-500">
+              <p class="text-xs text-slate-500">
                 Koordinasi evakuasi &amp; posko aman • Siap tanpa sinyal
               </p>
             </div>
           </div>
           <button
             type="button"
-            class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+            class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 hover:bg-slate-100 hover:text-slate-800"
             aria-label="Tutup panel kiri"
             @click="isLeftOpen = false"
           >
@@ -1002,7 +1001,7 @@ onUnmounted(() => {
                 <p class="font-extrabold text-rose-900 leading-tight">
                   Anda Berada dalam Zona Bahaya
                 </p>
-                <p class="mt-0.5 text-[11px] text-rose-800">
+                <p class="mt-0.5 text-xs text-rose-800">
                   <strong>{{ evacStore.userHazardStatus.activeHazard?.name }}</strong> • ±{{
                     evacStore.userHazardStatus.activeHazard?.distKm
                   }}
@@ -1038,7 +1037,7 @@ onUnmounted(() => {
                 </p>
                 <p
                   v-if="evacStore.userHazardStatus.nearestVolcano"
-                  class="mt-0.5 text-[10.5px] font-semibold text-emerald-800"
+                  class="mt-0.5 text-xs font-semibold text-emerald-800"
                 >
                   {{ evacStore.userHazardStatus.nearestVolcano.name }} • ±{{
                     evacStore.userHazardStatus.nearestVolcano.distKm
@@ -1049,7 +1048,7 @@ onUnmounted(() => {
             </div>
             <button
               type="button"
-              class="shrink-0 cursor-pointer rounded-lg border border-emerald-300 bg-white px-2 py-1 text-[10px] font-bold text-emerald-800 transition hover:bg-emerald-100"
+              class="min-h-8 shrink-0 cursor-pointer rounded-lg border border-emerald-300 bg-white px-2.5 py-1 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
               title="Hitung rute menuju titik aman terdekat di luar radius bahaya"
               @click="handleFindEscapeRoute"
             >
@@ -1062,14 +1061,14 @@ onUnmounted(() => {
             v-else
             class="flex items-center justify-between gap-2 rounded-2xl border border-sky-200 bg-sky-50/70 px-3 py-2 text-xs"
           >
-            <div class="flex min-w-0 items-center gap-1.5 text-[11px] font-semibold text-sky-900">
+            <div class="flex min-w-0 items-center gap-1.5 text-xs font-semibold text-sky-900">
               <EduIcon name="my_location" class="shrink-0 text-[16px] text-sky-700" />
               <span class="truncate">Aktifkan GPS untuk cek status zona bahaya Anda.</span>
             </div>
             <button
               type="button"
               :disabled="isDetectingGps"
-              class="shrink-0 cursor-pointer rounded-lg bg-sky-600 px-2.5 py-1 text-[10.5px] font-bold text-white hover:bg-sky-700 disabled:opacity-60"
+              class="min-h-8 shrink-0 cursor-pointer rounded-lg bg-[#0B5542] px-3 py-1 text-xs font-bold text-white hover:brightness-110 disabled:opacity-60"
               @click="handleUseMyGpsLocation"
             >
               {{ isDetectingGps ? 'Mencari...' : 'Cek GPS' }}
@@ -1084,7 +1083,7 @@ onUnmounted(() => {
             v-if="!evacStore.isAuthenticated"
             class="rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs"
           >
-            <p class="text-[11px] leading-relaxed text-slate-600">
+            <p class="text-xs leading-relaxed text-slate-600">
               Masuk akun untuk membagikan lokasi darurat &amp; memantau keluarga.
             </p>
             <button
@@ -1113,7 +1112,7 @@ onUnmounted(() => {
                 <span>Lokasi Darurat Aktif • Tiap 15 dtk</span>
               </span>
               <span
-                class="rounded-full px-2 py-0.5 text-[10px] font-bold"
+                class="rounded-full px-2 py-0.5 text-xs font-bold"
                 :class="
                   evacStore.pendingOfflineSync
                     ? 'bg-amber-200 text-amber-900'
@@ -1123,7 +1122,7 @@ onUnmounted(() => {
                 {{ evacStore.pendingOfflineSync ? 'Antrean Luring' : 'Terkirim' }}
               </span>
             </div>
-            <p class="text-[11px] text-slate-700">
+            <p class="text-xs text-slate-700">
               Kondisi: <strong>{{ activeConditionLabel }}</strong> • Terhapus otomatis
               <strong>{{ remainingHoursLabel }}</strong>
             </p>
@@ -1152,7 +1151,7 @@ onUnmounted(() => {
             v-else
             class="rounded-2xl border border-rose-200/80 bg-rose-50/50 p-3 text-xs space-y-2"
           >
-            <p class="text-[11px] leading-relaxed text-slate-600">
+            <p class="text-xs leading-relaxed text-slate-600">
               Lokasi darurat otomatis terhapus dalam 24 jam dan tidak menyimpan riwayat pergerakan.
             </p>
 
@@ -1173,7 +1172,7 @@ onUnmounted(() => {
                   v-for="opt in STATUS_OPTIONS"
                   :key="opt.value"
                   type="button"
-                  class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-center text-[10px] font-bold transition"
+                  class="flex cursor-pointer flex-col items-center gap-0.5 rounded-lg border px-1.5 py-1.5 text-center text-xs font-bold transition"
                   :class="
                     selectedCondition === opt.value
                       ? 'border-rose-400 bg-white text-rose-800 shadow-2xs'
@@ -1190,18 +1189,18 @@ onUnmounted(() => {
                 type="text"
                 maxlength="140"
                 placeholder="Catatan singkat (maks. 140 karakter, mis. 3 orang)"
-                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] focus:border-rose-400 focus:outline-none"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs focus:border-rose-400 focus:outline-none"
               />
               <select
                 v-model="selectedZoneKey"
-                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-[11px] text-slate-700 focus:border-rose-400 focus:outline-none"
+                class="w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs text-slate-700 focus:border-rose-400 focus:outline-none"
               >
                 <option v-for="z in ZONE_PRESETS" :key="z.key" :value="z.key">
                   Zona: {{ z.label }}
                 </option>
               </select>
               <label
-                class="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-2 text-[10px] text-slate-700 border border-slate-200"
+                class="flex cursor-pointer items-start gap-2 rounded-lg bg-white p-2 text-xs text-slate-700 border border-slate-200"
               >
                 <input v-model="pdpConsent" type="checkbox" class="mt-0.5 accent-emerald-700" />
                 <span
@@ -1230,7 +1229,7 @@ onUnmounted(() => {
 
             <p
               v-if="shareFeedback.text"
-              class="rounded-lg px-2 py-1 text-[11px] font-semibold"
+              class="rounded-lg px-2 py-1 text-xs font-semibold"
               :class="
                 shareFeedback.type === 'error'
                   ? 'bg-rose-100 text-rose-700'
@@ -1278,7 +1277,7 @@ onUnmounted(() => {
         <!-- ==================== TAB 1: TITIK KUMPUL TERDEKAT ==================== -->
         <template v-if="activeTab === 'points'">
           <div class="flex items-center justify-between gap-2">
-            <span class="whitespace-nowrap text-[11px] font-bold text-stone-500">
+            <span class="whitespace-nowrap text-xs font-bold text-stone-500">
               {{ showAllPoints ? 'Semua Titik' : 'Titik Terdekat' }} ({{
                 displayedAssemblyPoints.length
               }})
@@ -1287,7 +1286,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 :disabled="isDetectingGps"
-                class="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-[10.5px] font-bold transition disabled:opacity-60"
+                class="inline-flex min-h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border px-2.5 text-xs font-bold transition disabled:opacity-60"
                 :class="
                   evacStore.userCoordsSource === 'gps'
                     ? 'border-sky-200 bg-sky-50 text-sky-800 hover:bg-sky-100'
@@ -1306,7 +1305,7 @@ onUnmounted(() => {
               <button
                 v-if="evacStore.canManageAssemblyPoints"
                 type="button"
-                class="inline-flex h-7 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 text-[10.5px] font-bold text-emerald-800 transition hover:bg-emerald-100"
+                class="inline-flex min-h-8 cursor-pointer items-center gap-1 whitespace-nowrap rounded-full border border-emerald-200 bg-emerald-50 px-2.5 text-xs font-bold text-emerald-800 transition hover:bg-emerald-100"
                 @click="showVolunteerForm = !showVolunteerForm"
               >
                 <EduIcon name="add_location_alt" class="text-[13px]" />
@@ -1317,7 +1316,7 @@ onUnmounted(() => {
 
           <p
             v-if="gpsNotice"
-            class="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-[10.5px] font-semibold text-sky-800"
+            class="rounded-lg border border-sky-200 bg-sky-50 px-2.5 py-1.5 text-xs font-semibold text-sky-800"
           >
             {{ gpsNotice }}
           </p>
@@ -1328,7 +1327,7 @@ onUnmounted(() => {
               v-for="opt in SOURCE_FILTER_OPTIONS"
               :key="opt.key"
               type="button"
-              class="cursor-pointer rounded-full border px-2.5 py-1 text-[10px] font-bold transition"
+              class="min-h-8 cursor-pointer rounded-full border px-2.5 py-1 text-xs font-bold transition"
               :class="
                 sourceFilter === opt.key
                   ? 'border-slate-900 bg-slate-900 text-white'
@@ -1357,7 +1356,7 @@ onUnmounted(() => {
             <div class="grid grid-cols-2 gap-1.5">
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-100"
+                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
                 @click="handleUseMyGpsForPoint"
               >
                 <EduIcon name="my_location" class="text-[14px]" />
@@ -1365,7 +1364,7 @@ onUnmounted(() => {
               </button>
               <button
                 type="button"
-                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border py-1.5 text-[11px] font-semibold transition"
+                class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-semibold transition"
                 :class="
                   isPickMode
                     ? 'border-emerald-600 bg-emerald-600 text-white'
@@ -1377,7 +1376,7 @@ onUnmounted(() => {
                 <span>Pilih di Peta</span>
               </button>
             </div>
-            <p class="font-mono text-[10px] text-slate-500">
+            <p class="font-mono text-xs text-slate-500">
               Koordinat: {{ newPointCoords.lat }}, {{ newPointCoords.lng }}
             </p>
             <select
@@ -1402,7 +1401,7 @@ onUnmounted(() => {
             </button>
             <p
               v-if="pointFeedback.text"
-              class="text-[11px] font-semibold"
+              class="text-xs font-semibold"
               :class="pointFeedback.type === 'error' ? 'text-rose-600' : 'text-emerald-700'"
             >
               {{ pointFeedback.text }}
@@ -1413,7 +1412,7 @@ onUnmounted(() => {
           <div class="space-y-2">
             <div
               v-if="displayedAssemblyPoints.length === 0"
-              class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-[11px] text-slate-600 space-y-1.5"
+              class="rounded-xl border border-slate-200 bg-slate-50 p-3 text-center text-xs text-slate-600 space-y-1.5"
             >
               <p class="font-bold text-slate-800">
                 {{
@@ -1422,7 +1421,7 @@ onUnmounted(() => {
                     : 'Menunggu Lokasi Saya (GPS) untuk menampilkan titik evakuasi terdekat.'
                 }}
               </p>
-              <p class="text-[10.5px] text-slate-500">
+              <p class="text-xs text-slate-500">
                 Anda tetap dapat melihat seluruh titik posko/estimasi nasional melalui tombol di
                 bawah.
               </p>
@@ -1443,13 +1442,13 @@ onUnmounted(() => {
               <div class="flex items-start justify-between gap-2">
                 <p class="font-bold text-slate-900 leading-snug">{{ pt.name }}</p>
                 <span
-                  class="shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                  class="shrink-0 rounded-full border px-2 py-0.5 text-xs font-bold"
                   :class="CAPACITY_BADGE[pt.capacityStatus]?.cls"
                 >
                   {{ CAPACITY_BADGE[pt.capacityStatus]?.label || 'Tersedia' }}
                 </span>
               </div>
-              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-[10px]">
+              <div class="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs">
                 <span
                   v-if="pt.distKm !== null"
                   class="inline-flex items-center gap-0.5 rounded-md bg-slate-100 px-1.5 py-0.5 font-bold text-slate-700"
@@ -1463,7 +1462,7 @@ onUnmounted(() => {
                 >
                   <EduIcon
                     :name="SOURCE_BADGE[pt.sourceType]?.icon || 'verified'"
-                    class="text-[11px]"
+                    class="text-xs"
                   />
                   <span>{{ SOURCE_BADGE[pt.sourceType]?.label || 'Titik Kumpul' }}</span>
                 </span>
@@ -1474,7 +1473,7 @@ onUnmounted(() => {
             <button
               v-if="hiddenPointsCount > 0 || showAllPoints"
               type="button"
-              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-[11px] font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
+              class="inline-flex w-full cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 py-2 text-xs font-bold text-slate-700 transition hover:border-slate-300 hover:bg-slate-100"
               @click="showAllPoints = !showAllPoints"
             >
               <EduIcon :name="showAllPoints ? 'expand_less' : 'expand_more'" class="text-[16px]" />
@@ -1492,7 +1491,7 @@ onUnmounted(() => {
         <!-- ==================== TAB 2: SIAGA LURING & KONTAK ==================== -->
         <template v-else>
           <div
-            class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-[11px] text-emerald-900"
+            class="rounded-xl border border-emerald-200 bg-emerald-50/70 p-3 text-xs text-emerald-900"
           >
             <div class="flex items-center gap-1.5 font-bold">
               <EduIcon :name="isOnline ? 'offline_pin' : 'cloud_off'" class="text-[16px]" />
@@ -1508,7 +1507,7 @@ onUnmounted(() => {
 
           <!-- Panggilan Cepat Darurat -->
           <div>
-            <h2 class="mb-2 text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
+            <h2 class="mb-2 text-xs font-extrabold tracking-wide text-slate-500 uppercase">
               Panggilan Cepat Darurat
             </h2>
             <div class="space-y-1.5">
@@ -1526,7 +1525,7 @@ onUnmounted(() => {
                   </span>
                   <div class="min-w-0">
                     <p class="truncate font-bold text-slate-900">{{ contact.name }}</p>
-                    <p class="truncate text-[10px] text-slate-500">{{ contact.note }}</p>
+                    <p class="truncate text-xs text-slate-500">{{ contact.note }}</p>
                   </div>
                 </div>
                 <span
@@ -1541,7 +1540,7 @@ onUnmounted(() => {
 
           <!-- Panduan Keselamatan 3 Langkah -->
           <div>
-            <h2 class="mb-2 text-[11px] font-extrabold tracking-wide text-slate-500 uppercase">
+            <h2 class="mb-2 text-xs font-extrabold tracking-wide text-slate-500 uppercase">
               Panduan Keselamatan 3 Langkah
             </h2>
             <div class="space-y-2">
@@ -1554,7 +1553,7 @@ onUnmounted(() => {
                   <EduIcon :name="guide.icon" class="text-[16px] text-emerald-700" />
                   <span>{{ guide.title }}</span>
                 </p>
-                <ul class="mt-1.5 space-y-1 text-[11px] leading-relaxed text-slate-600">
+                <ul class="mt-1.5 space-y-1 text-xs leading-relaxed text-slate-600">
                   <li v-for="(step, idx) in guide.steps" :key="idx">
                     <strong class="text-slate-800">{{ idx + 1 }}.</strong> {{ step }}
                   </li>
@@ -1612,7 +1611,7 @@ onUnmounted(() => {
           <p class="truncate text-xs font-bold text-slate-900">
             {{ evacStore.selectedPoint.name }}
           </p>
-          <p v-if="evacStore.activeRoute" class="text-[10px] text-slate-500">
+          <p v-if="evacStore.activeRoute" class="text-xs text-slate-500">
             {{ evacStore.activeRoute.distanceKm }} km • ~{{ evacStore.activeRoute.durationMin }} mnt
           </p>
         </div>
@@ -1653,14 +1652,14 @@ onUnmounted(() => {
           <div class="min-w-0">
             <div class="flex flex-wrap items-center gap-1">
               <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold"
                 :class="CAPACITY_BADGE[evacStore.selectedPoint.capacityStatus]?.cls"
               >
                 <EduIcon name="flag" class="text-[12px]" />
                 <span>{{ CAPACITY_BADGE[evacStore.selectedPoint.capacityStatus]?.label }}</span>
               </span>
               <span
-                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] font-bold"
+                class="inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-xs font-bold"
                 :class="
                   SOURCE_BADGE[evacStore.selectedPoint.sourceType || 'VOLUNTEER_VERIFIED']?.cls
                 "
@@ -1683,7 +1682,7 @@ onUnmounted(() => {
           </div>
           <button
             type="button"
-            class="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 md:hidden"
+            class="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 md:hidden"
             aria-label="Lipat panel"
             @click="isSheetCollapsed = true"
           >
@@ -1693,7 +1692,7 @@ onUnmounted(() => {
 
         <!-- Catatan Akses Lapangan Relawan -->
         <div
-          class="rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 text-[11px] leading-relaxed text-slate-600"
+          class="rounded-xl border border-slate-200/80 bg-slate-50 p-2.5 text-xs leading-relaxed text-slate-600"
         >
           <p class="flex items-center gap-1 font-bold text-slate-700">
             <EduIcon name="info" class="text-[14px] text-sky-600" />
@@ -1705,20 +1704,20 @@ onUnmounted(() => {
         <!-- Metrik Jarak & Estimasi Waktu -->
         <div v-if="evacStore.activeRoute" class="grid grid-cols-2 gap-2">
           <div class="rounded-xl border border-slate-200 bg-white px-3 py-2">
-            <p class="text-[10px] text-slate-500">Jarak Jalur</p>
+            <p class="text-xs text-slate-500">Jarak Jalur</p>
             <p class="mt-0.5 text-base font-extrabold text-slate-900">
               {{ evacStore.activeRoute.distanceKm }} km
             </p>
           </div>
           <div class="rounded-xl border border-slate-200 bg-white px-3 py-2">
-            <p class="text-[10px] text-slate-500">Estimasi Waktu</p>
+            <p class="text-xs text-slate-500">Estimasi Waktu</p>
             <p class="mt-0.5 text-base font-extrabold text-emerald-700">
               ~{{ evacStore.activeRoute.durationMin }} menit
             </p>
           </div>
         </div>
 
-        <p v-if="evacStore.activeRoute" class="flex items-center gap-1 text-[11px] text-slate-500">
+        <p v-if="evacStore.activeRoute" class="flex items-center gap-1 text-xs text-slate-500">
           <EduIcon
             :name="
               evacStore.activeRoute.mode === 'offline_estimate' ? 'cloud_off' : 'verified_user'
@@ -1786,7 +1785,7 @@ onUnmounted(() => {
         <!-- Peringatan jika .env Firebase belum dikonfigurasi -->
         <div
           v-if="!evacStore.isFirebaseConfigured"
-          class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-[11px] leading-relaxed text-amber-900"
+          class="rounded-xl border border-amber-200 bg-amber-50 p-2.5 text-xs leading-relaxed text-amber-900"
         >
           <strong>Konfigurasi Firebase belum diisi:</strong> tambahkan
           <code class="font-mono">VITE_FIREBASE_API_KEY</code>,
@@ -1849,7 +1848,7 @@ onUnmounted(() => {
 
           <div class="relative flex items-center py-0.5">
             <div class="flex-grow border-t border-slate-200" />
-            <span class="mx-2.5 text-[10px] font-semibold text-slate-400 uppercase"
+            <span class="mx-2.5 text-xs font-semibold text-slate-400 uppercase"
               >atau pakai email</span
             >
             <div class="flex-grow border-t border-slate-200" />
@@ -1858,7 +1857,7 @@ onUnmounted(() => {
           <!-- Form Email & Password -->
           <form class="space-y-2.5" @submit.prevent="handleAuthSubmit">
             <div v-if="authTab === 'register'">
-              <label class="mb-1 block text-[11px] font-bold text-slate-700"
+              <label class="mb-1 block text-xs font-bold text-slate-700"
                 >Username / Nama Tampilan</label
               >
               <input
@@ -1873,7 +1872,7 @@ onUnmounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-[11px] font-bold text-slate-700">Email</label>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Email</label>
               <input
                 v-model="authEmail"
                 type="email"
@@ -1885,7 +1884,7 @@ onUnmounted(() => {
             </div>
 
             <div>
-              <label class="mb-1 block text-[11px] font-bold text-slate-700">Kata Sandi</label>
+              <label class="mb-1 block text-xs font-bold text-slate-700">Kata Sandi</label>
               <input
                 v-model="authPassword"
                 type="password"
@@ -1899,7 +1898,7 @@ onUnmounted(() => {
 
             <p
               v-if="authLocalError || evacStore.authError"
-              class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-semibold text-rose-700"
+              class="rounded-xl border border-rose-200 bg-rose-50 px-3 py-2 text-xs font-semibold text-rose-700"
             >
               {{ authLocalError || evacStore.authError }}
             </p>
@@ -1931,12 +1930,12 @@ onUnmounted(() => {
                   {{ evacStore.currentUser?.displayName || evacStore.currentUser?.name }}
                 </p>
               </div>
-              <p class="truncate text-[11px] text-slate-500">{{ evacStore.currentUser?.email }}</p>
+              <p class="truncate text-xs text-slate-500">{{ evacStore.currentUser?.email }}</p>
             </div>
             <button
               type="button"
               :disabled="evacStore.authLoading"
-              class="shrink-0 cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+              class="shrink-0 cursor-pointer rounded-xl border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
               @click="handleSignOut"
             >
               Keluar
@@ -1952,7 +1951,7 @@ onUnmounted(() => {
               </div>
               <span
                 v-if="evacStore.authorizedPeerLocations.length"
-                class="rounded-full bg-rose-100 px-2 py-0.5 text-[10px] font-bold text-rose-800"
+                class="rounded-full bg-rose-100 px-2 py-0.5 text-xs font-bold text-rose-800"
               >
                 {{ evacStore.authorizedPeerLocations.length }} aktif
               </span>
@@ -1963,7 +1962,7 @@ onUnmounted(() => {
               <button
                 type="button"
                 :disabled="evacStore.isLoadingPeerLocations"
-                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-[11px] font-extrabold text-white hover:bg-emerald-800 disabled:opacity-60"
+                class="inline-flex flex-1 cursor-pointer items-center justify-center gap-1.5 rounded-xl bg-emerald-700 py-2 text-xs font-extrabold text-white hover:bg-emerald-800 disabled:opacity-60"
                 @click="handleLoadRespondersLocations"
               >
                 <EduIcon name="groups" class="text-[15px]" />
@@ -1978,7 +1977,7 @@ onUnmounted(() => {
               <button
                 v-if="evacStore.activePeerScope"
                 type="button"
-                class="cursor-pointer rounded-xl border border-slate-200 px-2.5 py-2 text-[11px] font-semibold text-slate-600 hover:bg-slate-50"
+                class="cursor-pointer rounded-xl border border-slate-200 px-2.5 py-2 text-xs font-semibold text-slate-600 hover:bg-slate-50"
                 @click="handleClearPeerLocations"
               >
                 Tutup
@@ -1987,7 +1986,7 @@ onUnmounted(() => {
 
             <!-- Lingkar Keluarga Privat: scope=family&circleCode=... -->
             <div class="space-y-1.5">
-              <label class="block text-[10px] font-bold text-slate-500 uppercase">
+              <label class="block text-xs font-bold text-slate-500 uppercase">
                 Pantau Anggota Keluarga (Kode Lingkar)
               </label>
               <div class="flex gap-1.5">
@@ -1996,12 +1995,12 @@ onUnmounted(() => {
                   type="text"
                   maxlength="16"
                   placeholder="Kode keluarga (6–16 karakter)"
-                  class="flex-1 rounded-xl border border-slate-200 px-2.5 py-1.5 font-mono text-[11px] focus:border-sky-500 focus:outline-none"
+                  class="flex-1 rounded-xl border border-slate-200 px-2.5 py-1.5 font-mono text-xs focus:border-sky-500 focus:outline-none"
                 />
                 <button
                   type="button"
                   :disabled="evacStore.isLoadingPeerLocations"
-                  class="cursor-pointer rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-[11px] font-bold text-sky-800 hover:bg-sky-100 disabled:opacity-60"
+                  class="cursor-pointer rounded-xl border border-sky-200 bg-sky-50 px-3 py-1.5 text-xs font-bold text-sky-800 hover:bg-sky-100 disabled:opacity-60"
                   @click="handleLoadFamilyLocations"
                 >
                   Pantau
@@ -2009,7 +2008,7 @@ onUnmounted(() => {
               </div>
             </div>
 
-            <p v-if="evacStore.peerLocationError" class="text-[11px] font-semibold text-rose-700">
+            <p v-if="evacStore.peerLocationError" class="text-xs font-semibold text-rose-700">
               {{ evacStore.peerLocationError }}
             </p>
           </div>
@@ -2020,7 +2019,7 @@ onUnmounted(() => {
               <EduIcon name="diversity_1" class="text-[17px] text-sky-700" />
               <h3 class="font-extrabold text-slate-900">Tautan Privat Keluarga (24 Jam)</h3>
             </div>
-            <p class="text-[11px] text-slate-500">
+            <p class="text-xs text-slate-500">
               Bagikan tautan bertoken acak ini khusus ke keluarga inti agar mereka dapat memantau
               status aman Anda. Akses bisa dicabut kapan saja.
             </p>
@@ -2037,14 +2036,14 @@ onUnmounted(() => {
 
             <div v-else class="space-y-2">
               <p
-                class="truncate rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-[10px] text-slate-700"
+                class="truncate rounded-lg bg-slate-100 px-2.5 py-1.5 font-mono text-xs text-slate-700"
               >
                 {{ evacStore.familyLinkUrl }}
               </p>
               <div class="grid grid-cols-2 gap-2">
                 <button
                   type="button"
-                  class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-[11px] font-semibold text-slate-700 hover:bg-slate-50"
+                  class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-slate-200 bg-white py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
                   @click="handleCopyFamilyLink"
                 >
                   <EduIcon name="content_copy" class="text-[14px]" />
@@ -2052,7 +2051,7 @@ onUnmounted(() => {
                 </button>
                 <button
                   type="button"
-                  class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100"
+                  class="inline-flex cursor-pointer items-center justify-center gap-1 rounded-lg border border-rose-200 bg-rose-50 py-1.5 text-xs font-bold text-rose-700 hover:bg-rose-100"
                   @click="evacStore.revokeFamilyLink()"
                 >
                   <EduIcon name="link_off" class="text-[14px]" />
