@@ -10,8 +10,7 @@ const TEAM_MEMBERS = [
     affiliation: 'Universitas / Kota Asal 1',
     focus: 'Peta interaktif multi-bahaya, integrasi layer PVMBG, dan Cek Desa.',
     tags: ['Leaflet GIS', 'Layer PVMBG', 'Cek Desa'],
-    photo: '/images/team/nohover-rizal.jpg',
-    hoverPhoto: '/images/team/rizal.jpg',
+    photo: '/images/team/rizal.jpg',
     github: 'https://github.com/username-pengembang-1',
     linkedin: 'https://linkedin.com/in/username-pengembang-1',
   },
@@ -42,7 +41,6 @@ const TEAM_MEMBERS = [
 ]
 
 const failedPhotos = ref({})
-const failedHoverPhotos = ref({})
 const activeMemberId = ref(TEAM_MEMBERS[0].id)
 
 let memberScrollRaf = 0
@@ -105,10 +103,6 @@ onBeforeUnmount(() => {
 
 function markPhotoFailed(id) {
   failedPhotos.value = { ...failedPhotos.value, [id]: true }
-}
-
-function markHoverPhotoFailed(id) {
-  failedHoverPhotos.value = { ...failedHoverPhotos.value, [id]: true }
 }
 
 function getInitials(fullName) {
@@ -266,24 +260,11 @@ function buildSeismicPath(name) {
                   <img
                     :src="member.photo"
                     :alt="`Foto ${member.name}`"
-                    class="h-full w-full object-cover object-top transition-opacity duration-300"
-                    :class="
-                      member.hoverPhoto
-                        ? ''
-                        : 'grayscale contrast-110 brightness-95 group-hover:grayscale-0 group-hover:contrast-100 group-hover:brightness-100'
-                    "
+                    class="h-full w-full object-cover object-top scale-100 grayscale contrast-[1.08] brightness-95 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.04] group-hover:grayscale-0 group-hover:contrast-100 group-hover:brightness-100 motion-reduce:transform-none motion-reduce:transition-none"
                     @error="markPhotoFailed(member.id)"
                   />
-                  <img
-                    v-if="member.hoverPhoto && !failedHoverPhotos[member.id]"
-                    :src="member.hoverPhoto"
-                    :alt="`Foto ${member.name}`"
-                    class="pointer-events-none absolute inset-0 h-full w-full object-cover object-top opacity-0 transition-opacity duration-300 group-hover:opacity-100"
-                    @error="markHoverPhotoFailed(member.id)"
-                  />
                   <span
-                    v-if="!member.hoverPhoto"
-                    class="pointer-events-none absolute inset-0 bg-[#B45309]/15 mix-blend-multiply transition-opacity duration-300 group-hover:opacity-0"
+                    class="pointer-events-none absolute inset-0 bg-[#B45309]/12 mix-blend-multiply transition-opacity duration-500 group-hover:opacity-0"
                     aria-hidden="true"
                   />
                 </template>
@@ -316,9 +297,8 @@ function buildSeismicPath(name) {
 
                 <!-- Lapisan Garis Kontur Elevasi SVG + Badge ELV -->
                 <svg
-                  v-if="!member.hoverPhoto"
                   viewBox="0 0 120 150"
-                  class="pointer-events-none absolute inset-0 h-full w-full opacity-60 transition-opacity duration-300 group-hover:opacity-35"
+                  class="pointer-events-none absolute inset-0 h-full w-full opacity-50 transition-opacity duration-500 group-hover:opacity-20"
                   aria-hidden="true"
                 >
                   <path
