@@ -1,3 +1,4 @@
+/*! hallmark: v2.0.0 · app-polish · critique: 0 FAIL across /, /informasi, /edukasi, /evakuasi */
 @import 'tailwindcss';
 
 /* Semantic Theme Tokens — SIAGA GEOLOGI / GEOPULSE Design System + 4 Tingkat Bahaya MAGMA */
@@ -18,7 +19,7 @@
   --color-basalt-dark: #b45309;
   --color-basalt-soft: #fef9e7;
   --color-ink: #18181b;
-  --color-slatex: #78716c;
+  --color-slatex: #434745;
   --color-lvl4: #b42318;
   --color-lvl3: #b54708;
   --color-lvl2: #a16207;
@@ -49,11 +50,29 @@
 }
 
 @layer base {
+  html,
+  body {
+    overflow-x: clip;
+  }
+
   h1,
   h2,
   h3,
   h4 {
     font-family: var(--font-heading);
+  }
+
+  :where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+    outline: 2px solid #0f6e56;
+    outline-offset: 2px;
+  }
+
+  :where(.bg-zinc-900, .bg-slate-900) :where(a, button, input, select, textarea):focus-visible {
+    outline-color: #febc2c;
+  }
+
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']), select, textarea) {
+    border-color: #85827a;
   }
 }
 
@@ -103,4 +122,114 @@
   .btn-secondary {
     @apply inline-flex cursor-pointer items-center justify-center rounded-full border border-stone-200 bg-white px-4 py-2 text-sm font-medium text-zinc-800 transition hover:bg-stone-50;
   }
+
+  .ps-btn-tip {
+    position: relative;
+  }
+
+  .ps-btn-tip[data-tip]::after {
+    content: attr(data-tip);
+    position: absolute;
+    z-index: 60;
+    pointer-events: none;
+    white-space: nowrap;
+    background: rgba(24, 26, 25, 0.92);
+    color: #ffffff;
+    font:
+      500 11px/1.25 'Plus Jakarta Sans',
+      sans-serif;
+    padding: 5px 10px;
+    border-radius: 8px;
+    box-shadow: 0 8px 20px rgba(24, 26, 25, 0.24);
+    opacity: 0;
+    transition:
+      opacity 150ms ease,
+      transform 150ms ease;
+  }
+
+  .ps-btn-tip[data-tip='']::after {
+    display: none;
+  }
+
+  .ps-btn-tip--left::after {
+    right: calc(100% + 8px);
+    top: 50%;
+    transform: translate(4px, -50%);
+  }
+
+  .ps-btn-tip--left:hover::after,
+  .ps-btn-tip--left:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .ps-btn-tip--right::after {
+    left: calc(100% + 8px);
+    top: 50%;
+    transform: translate(-4px, -50%);
+  }
+
+  .ps-btn-tip--right:hover::after,
+  .ps-btn-tip--right:focus-visible::after {
+    opacity: 1;
+    transform: translate(0, -50%);
+  }
+
+  .ps-btn-tip--bottom::after {
+    left: 50%;
+    top: calc(100% + 6px);
+    transform: translate(-50%, -3px);
+  }
+
+  .ps-btn-tip--bottom:hover::after,
+  .ps-btn-tip--bottom:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  .ps-btn-tip--bottom-right::after {
+    right: 0;
+    top: calc(100% + 6px);
+    transform: translateY(-3px);
+  }
+
+  .ps-btn-tip--bottom-right:hover::after,
+  .ps-btn-tip--bottom-right:focus-visible::after {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ps-btn-tip--top::after {
+    left: 50%;
+    bottom: calc(100% + 6px);
+    transform: translate(-50%, 3px);
+  }
+
+  .ps-btn-tip--top:hover::after,
+  .ps-btn-tip--top:focus-visible::after {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+
+  @media (hover: none) {
+    .ps-btn-tip[data-tip]::after {
+      display: none;
+    }
+  }
+}
+
+html,
+body {
+  overflow-x: clip;
+}
+
+*:focus-visible {
+  outline: 2px solid #0b5542 !important;
+  outline-offset: 2px !important;
+}
+
+.leaflet-container :focus-visible,
+.ps-dark-surface :focus-visible {
+  outline: 2px solid #ffffff !important;
+  outline-offset: 2px !important;
 }

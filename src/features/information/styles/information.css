@@ -45,17 +45,24 @@
 
 .information-workspace .is-basemap-satellite .ps-badge-circle,
 .information-workspace .is-basemap-satellite .ps-badge-squircle {
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.45), 0 4px 12px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.45),
+    0 4px 12px rgba(0, 0, 0, 0.56),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
 
 .information-workspace .is-basemap-satellite .ps-badge-quake {
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.28), 0 4px 14px rgba(0, 0, 0, 0.58);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.28),
+    0 4px 14px rgba(0, 0, 0, 0.58);
 }
 
 .information-workspace .is-basemap-satellite .ps-pin-dot,
 .information-workspace .is-basemap-satellite .ps-pin-name,
 .information-workspace .is-basemap-satellite .ps-rad-tag {
-  box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.92), 0 4px 12px rgba(0, 0, 0, 0.48);
+  box-shadow:
+    0 0 0 1.5px rgba(255, 255, 255, 0.92),
+    0 4px 12px rgba(0, 0, 0, 0.48);
 }
 
 .information-workspace .is-basemap-satellite .ps-pin-svg {
@@ -154,24 +161,32 @@
 .information-workspace .ps-badge-circle {
   border-radius: 9999px;
   border: 2px solid #ffffff;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
 .information-workspace .ps-badge-quake {
   border-radius: 9999px;
   border: 2px solid #ffffff;
-  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.22), 0 4px 12px rgba(0, 0, 0, 0.36);
+  box-shadow:
+    0 0 0 3px rgba(255, 255, 255, 0.22),
+    0 4px 12px rgba(0, 0, 0, 0.36);
 }
 
 .information-workspace .ps-badge-squircle {
   border-radius: 30%;
   border: 2px solid #ffffff;
-  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  box-shadow:
+    0 3px 10px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
 }
 
 .information-workspace .ps-cluster-badge {
   color: #ffffff;
-  font: 700 11px/1 'Plus Jakarta Sans', sans-serif;
+  font:
+    700 11px/1 'Plus Jakarta Sans',
+    sans-serif;
   font-variant-numeric: tabular-nums;
 }
 
@@ -438,7 +453,9 @@
 
 .information-workspace .ps-rad-tag {
   color: #fff;
-  font: 700 10px/1 'JetBrains Mono', monospace;
+  font:
+    700 10px/1 'JetBrains Mono',
+    monospace;
   padding: 4px 8px;
   border-radius: 999px;
   box-shadow: 0 2px 6px rgba(24, 26, 25, 0.25);
@@ -457,9 +474,14 @@
 }
 
 .information-workspace .ps-ring-tag {
-  font: 600 10px 'JetBrains Mono', monospace;
+  font:
+    600 10px 'JetBrains Mono',
+    monospace;
   color: #4a4e4b;
-  text-shadow: 0 0 3px #fff, 0 0 3px #fff, 0 0 4px #fff;
+  text-shadow:
+    0 0 3px #fff,
+    0 0 3px #fff,
+    0 0 4px #fff;
 }
 
 .information-workspace .ps-dist-tag {
@@ -470,7 +492,9 @@
   border: 1px solid rgba(24, 26, 25, 0.1);
   border-radius: 999px;
   padding: 4px 10px;
-  font: 500 11px/1.2 'Plus Jakarta Sans', sans-serif;
+  font:
+    500 11px/1.2 'Plus Jakarta Sans',
+    sans-serif;
   font-variant-numeric: tabular-nums;
   color: #181a19;
   box-shadow: 0 4px 14px rgba(24, 26, 25, 0.14);
@@ -562,7 +586,9 @@
   transform: translateX(-50%);
   background: #febc2c;
   color: #18181b;
-  font: 700 11px/1.2 'Plus Jakarta Sans', sans-serif;
+  font:
+    700 11px/1.2 'Plus Jakarta Sans',
+    sans-serif;
   padding: 3px 9px;
   border-radius: 999px;
   white-space: nowrap;
@@ -596,7 +622,9 @@
   border-radius: 14px;
   padding: 8px 10px 8px 12px;
   box-shadow: 0 10px 28px rgba(24, 26, 25, 0.14);
-  font: 500 12px 'Plus Jakarta Sans', sans-serif;
+  font:
+    500 12px 'Plus Jakarta Sans',
+    sans-serif;
   color: #181a19;
   max-width: min(340px, calc(100% - 130px));
 }
@@ -640,12 +668,16 @@
   white-space: nowrap;
   background: rgba(24, 26, 25, 0.92);
   color: #ffffff;
-  font: 500 11px/1.25 'Plus Jakarta Sans', sans-serif;
+  font:
+    500 11px/1.25 'Plus Jakarta Sans',
+    sans-serif;
   padding: 5px 10px;
   border-radius: 8px;
   box-shadow: 0 8px 20px rgba(24, 26, 25, 0.24);
   opacity: 0;
-  transition: opacity 150ms ease, transform 150ms ease;
+  transition:
+    opacity 150ms ease,
+    transform 150ms ease;
 }
 
 .information-workspace .ps-btn-tip[data-tip='']::after {

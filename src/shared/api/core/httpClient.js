@@ -292,7 +292,8 @@ export function createServiceClient(prefix = '') {
           ...axiosConfig,
         })
 
-        const data = typeof adapter === 'function' ? adapter(response.data) : (response.data ?? null)
+        const data =
+          typeof adapter === 'function' ? adapter(response.data) : (response.data ?? null)
         return { ok: true, status: response.status, message: 'OK', data }
       } catch (error) {
         return normalizeApiError(error)

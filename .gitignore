@@ -40,3 +40,7 @@ __screenshots__/
 *.timestamp-*-*.mjs
 
 .env
+.agent
+.hallmark
+AGENTS.md
+prompt-tugas.md

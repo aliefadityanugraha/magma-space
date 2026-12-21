@@ -163,7 +163,9 @@ function extractAllVueVolcanoes({ minLevel = 1 } = {}) {
     if (level < minLevel || !Number.isFinite(lat) || !Number.isFinite(lng)) return
 
     const rawName = String(v?.name || v?.ga_nama_gapi || '').trim()
-    const id = String(v?.code || v?.ga_code || v?.id || rawName).trim().toUpperCase()
+    const id = String(v?.code || v?.ga_code || v?.id || rawName)
+      .trim()
+      .toUpperCase()
     if (!id || seen.has(id)) return
     seen.add(id)
 
@@ -308,7 +310,11 @@ export const useEvacuationStore = defineStore('evacuation', () => {
   const isNavigating = ref(false)
   const userCoords = ref(
     validSavedShare
-      ? { lat: validSavedShare.lat, lng: validSavedShare.lng, accuracy: validSavedShare.accuracy || 35 }
+      ? {
+          lat: validSavedShare.lat,
+          lng: validSavedShare.lng,
+          accuracy: validSavedShare.accuracy || 35,
+        }
       : null,
   )
   const userCoordsSource = ref(validSavedShare ? 'gps' : null)
@@ -425,7 +431,8 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     )
     if (hasNearby) return base
 
-    const targetVolcano = userHazardStatus.value.activeHazard || userHazardStatus.value.nearestVolcano
+    const targetVolcano =
+      userHazardStatus.value.activeHazard || userHazardStatus.value.nearestVolcano
     if (!targetVolcano || targetVolcano.distKm === null || targetVolcano.distKm > 120) {
       return base
     }
@@ -504,7 +511,10 @@ export const useEvacuationStore = defineStore('evacuation', () => {
         ? userRole.value
         : 'citizen'
     const displayName =
-      backendProfile?.displayName || fbUser?.displayName || fbUser?.email?.split('@')[0] || 'Warga Siaga'
+      backendProfile?.displayName ||
+      fbUser?.displayName ||
+      fbUser?.email?.split('@')[0] ||
+      'Warga Siaga'
 
     currentUser.value = {
       uid: fbUser?.uid || backendProfile?.uid || '',
@@ -577,7 +587,11 @@ export const useEvacuationStore = defineStore('evacuation', () => {
             }
             return
           }
-          await syncProfileWithBackend(fbUser, userRole.value === 'volunteer' ? 'volunteer' : 'citizen', false)
+          await syncProfileWithBackend(
+            fbUser,
+            userRole.value === 'volunteer' ? 'volunteer' : 'citizen',
+            false,
+          )
         })
       }
     }
@@ -1036,7 +1050,11 @@ export const useEvacuationStore = defineStore('evacuation', () => {
         activeCircleCode.value = String(circleCode).trim()
         persistLightState()
       }
-      return { ok: true, count: authorizedPeerLocations.value.length, items: authorizedPeerLocations.value }
+      return {
+        ok: true,
+        count: authorizedPeerLocations.value.length,
+        items: authorizedPeerLocations.value,
+      }
     } catch (err) {
       peerLocationError.value = err?.message || 'Gagal memuat lokasi live dari server.'
       return { ok: false, error: peerLocationError.value }
@@ -1058,7 +1076,8 @@ export const useEvacuationStore = defineStore('evacuation', () => {
     if (!canManageAssemblyPoints.value) {
       return {
         ok: false,
-        error: 'Akses ditolak: hanya peran Relawan atau Petugas terautentikasi yang dapat menambah Titik Kumpul.',
+        error:
+          'Akses ditolak: hanya peran Relawan atau Petugas terautentikasi yang dapat menambah Titik Kumpul.',
       }
     }
     const check = validateAssemblyPointPayload(payload)
@@ -1080,10 +1099,15 @@ export const useEvacuationStore = defineStore('evacuation', () => {
             ...check.data,
             sourceType: 'VOLUNTEER_VERIFIED',
             verifiedBy:
-              userRole.value === 'officer' ? 'Petugas BPBD Terautentikasi' : 'Relawan Terautentikasi',
+              userRole.value === 'officer'
+                ? 'Petugas BPBD Terautentikasi'
+                : 'Relawan Terautentikasi',
             updatedAt: new Date().toISOString(),
           }
-      assemblyPoints.value = [savedPoint, ...assemblyPoints.value.filter((p) => p.id !== savedPoint.id)]
+      assemblyPoints.value = [
+        savedPoint,
+        ...assemblyPoints.value.filter((p) => p.id !== savedPoint.id),
+      ]
       selectedPointId.value = savedPoint.id
       writeJson(POINTS_KEY, assemblyPoints.value)
       return { ok: true, data: savedPoint }

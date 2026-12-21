@@ -28,7 +28,9 @@ const LEVEL_STYLES = {
 }
 
 const badge = computed(() => {
-  const key = String(props.level || 'normal').trim().toLowerCase()
+  const key = String(props.level || 'normal')
+    .trim()
+    .toLowerCase()
   return LEVEL_STYLES[key] || LEVEL_STYLES.normal
 })
 </script>

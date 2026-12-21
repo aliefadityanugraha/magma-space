@@ -432,7 +432,8 @@ export const VOLCANOES = [
       visual: {
         deskripsi:
           'Teramati asap kawah utama putih tipis hingga sedang tinggi 50-700 meter dari puncak.',
-        lainnya: 'Ada peningkatan aktivitas kegempaan G. Marapi, agar tetap mematuhi zona rekomendasi.',
+        lainnya:
+          'Ada peningkatan aktivitas kegempaan G. Marapi, agar tetap mematuhi zona rekomendasi.',
       },
       klimatologi: {
         deskripsi:
@@ -567,7 +568,10 @@ export const VOLCANOES = [
       },
     ],
     eruptionHistory: [
-      { date: 'April 2021', desc: 'Erupsi freatik Kawah Sileri dengan lontaran lumpur hingga 400 m.' },
+      {
+        date: 'April 2021',
+        desc: 'Erupsi freatik Kawah Sileri dengan lontaran lumpur hingga 400 m.',
+      },
     ],
     regionalLesson:
       'Gas CO2 di Kawah Timbang tidak berwarna dan tidak berbau; dilarang memasuki kawah dan waspada saat menggali tanah di sekitar area kawah.',

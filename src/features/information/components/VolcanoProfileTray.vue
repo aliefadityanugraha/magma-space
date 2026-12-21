@@ -204,7 +204,8 @@ const timelineVarHistory = computed(() => {
   const live = varHistoryState.value?.items || []
   if (live.length) return live.slice(0, 5)
   return (volcano.value.varHistory || []).slice(0, 5).map((vh) => {
-    const lvlNum = Number(String(vh.status || '').replace(/\D/g, '')) || volcano.value.ga_status || 1
+    const lvlNum =
+      Number(String(vh.status || '').replace(/\D/g, '')) || volcano.value.ga_status || 1
     return {
       date: vh.date,
       status: vh.status || `L${lvlNum}`,
@@ -218,7 +219,9 @@ const timelineVenHistory = computed(() => {
   if (!volcano.value) return []
   const code = volcano.value.ga_code
   const liveVen = store.events
-    .filter((e) => e.type === 'ven' && String(e.volCode || e.volcanoCode || '').toUpperCase() === code)
+    .filter(
+      (e) => e.type === 'ven' && String(e.volCode || e.volcanoCode || '').toUpperCase() === code,
+    )
     .slice(0, 5)
     .map((e) => ({
       date: e.time || e.date || '-',
@@ -235,7 +238,9 @@ function closeDetail() {
 }
 
 function sanitizeReporter(raw) {
-  const s = String(raw || '').replace(/\s+/g, ' ').trim()
+  const s = String(raw || '')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (!s) return ''
   const parts = s
     .split(/[#;]+/)
@@ -421,7 +426,8 @@ const landslideCoords = computed(() => {
 })
 
 const landslideTitle = computed(
-  () => landslideDetailState.value?.data?.title || landslide.value?.title || 'Laporan Gerakan Tanah',
+  () =>
+    landslideDetailState.value?.data?.title || landslide.value?.title || 'Laporan Gerakan Tanah',
 )
 
 const landslideDescription = computed(
@@ -454,7 +460,11 @@ const landslideGeological = computed(() => {
 const landslideImpact = computed(() => landslide.value?.impact || '')
 
 const landslideAuthor = computed(
-  () => landslideDetailState.value?.data?.author || landslide.value?.author || landslide.value?.reporter || '',
+  () =>
+    landslideDetailState.value?.data?.author ||
+    landslide.value?.author ||
+    landslide.value?.reporter ||
+    '',
 )
 
 const landslidePhotos = computed(() => {
@@ -462,11 +472,16 @@ const landslidePhotos = computed(() => {
   if (!ls) return []
   const detailPhotos = landslideDetailState.value?.data?.photos || []
   const listPhotos = Array.isArray(ls.photos) ? ls.photos : ls.photoUrl ? [ls.photoUrl] : []
-  return [...new Set([...detailPhotos, ...listPhotos].filter((u) => /^https?:\/\//i.test(String(u || ''))))]
+  return [
+    ...new Set(
+      [...detailPhotos, ...listPhotos].filter((u) => /^https?:\/\//i.test(String(u || ''))),
+    ),
+  ]
 })
 
 const isLsDescLong = computed(
-  () => landslideDescription.value.length > 320 || landslideDescription.value.split('\n').length > 5,
+  () =>
+    landslideDescription.value.length > 320 || landslideDescription.value.split('\n').length > 5,
 )
 const isLsRecLong = computed(
   () =>
@@ -517,17 +532,17 @@ async function copyLandslideWhatsApp() {
             ? 'Detail gempa terpilih'
             : 'Detail laporan gerakan tanah'
       "
-      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
       :compact-height="isMobile ? '148px' : '156px'"
       :half-height="isMobile ? '46dvh' : '44dvh'"
       :full-height="
         isMobile
-          ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+          ? 'calc(100dvh - 108px - 56px - env(safe-area-inset-bottom, 0px))'
           : 'calc(100dvh - 108px)'
       "
       :max-height="
         isMobile
-          ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+          ? 'calc(100dvh - 108px - 56px - env(safe-area-inset-bottom, 0px))'
           : 'calc(100dvh - 108px)'
       "
       :z-index-class="'z-35'"
@@ -537,7 +552,6 @@ async function copyLandslideWhatsApp() {
           : 'bg-white/95 backdrop-blur-md border border-zinc-100 shadow-float flex flex-col overflow-hidden text-ink z-35 absolute top-[120px] right-3 bottom-3 left-auto w-[340px] rounded-3xl'
       "
     >
-
       <!-- ========================================================= -->
       <!-- MODE 1: PROFIL GUNUNG TERPILIH                            -->
       <!-- ========================================================= -->
@@ -547,10 +561,14 @@ async function copyLandslideWhatsApp() {
           <!-- Baris 1: Nama penuh + Kode + Badge Level + ? + Tutup -->
           <div class="flex items-start justify-between gap-2">
             <div class="flex flex-wrap items-center gap-1.5 min-w-0 flex-1">
-              <h2 class="text-[19px] 2xl:text-[21px] font-extrabold text-ink leading-snug whitespace-normal">
+              <h2
+                class="text-[19px] 2xl:text-[21px] font-extrabold text-ink leading-snug whitespace-normal"
+              >
                 Gunung {{ volcano.ga_nama_gapi }}
               </h2>
-              <span class="font-mono text-[11px] font-semibold text-slatex bg-paper px-1.5 py-0.5 rounded">
+              <span
+                class="font-mono text-[11px] font-semibold text-slatex bg-paper px-1.5 py-0.5 rounded"
+              >
                 {{ volcano.ga_code }}
               </span>
               <span
@@ -606,7 +624,9 @@ async function copyLandslideWhatsApp() {
         </div>
 
         <!-- 4 Tabs -->
-        <div class="px-4 border-b border-hairline flex items-center gap-4 text-[13px] shrink-0 bg-white">
+        <div
+          class="px-4 border-b border-hairline flex items-center gap-4 text-[13px] shrink-0 bg-white"
+        >
           <button
             v-for="tab in [
               { key: 'pengamatan', label: 'Pengamatan' },
@@ -642,7 +662,9 @@ async function copyLandslideWhatsApp() {
           <div v-if="activeTab === 'pengamatan'" class="space-y-4">
             <!-- 0. Kartu Visual / CCTV Resmi Gunung Api (MAGMA API v2, Manual Refresh Only) -->
             <div class="rounded-xl border border-hairline overflow-hidden bg-[#F7F6F2]">
-              <div class="px-3 py-2 bg-white border-b border-hairline flex items-center justify-between gap-2">
+              <div
+                class="px-3 py-2 bg-white border-b border-hairline flex items-center justify-between gap-2"
+              >
                 <div class="flex items-center gap-1.5 min-w-0">
                   <span class="ms-icon !text-[17px] text-basalt-dark shrink-0" aria-hidden="true">
                     {{ activeVisual?.sourceType === 'var-photo' ? 'photo_camera' : 'videocam' }}
@@ -690,7 +712,9 @@ async function copyLandslideWhatsApp() {
               <div class="aspect-[16/9] w-full bg-[#ECEAE3] relative overflow-hidden">
                 <!-- Skeleton Loading -->
                 <div
-                  v-if="visualState?.loading || (activeVisual && visualImgLoading && !visualImgError)"
+                  v-if="
+                    visualState?.loading || (activeVisual && visualImgLoading && !visualImgError)
+                  "
                   class="absolute inset-0 bg-[#ECEAE3] animate-pulse flex items-center justify-center z-10"
                 >
                   <span class="text-[11.5px] font-medium text-slatex">Memuat visual resmi...</span>
@@ -706,7 +730,12 @@ async function copyLandslideWhatsApp() {
                   decoding="async"
                   class="w-full h-full object-cover cursor-pointer"
                   @load="visualImgLoading = false"
-                  @error="visualImgLoading = false; visualImgError = true"
+                  @error="
+                    () => {
+                      visualImgLoading = false
+                      visualImgError = true
+                    }
+                  "
                   @click="lightboxOpen = true"
                 />
 
@@ -746,7 +775,9 @@ async function copyLandslideWhatsApp() {
               </div>
 
               <!-- Caption -->
-              <div class="px-3 py-1.5 text-[10.5px] text-slatex flex items-center justify-between gap-2 border-t border-hairline/70">
+              <div
+                class="px-3 py-1.5 text-[10.5px] text-slatex flex items-center justify-between gap-2 border-t border-hairline/70"
+              >
                 <span class="tabular-nums truncate">
                   {{
                     activeVisual?.capturedAt
@@ -838,12 +869,17 @@ async function copyLandslideWhatsApp() {
                 </span>
               </div>
 
-              <div v-if="recParagraphs.length" class="space-y-1.5 text-[13px] text-ink leading-relaxed">
+              <div
+                v-if="recParagraphs.length"
+                class="space-y-1.5 text-[13px] text-ink leading-relaxed"
+              >
                 <p
                   v-for="(para, idx) in visibleRecParagraphs"
                   :key="idx"
                   class="whitespace-pre-line"
-                  :class="!expandedRec && isRecLong && recParagraphs.length === 1 ? 'line-clamp-3' : ''"
+                  :class="
+                    !expandedRec && isRecLong && recParagraphs.length === 1 ? 'line-clamp-3' : ''
+                  "
                 >
                   {{ para }}
                 </p>
@@ -897,7 +933,9 @@ async function copyLandslideWhatsApp() {
           <!-- TAB 2: KEGEMPAAN (VAR) — NAMA BERSIH TANPA ...    -->
           <!-- ================================================= -->
           <div v-else-if="activeTab === 'kegempaan'" class="space-y-3.5 text-[13px]">
-            <div class="flex items-center justify-between gap-2 p-3 rounded-xl bg-paper border border-hairline">
+            <div
+              class="flex items-center justify-between gap-2 p-3 rounded-xl bg-paper border border-hairline"
+            >
               <div>
                 <div class="text-[11px] font-semibold text-slatex">Total Kejadian VAR</div>
                 <div class="text-[20px] font-extrabold text-ink tabular-nums mt-0.5">
@@ -916,7 +954,9 @@ async function copyLandslideWhatsApp() {
             <div v-if="seismicEntries.length" class="space-y-3">
               <div v-for="e in seismicEntries" :key="e.type + e.raw" class="space-y-1">
                 <div class="flex items-start justify-between gap-2">
-                  <span class="font-semibold text-ink leading-snug whitespace-normal">{{ e.type }}</span>
+                  <span class="font-semibold text-ink leading-snug whitespace-normal">{{
+                    e.type
+                  }}</span>
                   <span class="font-mono font-bold text-basalt-dark tabular-nums shrink-0">
                     {{ e.count }}×
                   </span>
@@ -932,9 +972,7 @@ async function copyLandslideWhatsApp() {
                 </div>
               </div>
             </div>
-            <p v-else class="text-slatex">
-              Belum ada rincian kegempaan pada laporan VAR terbaru.
-            </p>
+            <p v-else class="text-slatex">Belum ada rincian kegempaan pada laporan VAR terbaru.</p>
 
             <details
               v-if="volcano.laporan_terakhir?.gempa?.deskripsi?.length"
@@ -943,7 +981,9 @@ async function copyLandslideWhatsApp() {
               <summary class="cursor-pointer font-semibold text-basalt-dark text-[12px]">
                 Catatan seismik asli
               </summary>
-              <ul class="mt-2 p-2.5 rounded-xl bg-paper border border-hairline space-y-1.5 font-mono text-[11px] text-slatex leading-relaxed">
+              <ul
+                class="mt-2 p-2.5 rounded-xl bg-paper border border-hairline space-y-1.5 font-mono text-[11px] text-slatex leading-relaxed"
+              >
                 <li v-for="(line, idx) in volcano.laporan_terakhir.gempa.deskripsi" :key="idx">
                   {{ line }}
                 </li>
@@ -1000,11 +1040,7 @@ async function copyLandslideWhatsApp() {
                 v-if="timelineVenHistory.length"
                 class="relative border-l-2 border-hairline pl-3.5 space-y-3 ml-1"
               >
-                <div
-                  v-for="(h, idx) in timelineVenHistory"
-                  :key="h.date + idx"
-                  class="relative"
-                >
+                <div v-for="(h, idx) in timelineVenHistory" :key="h.date + idx" class="relative">
                   <span
                     class="absolute -left-[19px] top-1 w-2 h-2 rounded-full bg-[#B54708] ring-2 ring-white"
                   ></span>
@@ -1012,7 +1048,9 @@ async function copyLandslideWhatsApp() {
                     <span class="font-mono text-[11px] font-semibold text-slatex tabular-nums">
                       {{ h.date }}
                     </span>
-                    <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFF4E6] text-[#B54708]">
+                    <span
+                      class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FFF4E6] text-[#B54708]"
+                    >
                       VEN
                     </span>
                   </div>
@@ -1030,7 +1068,10 @@ async function copyLandslideWhatsApp() {
             <div class="space-y-2 pt-2 border-t border-hairline">
               <div class="flex items-center justify-between gap-2">
                 <h3 class="font-bold text-ink">Rekam Jejak VAR</h3>
-                <span v-if="varHistoryState?.loading" class="text-[11px] text-basalt-dark font-medium">
+                <span
+                  v-if="varHistoryState?.loading"
+                  class="text-[11px] text-basalt-dark font-medium"
+                >
                   Memuat riwayat...
                 </span>
               </div>
@@ -1083,13 +1124,17 @@ async function copyLandslideWhatsApp() {
                 :key="al.letter_number + idx"
                 class="space-y-2.5 pb-3 border-b border-hairline"
               >
-                <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-lvl4 font-bold">
+                <div
+                  class="flex items-center justify-between gap-2 text-[11px] font-mono text-lvl4 font-bold"
+                >
                   <span>Surat {{ al.letter_number }}</span>
                   <span>{{ al.date }}</span>
                 </div>
                 <div class="font-bold text-ink leading-snug whitespace-normal">{{ al.title }}</div>
 
-                <div class="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] space-y-1 text-[12px]">
+                <div
+                  class="p-2.5 rounded-xl bg-[#FEF3F2] border border-[#FECDCA] space-y-1 text-[12px]"
+                >
                   <div class="font-bold text-lvl4 inline-flex items-center gap-1">
                     <span class="ms-icon !text-[15px]" aria-hidden="true">cancel</span>
                     <span>Isu Beredar</span>
@@ -1097,7 +1142,9 @@ async function copyLandslideWhatsApp() {
                   <p class="text-ink leading-relaxed whitespace-normal">{{ al.claim }}</p>
                 </div>
 
-                <div class="p-2.5 rounded-xl bg-basalt-soft border border-basalt/25 space-y-1 text-[12px]">
+                <div
+                  class="p-2.5 rounded-xl bg-basalt-soft border border-basalt/25 space-y-1 text-[12px]"
+                >
                   <div class="font-bold text-basalt-dark inline-flex items-center gap-1">
                     <span class="ms-icon !text-[15px]" aria-hidden="true">check_circle</span>
                     <span>Fakta Resmi PVMBG</span>
@@ -1117,7 +1164,9 @@ async function copyLandslideWhatsApp() {
             </template>
 
             <template v-else>
-              <div class="p-3 rounded-xl bg-basalt-soft/60 border border-basalt/20 text-[12.5px] text-basalt-dark font-semibold flex items-center gap-1.5">
+              <div
+                class="p-3 rounded-xl bg-basalt-soft/60 border border-basalt/20 text-[12.5px] text-basalt-dark font-semibold flex items-center gap-1.5"
+              >
                 <span class="ms-icon !text-[18px]" aria-hidden="true">verified</span>
                 <span>Belum ada klarifikasi hoaks aktif untuk gunung ini.</span>
               </div>
@@ -1147,7 +1196,9 @@ async function copyLandslideWhatsApp() {
         </div>
 
         <!-- Footer Aksi Bersih (Bagikan WhatsApp + Lihat Simulasi 3D + Safe-Area HP) -->
-        <div class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5">
+        <div
+          class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5"
+        >
           <div class="flex items-center gap-2">
             <button
               type="button"
@@ -1167,10 +1218,7 @@ async function copyLandslideWhatsApp() {
               <span>Lihat Simulasi 3D</span>
             </button>
           </div>
-          <div
-            v-if="isCompactViewport"
-            class="text-[10px] text-slatex text-center leading-tight"
-          >
+          <div v-if="isCompactViewport" class="text-[10px] text-slatex text-center leading-tight">
             MAGMA Indonesia, PVMBG
             <template v-if="volcano.laporan_terakhir?.noticenumber">
               · VAR #{{ volcano.laporan_terakhir.noticenumber }}
@@ -1188,7 +1236,9 @@ async function copyLandslideWhatsApp() {
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
               <div class="text-[11px] font-semibold text-basalt-dark">Gempa terpilih</div>
-              <h2 class="text-[20px] 2xl:text-[22px] font-extrabold text-ink leading-snug whitespace-normal mt-0.5">
+              <h2
+                class="text-[20px] 2xl:text-[22px] font-extrabold text-ink leading-snug whitespace-normal mt-0.5"
+              >
                 {{ earthquake.area || earthquake.lokasi || earthquake.title }}
               </h2>
             </div>
@@ -1213,7 +1263,9 @@ async function copyLandslideWhatsApp() {
               }"
             >
               <span class="ms-icon !text-[17px]" aria-hidden="true">monitor_heart</span>
-              <span>{{ earthquake.magnitude !== null ? `M ${earthquake.magnitude}` : 'Gempa' }}</span>
+              <span>{{
+                earthquake.magnitude !== null ? `M ${earthquake.magnitude}` : 'Gempa'
+              }}</span>
             </span>
             <span
               v-if="earthquake.intensity"
@@ -1247,13 +1299,11 @@ async function copyLandslideWhatsApp() {
             <template v-if="earthquake.magnitude !== null">
               Gempa bermagnitudo
               <strong class="tabular-nums">{{ earthquake.magnitude }}</strong> di wilayah
-              <strong>{{ earthquake.keterangan || earthquake.area }}</strong
-              >.
+              <strong>{{ earthquake.keterangan || earthquake.area }}</strong>.
             </template>
             <template v-else>
               Gempa bumi di wilayah
-              <strong>{{ earthquake.keterangan || earthquake.area }}</strong
-              >.
+              <strong>{{ earthquake.keterangan || earthquake.area }}</strong>.
             </template>
           </p>
 
@@ -1273,8 +1323,10 @@ async function copyLandslideWhatsApp() {
             class="p-3 rounded-xl bg-basalt-soft/60 border border-basalt/20 flex items-center justify-between gap-2 text-[12.5px]"
           >
             <span class="text-ink">
-              Dekat <strong>G. {{ earthquake.nearestVolcano.name }}</strong>
-              (<span class="tabular-nums">± {{ earthquake.nearestVolcano.distanceKm }} km</span>)
+              Dekat <strong>G. {{ earthquake.nearestVolcano.name }}</strong> (<span
+                class="tabular-nums"
+                >± {{ earthquake.nearestVolcano.distanceKm }} km</span
+              >)
             </span>
             <button
               type="button"
@@ -1312,7 +1364,9 @@ async function copyLandslideWhatsApp() {
           </div>
         </div>
         <!-- Bar Aksi Bawah Gempa (+ Simulasi 3D & Safe-Area HP) -->
-        <div class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5">
+        <div
+          class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5"
+        >
           <div class="flex items-center gap-2">
             <button
               type="button"
@@ -1328,18 +1382,19 @@ async function copyLandslideWhatsApp() {
               class="min-h-[44px] px-3 rounded-xl border border-hairline hover:bg-paper text-ink text-xs font-semibold inline-flex items-center gap-1.5 shrink-0 transition-colors cursor-pointer whitespace-nowrap"
               title="Pusatkan episenter gempa di peta"
               @click="
-                if (isCompactViewport) mobileSnap = 'compact';
-                store.selectEarthquake(earthquake, true)
+                () => {
+                  if (isCompactViewport) mobileSnap = 'compact'
+                  store.selectEarthquake(earthquake, true)
+                }
               "
             >
-              <span class="ms-icon !text-[18px] text-basalt-dark" aria-hidden="true">my_location</span>
+              <span class="ms-icon !text-[18px] text-basalt-dark" aria-hidden="true"
+                >my_location</span
+              >
               <span>Fokus Peta</span>
             </button>
           </div>
-          <div
-            v-if="isCompactViewport"
-            class="text-[10px] text-slatex text-center leading-tight"
-          >
+          <div v-if="isCompactViewport" class="text-[10px] text-slatex text-center leading-tight">
             Sumber: MAGMA Indonesia, PVMBG · Bukan kanal peringatan resmi PVMBG.
           </div>
         </div>
@@ -1382,16 +1437,28 @@ async function copyLandslideWhatsApp() {
             </button>
           </div>
 
-          <div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#575B58] leading-snug">
+          <div
+            class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#575B58] leading-snug"
+          >
             <span v-if="landslide.province" class="inline-flex items-center gap-1">
               <span class="ms-icon !text-[14px]" aria-hidden="true">location_on</span>
               <span>{{ landslide.province }}</span>
             </span>
-            <span v-if="landslide.province && landslideCoords" class="text-hairline" aria-hidden="true">·</span>
+            <span
+              v-if="landslide.province && landslideCoords"
+              class="text-hairline"
+              aria-hidden="true"
+              >·</span
+            >
             <span v-if="landslideCoords" class="font-mono text-[11px] tabular-nums">
               {{ landslideCoords }}
             </span>
-            <span v-if="(landslide.province || landslideCoords) && landslide.datetime" class="text-hairline" aria-hidden="true">·</span>
+            <span
+              v-if="(landslide.province || landslideCoords) && landslide.datetime"
+              class="text-hairline"
+              aria-hidden="true"
+              >·</span
+            >
             <span v-if="landslide.datetime" class="inline-flex items-center gap-1 tabular-nums">
               <span class="ms-icon !text-[14px]" aria-hidden="true">calendar_today</span>
               <span>{{ landslide.datetime }}</span>
@@ -1404,16 +1471,25 @@ async function copyLandslideWhatsApp() {
           <!-- 2. Judul Resmi Laporan PVMBG -->
           <div class="p-3 rounded-xl bg-paper border border-hairline space-y-1">
             <div class="flex items-center gap-1.5 text-[11px] font-bold text-slatex">
-              <span class="ms-icon !text-[15px] text-[#B45309]" aria-hidden="true">description</span>
+              <span class="ms-icon !text-[15px] text-[#B45309]" aria-hidden="true"
+                >description</span
+              >
               <span>Judul Laporan</span>
             </div>
             <p class="text-[13px] font-semibold text-[#1C1F1D] leading-snug whitespace-normal">
               {{ landslideTitle }}
             </p>
-            <div v-if="landslideAuthor || landslide.reportNumber" class="text-[11px] text-slatex pt-0.5">
-              <span v-if="landslideAuthor">Pelapor: <strong class="text-ink">{{ landslideAuthor }}</strong></span>
+            <div
+              v-if="landslideAuthor || landslide.reportNumber"
+              class="text-[11px] text-slatex pt-0.5"
+            >
+              <span v-if="landslideAuthor"
+                >Pelapor: <strong class="text-ink">{{ landslideAuthor }}</strong></span
+              >
               <span v-if="landslideAuthor && landslide.reportNumber"> · </span>
-              <span v-if="landslide.reportNumber" class="font-mono">{{ landslide.reportNumber }}</span>
+              <span v-if="landslide.reportNumber" class="font-mono">{{
+                landslide.reportNumber
+              }}</span>
             </div>
           </div>
 
@@ -1425,7 +1501,9 @@ async function copyLandslideWhatsApp() {
                 v-if="landslideDetailState?.loading"
                 class="inline-flex items-center gap-1 text-[11px] text-basalt-dark font-medium"
               >
-                <span class="ms-icon !text-[14px] animate-spin" aria-hidden="true">progress_activity</span>
+                <span class="ms-icon !text-[14px] animate-spin" aria-hidden="true"
+                  >progress_activity</span
+                >
                 <span>Memuat teks utuh...</span>
               </span>
             </div>
@@ -1523,7 +1601,9 @@ async function copyLandslideWhatsApp() {
         </div>
 
         <!-- 5. Bar Aksi Bawah (+ Bagikan WA, Simulasi 3D, Fokus Peta & Safe-Area HP) -->
-        <div class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5">
+        <div
+          class="px-4 pt-2.5 ps-safe-pb border-t border-hairline bg-white shrink-0 flex flex-col gap-1.5"
+        >
           <div class="flex items-center gap-2">
             <button
               type="button"
@@ -1550,17 +1630,16 @@ async function copyLandslideWhatsApp() {
               title="Pusatkan titik gerakan tanah di peta"
               class="w-11 min-h-[44px] rounded-xl border border-hairline hover:bg-paper text-basalt-dark inline-flex items-center justify-center shrink-0 transition-colors cursor-pointer"
               @click="
-                if (isCompactViewport) mobileSnap = 'compact';
-                store.focusLandslideOnMap(landslide)
+                () => {
+                  if (isCompactViewport) mobileSnap = 'compact'
+                  store.focusLandslideOnMap(landslide)
+                }
               "
             >
               <span class="ms-icon !text-[18px]" aria-hidden="true">my_location</span>
             </button>
           </div>
-          <div
-            v-if="isCompactViewport"
-            class="text-[10px] text-slatex text-center leading-tight"
-          >
+          <div v-if="isCompactViewport" class="text-[10px] text-slatex text-center leading-tight">
             Sumber: MAGMA Indonesia, PVMBG · Bukan kanal peringatan resmi PVMBG.
           </div>
         </div>
@@ -1577,7 +1656,9 @@ async function copyLandslideWhatsApp() {
     class="fixed inset-0 z-50 bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4"
     @click.self="lsLightboxUrl = ''"
   >
-    <div class="max-w-3xl w-full rounded-2xl bg-white overflow-hidden shadow-float border border-hairline">
+    <div
+      class="max-w-3xl w-full rounded-2xl bg-white overflow-hidden shadow-float border border-hairline"
+    >
       <div class="px-4 py-3 border-b border-hairline flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink truncate">
@@ -1616,14 +1697,20 @@ async function copyLandslideWhatsApp() {
     class="fixed inset-0 z-50 bg-ink/80 backdrop-blur-xs flex items-center justify-center p-4"
     @click.self="lightboxOpen = false"
   >
-    <div class="max-w-3xl w-full rounded-2xl bg-white overflow-hidden shadow-float border border-hairline">
+    <div
+      class="max-w-3xl w-full rounded-2xl bg-white overflow-hidden shadow-float border border-hairline"
+    >
       <div class="px-4 py-3 border-b border-hairline flex items-center justify-between gap-3">
         <div class="min-w-0">
           <div class="text-sm font-bold text-ink truncate">
             Gunung {{ volcano.ga_nama_gapi }} · {{ activeVisual.label }}
           </div>
           <div class="text-[11px] text-slatex tabular-nums">
-            {{ activeVisual.capturedAt ? formatCapturedAt(activeVisual.capturedAt) : 'Visual resmi PVMBG' }}
+            {{
+              activeVisual.capturedAt
+                ? formatCapturedAt(activeVisual.capturedAt)
+                : 'Visual resmi PVMBG'
+            }}
             · Sumber: MAGMA Indonesia, PVMBG
           </div>
         </div>

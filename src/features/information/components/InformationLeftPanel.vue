@@ -32,8 +32,8 @@ const mobileSheetSnap = ref('half') // 'compact' | 'half' | 'full'
 const isAnyDetailOpen = computed(() =>
   Boolean(
     (store.selectedVolcanoCode && store.trayMode !== 'closed') ||
-      store.selectedEarthquake ||
-      store.selectedLandslide,
+    store.selectedEarthquake ||
+    store.selectedLandslide,
   ),
 )
 
@@ -184,8 +184,7 @@ const areaMatches = computed(() => {
   return {
     volcanoes: store.volcanoes
       .filter(
-        (v) =>
-          v.ga_nama_gapi.toLowerCase().includes(s) || v.ga_kab_gapi.toLowerCase().includes(s),
+        (v) => v.ga_nama_gapi.toLowerCase().includes(s) || v.ga_kab_gapi.toLowerCase().includes(s),
       )
       .slice(0, 6),
   }
@@ -344,7 +343,10 @@ watch(
     if (areaTsunamiDisplay.value) {
       candidates.push({ key: 'tsunami', lvl: areaTsunamiDisplay.value.level })
     }
-    const maxItem = candidates.reduce((best, cur) => (cur.lvl > best.lvl ? cur : best), candidates[0])
+    const maxItem = candidates.reduce(
+      (best, cur) => (cur.lvl > best.lvl ? cur : best),
+      candidates[0],
+    )
     activeHazardDetail.value = maxItem && maxItem.lvl > 1 ? maxItem.key : 'krb'
   },
   { immediate: true },
@@ -388,7 +390,9 @@ const showAreaSubtitle = computed(() => {
   if (!selectedArea.value?.regency) return false
   return (
     selectedArea.value.regency.trim().toLowerCase() !==
-    String(selectedArea.value.name || '').trim().toLowerCase()
+    String(selectedArea.value.name || '')
+      .trim()
+      .toLowerCase()
   )
 })
 
@@ -476,7 +480,7 @@ onBeforeUnmount(() => {
       class="ps-btn-tip ps-btn-tip--right w-11 h-11 rounded-[10px] flex items-center justify-center transition-colors cursor-pointer"
       :class="
         store.activePanelTab === tab.key
-          ? 'bg-basalt-soft text-basalt'
+          ? 'bg-[#EAF4F1] text-[#0B5542]'
           : 'text-slatex hover:bg-paper hover:text-ink'
       "
       @click="openTabFromRail(tab.key)"
@@ -492,7 +496,7 @@ onBeforeUnmount(() => {
       @click="openTabFromRail(store.activePanelTab)"
     >
       <span class="ms-icon !text-[18px] leading-none" aria-hidden="true">chevron_right</span>
-      <span class="text-[10px] leading-none font-semibold tracking-tight">Buka</span>
+      <span class="text-[11px] leading-none font-semibold tracking-tight">Buka</span>
     </button>
   </div>
 
@@ -501,8 +505,15 @@ onBeforeUnmount(() => {
     v-if="isCompactViewport && isAnyDetailOpen"
     type="button"
     aria-label="Kembali ke panel Jelajah"
-    class="absolute top-[104px] md:top-[108px] left-3 z-25 h-10 px-3.5 rounded-xl bg-white/95 backdrop-blur border border-hairline hover:border-[#FEBC2C] shadow-float inline-flex items-center gap-2 text-xs font-semibold text-ink transition-all cursor-pointer"
-    @click="store.setTrayMode('closed'); store.selectedEarthquake = null; store.selectedLandslide = null; mobileSheetSnap = 'half'"
+    class="absolute top-[118px] md:top-[120px] left-3 z-25 h-10 px-3.5 rounded-full bg-white border border-hairline hover:border-[#FEBC2C] shadow-float inline-flex items-center gap-2 text-xs font-semibold text-ink transition-colors cursor-pointer"
+    @click="
+      () => {
+        store.setTrayMode('closed')
+        store.selectedEarthquake = null
+        store.selectedLandslide = null
+        mobileSheetSnap = 'half'
+      }
+    "
   >
     <span class="ms-icon !text-[18px] text-[#B45309]" aria-hidden="true">explore</span>
     <span>Jelajah</span>
@@ -514,12 +525,12 @@ onBeforeUnmount(() => {
     v-if="isCompactViewport ? !isAnyDetailOpen : store.leftSheetOpen"
     v-model="mobileSheetSnap"
     aria-label="Panel Jelajah"
-    :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+    :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
     :compact-height="isMobile ? '142px' : '136px'"
     :half-height="isMobile ? '46dvh' : '44dvh'"
     :full-height="
       isMobile
-        ? 'calc(100dvh - 108px - 64px - env(safe-area-inset-bottom, 0px))'
+        ? 'calc(100dvh - 108px - 56px - env(safe-area-inset-bottom, 0px))'
         : 'calc(100dvh - 108px)'
     "
     z-index-class="z-30"
@@ -530,13 +541,15 @@ onBeforeUnmount(() => {
     "
   >
     <!-- Top Tabs Bar + Collapse / Info Button -->
-    <div class="px-3 pt-1 border-b border-hairline flex items-center justify-between gap-2 shrink-0">
+    <div
+      class="px-3 pt-1 border-b border-hairline flex items-center justify-between gap-2 shrink-0"
+    >
       <div class="flex items-center gap-1 flex-1 min-w-0">
         <button
           v-for="tab in RAIL_TABS"
           :key="tab.key"
           type="button"
-          class="min-h-[44px] lg:min-h-0 px-1.5 py-2.5 text-[12.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer"
+          class="min-h-[44px] lg:min-h-8 px-1.5 py-2 text-[12.5px] border-b-2 transition-colors whitespace-nowrap cursor-pointer"
           :class="
             store.activePanelTab === tab.key
               ? 'font-bold text-ink border-basalt'
@@ -555,7 +568,7 @@ onBeforeUnmount(() => {
           type="button"
           aria-label="Lipat panel Jelajah menjadi rel ikon"
           data-tip="Lipat panel"
-          class="ps-btn-tip ps-btn-tip--bottom-right w-7 h-7 rounded-lg bg-paper/75 hover:bg-paper border border-hairline hover:border-slatex/40 text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+          class="ps-btn-tip ps-btn-tip--bottom-right w-8 h-8 rounded-lg bg-paper/75 hover:bg-paper border border-hairline hover:border-slatex/40 text-slatex hover:text-ink flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           @click="store.leftSheetOpen = false"
         >
           <span class="ms-icon !text-[18px]" aria-hidden="true">chevron_left</span>
@@ -579,12 +592,17 @@ onBeforeUnmount(() => {
       <div class="px-4 py-3 space-y-2.5 border-b border-hairline shrink-0">
         <div class="flex items-center gap-1.5">
           <div class="relative flex-1 min-w-0">
+            <span
+              class="ms-icon !text-[18px] text-[#374151] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+              >search</span
+            >
             <input
               v-model="volcanoSearchQuery"
               type="text"
               placeholder="Cari gunung api..."
               aria-label="Cari nama gunung api"
-              class="w-full h-9 pl-3 pr-8 text-[13px] bg-paper/60 border border-hairline rounded-[10px] focus:outline-none focus:bg-white focus:border-basalt"
+              class="w-full h-9 pl-9 pr-8 text-[13px] bg-white border border-[#78716C] rounded-xl focus:outline-none focus:border-basalt"
             />
             <button
               v-if="volcanoSearchQuery"
@@ -636,8 +654,8 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'all'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
-                  : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
+                  ? 'min-h-8 px-2.5 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap inline-flex items-center'
+                  : 'min-h-8 px-2.5 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap inline-flex items-center'
               "
               @click="setVolcanoScope('all')"
             >
@@ -647,8 +665,8 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'active'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
-                  : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
+                  ? 'min-h-8 px-2.5 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap inline-flex items-center'
+                  : 'min-h-8 px-2.5 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap inline-flex items-center'
               "
               @click="setVolcanoScope('active')"
             >
@@ -658,8 +676,8 @@ onBeforeUnmount(() => {
               type="button"
               :class="
                 store.volcanoMapFilter === 'normal'
-                  ? 'px-2 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap'
-                  : 'px-2 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap'
+                  ? 'min-h-8 px-2.5 py-1 rounded-full bg-basalt text-zinc-900 cursor-pointer whitespace-nowrap inline-flex items-center'
+                  : 'min-h-8 px-2.5 py-1 rounded-full bg-paper text-slatex hover:text-ink cursor-pointer whitespace-nowrap inline-flex items-center'
               "
               @click="setVolcanoScope('normal')"
             >
@@ -683,8 +701,14 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto thin-scroll divide-y divide-hairline">
-        <div v-if="!filteredVolcanoes.length" class="p-4 text-[12.5px] text-slatex text-center leading-relaxed">
+      <div
+        class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-6 thin-scroll divide-y divide-hairline"
+        style="contain: paint"
+      >
+        <div
+          v-if="!filteredVolcanoes.length"
+          class="p-4 text-[12.5px] text-slatex text-center leading-relaxed"
+        >
           {{
             store.onlyInView
               ? 'Tidak ada gunung api pada area peta yang terlihat saat ini. Geser atau perkecil peta.'
@@ -707,13 +731,15 @@ onBeforeUnmount(() => {
             <div class="text-[14px] font-bold text-ink leading-snug whitespace-normal">
               Gunung {{ v.ga_nama_gapi }}
             </div>
-            <div class="text-[12px] text-slatex leading-snug mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
+            <div
+              class="text-[12px] text-slatex leading-snug mt-0.5 tabular-nums flex flex-wrap items-center gap-x-1.5 gap-y-0.5"
+            >
               <span>{{ v.ga_prov_gapi }}</span>
               <span v-if="v.radiusKm">· Radius {{ v.radiusKm }} km</span>
               <span v-if="reportAge(v)">· {{ reportAge(v) }}</span>
               <span
                 v-if="v.hoaxAlerts?.length"
-                class="text-[10.5px] font-bold text-lvl4 bg-[#FEF3F2] px-1.5 py-0.5 rounded"
+                class="text-[11px] font-bold text-lvl4 bg-[#FEF3F2] px-1.5 py-0.5 rounded"
               >
                 Hoaks
               </span>
@@ -740,13 +766,18 @@ onBeforeUnmount(() => {
       <div class="px-4 py-3 border-b border-hairline shrink-0">
         <div ref="areaSearchRef" class="relative flex items-center gap-1.5">
           <div class="relative flex-1 min-w-0">
+            <span
+              class="ms-icon !text-[18px] text-[#374151] pointer-events-none absolute left-3 top-1/2 -translate-y-1/2"
+              aria-hidden="true"
+              >search</span
+            >
             <input
               v-model="areaQuery"
               type="text"
               placeholder="Cari desa, kecamatan, atau kota..."
               autocomplete="off"
               aria-label="Cari desa, kecamatan, atau kabupaten seluruh Indonesia"
-              class="w-full h-9 pl-3 pr-8 text-[13px] bg-paper/60 border border-hairline rounded-[10px] focus:outline-none focus:bg-white focus:border-basalt"
+              class="w-full h-9 pl-9 pr-8 text-[13px] bg-white border border-[#78716C] rounded-xl focus:outline-none focus:border-basalt"
               @input="onAreaSearchInput"
               @focus="showAreaDrop = !!areaQuery.trim()"
               @keydown.enter.prevent="onAreaSearchEnter"
@@ -756,7 +787,13 @@ onBeforeUnmount(() => {
               type="button"
               aria-label="Hapus pencarian wilayah"
               class="absolute right-1.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full hover:bg-paper text-slatex flex items-center justify-center cursor-pointer"
-              @click="areaQuery = ''; nomResults = []; showAreaDrop = false"
+              @click="
+                () => {
+                  areaQuery = ''
+                  nomResults = []
+                  showAreaDrop = false
+                }
+              "
             >
               <span class="ms-icon !text-[15px]" aria-hidden="true">close</span>
             </button>
@@ -815,7 +852,12 @@ onBeforeUnmount(() => {
                 :key="'v-' + v.ga_code"
                 type="button"
                 class="w-full text-left px-3 py-2 hover:bg-paper border-b border-hairline text-[13px] cursor-pointer"
-                @click="showAreaDrop = false; store.selectVolcano(v.ga_code, true)"
+                @click="
+                  () => {
+                    showAreaDrop = false
+                    store.selectVolcano(v.ga_code, true)
+                  }
+                "
               >
                 <strong class="text-ink block truncate">Gunung {{ v.ga_nama_gapi }}</strong>
                 <span class="text-[12px] text-slatex block truncate">{{ v.ga_prov_gapi }}</span>
@@ -835,8 +877,14 @@ onBeforeUnmount(() => {
       </div>
 
       <!-- Area Result Body with Restored Full SVG Visuals -->
-      <div class="flex-1 overflow-y-auto thin-scroll px-4 py-3 space-y-3 text-[13px]">
-        <div v-if="store.gpsError" class="text-[12px] text-lvl4 bg-[#FEF3F2] border border-[#FECDCA] rounded-lg px-3 py-2">
+      <div
+        class="flex-1 overflow-y-auto thin-scroll px-4 pt-3 pb-6 space-y-3 text-[13px]"
+        style="contain: paint"
+      >
+        <div
+          v-if="store.gpsError"
+          class="text-[12px] text-lvl4 bg-[#FEF3F2] border border-[#FECDCA] rounded-lg px-3 py-2"
+        >
           {{ store.gpsError }}
         </div>
 
@@ -854,14 +902,15 @@ onBeforeUnmount(() => {
                   <span>{{ areaSourceLabel }}</span>
                 </span>
                 <span class="font-mono text-[11px] text-slatex tabular-nums truncate">
-                  {{ Number(selectedArea.lat).toFixed(4) }}, {{ Number(selectedArea.lng).toFixed(4) }}
+                  {{ Number(selectedArea.lat).toFixed(4) }},
+                  {{ Number(selectedArea.lng).toFixed(4) }}
                 </span>
               </div>
               <button
                 type="button"
                 aria-label="Reset titik lokasi terpilih"
                 title="Hapus titik lokasi"
-                class="h-7 px-2.5 rounded-lg border border-hairline bg-white hover:bg-[#FEF3F2] hover:border-[#FECDCA] text-slatex hover:text-lvl4 text-[11.5px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
+                class="min-h-8 px-2.5 rounded-lg border border-hairline bg-white hover:bg-[#FEF3F2] hover:border-[#FECDCA] text-slatex hover:text-lvl4 text-[11.5px] font-semibold inline-flex items-center gap-1 transition-colors shrink-0 cursor-pointer"
                 @click="store.clearSelectedArea()"
               >
                 <span class="ms-icon !text-[14px]" aria-hidden="true">restart_alt</span>
@@ -872,7 +921,10 @@ onBeforeUnmount(() => {
               <div class="text-[16px] font-extrabold text-ink leading-snug whitespace-normal">
                 {{ selectedArea.name }}
               </div>
-              <div v-if="showAreaSubtitle" class="text-[12px] text-slatex leading-snug whitespace-normal">
+              <div
+                v-if="showAreaSubtitle"
+                class="text-[12px] text-slatex leading-snug whitespace-normal"
+              >
                 {{ selectedArea.regency }}
               </div>
             </div>
@@ -942,12 +994,7 @@ onBeforeUnmount(() => {
               </span>
             </div>
 
-            <div
-              :class="[
-                'grid gap-1.5',
-                areaTsunamiDisplay ? 'grid-cols-2' : 'grid-cols-3',
-              ]"
-            >
+            <div :class="['grid gap-1.5', areaTsunamiDisplay ? 'grid-cols-2' : 'grid-cols-3']">
               <button
                 type="button"
                 class="p-2 rounded-xl border text-left transition-colors cursor-pointer"
@@ -958,7 +1005,7 @@ onBeforeUnmount(() => {
                 "
                 @click="activeHazardDetail = 'krb'"
               >
-                <div class="text-[10.5px] font-semibold text-slatex">KRB Gunung</div>
+                <div class="text-[11px] font-semibold text-slatex">KRB Gunung</div>
                 <div class="text-[12px] font-bold text-ink leading-tight mt-0.5 whitespace-normal">
                   {{ areaKrbDisplay.label }}
                 </div>
@@ -975,7 +1022,7 @@ onBeforeUnmount(() => {
                 "
                 @click="activeHazardDetail = 'longsor'"
               >
-                <div class="text-[10.5px] font-semibold text-slatex">Longsor</div>
+                <div class="text-[11px] font-semibold text-slatex">Longsor</div>
                 <div class="text-[12px] font-bold text-ink leading-tight mt-0.5 whitespace-normal">
                   {{ areaLandslideDisplay.label }}
                 </div>
@@ -992,7 +1039,7 @@ onBeforeUnmount(() => {
                 "
                 @click="activeHazardDetail = 'gempa'"
               >
-                <div class="text-[10.5px] font-semibold text-slatex">Gempa MMI</div>
+                <div class="text-[11px] font-semibold text-slatex">Gempa MMI</div>
                 <div class="text-[12px] font-bold text-ink leading-tight mt-0.5 whitespace-normal">
                   {{ areaQuakeDisplay.label }}
                 </div>
@@ -1010,7 +1057,7 @@ onBeforeUnmount(() => {
                 "
                 @click="activeHazardDetail = 'tsunami'"
               >
-                <div class="text-[10.5px] font-semibold text-slatex">Tsunami</div>
+                <div class="text-[11px] font-semibold text-slatex">Tsunami</div>
                 <div class="text-[12px] font-bold text-ink leading-tight mt-0.5 whitespace-normal">
                   {{ areaTsunamiDisplay.label }}
                 </div>
@@ -1025,7 +1072,9 @@ onBeforeUnmount(() => {
             >
               {{ activeHazardRemark }}
               <div
-                v-if="activeAreaHazard?.data?.volcano_advisory?.remark && activeHazardDetail === 'krb'"
+                v-if="
+                  activeAreaHazard?.data?.volcano_advisory?.remark && activeHazardDetail === 'krb'
+                "
                 class="mt-1.5 pt-1.5 border-t border-hairline text-lvl3"
               >
                 <strong>Catatan Advisory (Bukan KRB):</strong>
@@ -1060,10 +1109,7 @@ onBeforeUnmount(() => {
         </template>
 
         <!-- Clean Empty State with 2 Direct Action Buttons -->
-        <div
-          v-else
-          class="p-4 rounded-xl bg-paper border border-hairline space-y-3 text-center"
-        >
+        <div v-else class="p-4 rounded-xl bg-paper border border-hairline space-y-3 text-center">
           <span class="ms-icon !text-[28px] text-basalt-dark mx-auto" aria-hidden="true">
             location_searching
           </span>
@@ -1088,7 +1134,9 @@ onBeforeUnmount(() => {
               class="h-9 px-2.5 rounded-[10px] bg-white border border-hairline hover:bg-basalt-soft/60 text-ink text-[12px] font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
               @click="store.startPickMapLocation()"
             >
-              <span class="ms-icon !text-[17px] text-basalt-dark" aria-hidden="true">add_location_alt</span>
+              <span class="ms-icon !text-[17px] text-basalt-dark" aria-hidden="true"
+                >add_location_alt</span
+              >
               <span>Pilih di Peta</span>
             </button>
           </div>
@@ -1100,7 +1148,9 @@ onBeforeUnmount(() => {
     <!-- TAB 3: KEJADIAN 24 JAM                                    -->
     <!-- ========================================================= -->
     <div v-show="store.activePanelTab === 'kejadian'" class="flex-1 flex flex-col min-h-0">
-      <div class="px-4 py-2.5 border-b border-hairline flex items-center gap-1.5 overflow-x-auto thin-scroll shrink-0">
+      <div
+        class="px-4 py-2.5 border-b border-hairline flex items-center gap-1.5 overflow-x-auto thin-scroll shrink-0"
+      >
         <button
           v-for="f in [
             { key: 'all', label: 'Semua' },
@@ -1123,7 +1173,10 @@ onBeforeUnmount(() => {
         </button>
       </div>
 
-      <div class="flex-1 overflow-y-auto thin-scroll divide-y divide-hairline">
+      <div
+        class="flex-1 min-h-0 overflow-y-auto overflow-x-hidden pb-6 thin-scroll divide-y divide-hairline"
+        style="contain: paint"
+      >
         <div v-if="!filteredEvents.length" class="p-4 text-[13px] text-slatex text-center">
           Belum ada laporan kejadian pada kategori ini.
         </div>
@@ -1145,7 +1198,7 @@ onBeforeUnmount(() => {
               class="font-bold px-1.5 py-0.5 rounded"
               :style="{ background: ev.bg || '#FEF3C7', color: ev.color || '#B45309' }"
             >
-              {{ ev.badge || (ev.type || 'Info') }}
+              {{ ev.badge || ev.type || 'Info' }}
             </span>
             <span class="text-slatex tabular-nums truncate">{{ ev.time || ev.date || '' }}</span>
           </div>
@@ -1169,7 +1222,7 @@ onBeforeUnmount(() => {
             v-for="(g, i) in VISUAL_GLOSSARY"
             :key="g.layerKey"
             type="button"
-            class="px-2 py-1.5 rounded-lg border transition-colors text-center truncate cursor-pointer"
+            class="min-h-8 px-2 py-1.5 rounded-lg border transition-colors text-center truncate cursor-pointer"
             :class="
               store.currentGlossaryIdx === i
                 ? 'bg-basalt text-zinc-900 border-basalt'
@@ -1182,7 +1235,10 @@ onBeforeUnmount(() => {
         </div>
       </div>
 
-      <div class="flex-1 overflow-y-auto thin-scroll px-4 py-3 space-y-3 text-[13px]">
+      <div
+        class="flex-1 overflow-y-auto thin-scroll px-4 pt-3 pb-6 space-y-3 text-[13px]"
+        style="contain: paint"
+      >
         <!-- Header & Live Layer Sync Status -->
         <div class="flex items-start justify-between gap-2">
           <div>
@@ -1191,11 +1247,7 @@ onBeforeUnmount(() => {
           </div>
           <span
             class="text-[11px] font-bold px-2 py-0.5 rounded-full shrink-0"
-            :class="
-              isGlossaryLayerOn
-                ? 'bg-basalt-soft text-basalt-dark'
-                : 'bg-paper text-slatex'
-            "
+            :class="isGlossaryLayerOn ? 'bg-basalt-soft text-basalt-dark' : 'bg-paper text-slatex'"
           >
             {{ isGlossaryLayerOn ? 'Aktif di Peta' : 'Nonaktif' }}
           </span>
@@ -1209,7 +1261,9 @@ onBeforeUnmount(() => {
 
         <!-- Explanation & Actual Example -->
         <p class="text-[13px] text-ink leading-relaxed">{{ activeGlossary.desc }}</p>
-        <div class="p-2.5 rounded-xl bg-paper border border-hairline text-[12px] text-slatex leading-relaxed">
+        <div
+          class="p-2.5 rounded-xl bg-paper border border-hairline text-[12px] text-slatex leading-relaxed"
+        >
           <strong class="text-ink">Contoh data:</strong> {{ activeGlossary.example }}
         </div>
 
@@ -1239,7 +1293,7 @@ onBeforeUnmount(() => {
     <!-- Mobile & Tablet Portrait Compact Attribution Footer (Pinned Across All 4 Tabs) -->
     <template v-if="isCompactViewport" #footer>
       <div
-        class="px-3.5 py-2 border-t border-hairline bg-paper/90 text-[10px] leading-tight text-slatex flex items-center justify-between gap-2 shrink-0"
+        class="relative z-20 px-3.5 py-2 border-t border-hairline bg-white text-[11px] leading-tight text-slatex flex items-center justify-between gap-2 shrink-0"
       >
         <span class="whitespace-normal">
           MAGMA Indonesia, PVMBG · {{ compactTimeText }} · Bukan kanal peringatan resmi PVMBG.
@@ -1247,7 +1301,7 @@ onBeforeUnmount(() => {
         <button
           type="button"
           aria-label="Lihat detail sumber data dan kontak darurat"
-          class="text-basalt-dark font-semibold shrink-0 cursor-pointer"
+          class="min-h-8 px-2 text-basalt-dark font-semibold shrink-0 cursor-pointer inline-flex items-center"
           @click="store.openAboutModal()"
         >
           Info

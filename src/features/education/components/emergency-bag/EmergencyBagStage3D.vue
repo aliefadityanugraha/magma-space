@@ -75,12 +75,11 @@ const isLeftVisible = ref(true)
 const isRightVisible = ref(false)
 const isSheetCollapsed = ref(false)
 const isMobileChecklistOpen = ref(false)
-const mobileItemSnap = ref('half')
+const mobileItemSnap = ref('compact')
 const mobileChecklistSnap = ref('half')
 const mobileSheetHeightPx = ref(0)
 const isMobileSheetDragging = ref(false)
 const hoveredItem = ref(null)
-const tooltipPos = ref({ x: 0, y: 0 })
 
 function onMobileSheetHeightChange(h) {
   mobileSheetHeightPx.value = Math.max(0, Number(h) || 0)
@@ -288,7 +287,16 @@ function handleSimulatePack() {
   syncLabels()
 }
 
+function handleStopPack() {
+  if (!bagRig || !camera || !controls) return
+  killAllBagTweens(bagRig, camera, controls)
+  isPackingAnimating.value = false
+  resetModeCamera(viewMode.value, bagRig, camera, controls)
+  syncLabels()
+}
+
 function handleResetCamera() {
+  killAllBagTweens(bagRig, camera, controls)
   isPackingAnimating.value = false
   activeItemId.value = null
   isRightVisible.value = false
@@ -477,17 +485,10 @@ function runHoverRaycast() {
     return
   }
 
-  const rect = updatePointerFromEvent(event)
+  updatePointerFromEvent(event)
   raycaster.setFromCamera(pointer, camera)
   const hits = raycaster.intersectObjects(bagRig.clickableMeshes, false)
   const nextId = hits.length > 0 ? hits[0].object.userData?.itemId : null
-
-  if (nextId) {
-    tooltipPos.value = {
-      x: event.clientX - rect.left + 14,
-      y: event.clientY - rect.top - 12,
-    }
-  }
 
   if (nextId === hoveredItemId) return
 
@@ -652,7 +653,7 @@ onMounted(() => {
       isLeftVisible.value = false
       if (isCompactViewport()) {
         if (isRightVisible.value && activeItemId.value) {
-          isSheetCollapsed.value = true
+          mobileItemSnap.value = 'compact'
         }
       } else {
         isRightVisible.value = false
@@ -819,22 +820,12 @@ onUnmounted(() => {
       :style="
         isCompactBp && mobileSheetHeightPx > 0
           ? {
-              transform: `translate3d(0, -${Math.round((mobileSheetHeightPx + (isMobile ? 64 : 0)) * 0.45)}px, 0)`,
+              transform: `translate3d(0, -${Math.round((mobileSheetHeightPx + (isMobile ? 56 : 0)) * (activeItemId ? 0.36 : 0.45))}px, 0)`,
               willChange: 'transform',
             }
           : undefined
       "
     />
-
-    <!-- Tooltip Singkat Saat Hover Item 3D -->
-    <div
-      v-if="hoveredItem"
-      class="pointer-events-none absolute z-30 inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-900/90 px-2.5 py-1 text-xs font-semibold text-white shadow-md backdrop-blur-xs"
-      :style="{ left: `${tooltipPos.x}px`, top: `${tooltipPos.y}px` }"
-    >
-      <EduIcon :name="hoveredItem.icon" class="text-[15px] text-[#FEBC2C]" />
-      <span>{{ hoveredItem.title }}</span>
-    </div>
 
     <!-- 2A. TOMBOL MINIMIZED / BUKA PANEL DI KIRI ATAS -->
     <button
@@ -860,12 +851,26 @@ onUnmounted(() => {
     >
       <button
         type="button"
-        class="pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full bg-[#FEBC2C] px-3 py-1 text-[11px] font-semibold text-[#18181B] transition hover:bg-[#F5B01C] sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
-        @click="handleSimulatePack"
+        class="ps-btn-tip ps-btn-tip--bottom pointer-events-auto inline-flex min-h-[34px] cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-3 py-1 text-[11px] font-semibold transition sm:gap-1.5 sm:px-3.5 sm:py-1.5 sm:text-xs"
+        :class="
+          isPackingAnimating
+            ? 'bg-rose-600 text-white hover:bg-rose-700'
+            : 'bg-[#FEBC2C] text-[#18181B] hover:bg-[#F5B01C]'
+        "
+        :data-tip="
+          isPackingAnimating ? 'Hentikan simulasi kemas tas' : 'Putar animasi mengemas 11 barang'
+        "
+        @click="isPackingAnimating ? handleStopPack() : handleSimulatePack()"
       >
-        <EduIcon name="play_circle" :filled="true" class="text-[16px]" />
-        <span class="sm:hidden">Kemas</span>
-        <span class="hidden sm:inline">Simulasikan Kemas Tas</span>
+        <EduIcon
+          :name="isPackingAnimating ? 'stop_circle' : 'play_circle'"
+          :filled="true"
+          class="text-[16px]"
+        />
+        <span class="sm:hidden">{{ isPackingAnimating ? 'Stop' : 'Kemas' }}</span>
+        <span class="hidden sm:inline">{{
+          isPackingAnimating ? 'Hentikan Simulasi' : 'Simulasikan Kemas Tas'
+        }}</span>
       </button>
 
       <button
@@ -938,9 +943,9 @@ onUnmounted(() => {
             </button>
             <button
               type="button"
-              title="Sembunyikan panel"
+              data-tip="Sembunyikan panel"
               aria-label="Minimize panel kiri"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+              class="ps-btn-tip ps-btn-tip--bottom-right flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
               @click="handleMinimizeLeftSidebar"
             >
               <EduIcon name="visibility_off" class="text-[15px]" />
@@ -993,14 +998,14 @@ onUnmounted(() => {
         <div class="relative">
           <EduIcon
             name="search"
-            class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[17px] text-slate-400"
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[17px] text-[#374151]"
           />
           <input
             type="text"
             v-model="searchQuery"
             placeholder="Cari perlengkapan darurat..."
             aria-label="Cari perlengkapan darurat"
-            class="w-full rounded-xl border border-slate-200 bg-white py-2 pl-8.5 pr-8 text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
+            class="min-h-9 w-full rounded-xl border border-[#78716C] bg-white py-2 pl-9 pr-8 text-xs text-slate-900 placeholder:text-slate-500 focus:border-[#FEBC2C] focus:outline-none sm:text-sm"
           />
           <button
             v-if="searchQuery"
@@ -1035,7 +1040,7 @@ onUnmounted(() => {
       </div>
 
       <!-- Daftar 11 Perlengkapan (Scrollable) -->
-      <div class="flex-1 overflow-y-auto p-3">
+      <div class="flex-1 overflow-y-auto px-3 pt-3 pb-4">
         <div v-if="!filteredItems.length" class="py-8 text-center text-xs text-slate-400">
           Perlengkapan tidak ditemukan.
         </div>
@@ -1094,39 +1099,6 @@ onUnmounted(() => {
       </div>
     </aside>
 
-    <!-- 4A. MOBILE COLLAPSED MINI-BAR (< md saat Bottom Sheet dilipat, h-14) -->
-    <div
-      v-if="isRightVisible && activeItem && isSheetCollapsed"
-      class="fixed inset-x-3 bottom-3 z-40 flex h-14 items-center justify-between gap-2 rounded-2xl border border-slate-200 bg-white/95 px-3.5 shadow-xl backdrop-blur-md md:hidden"
-    >
-      <button
-        type="button"
-        class="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left"
-        @click="isSheetCollapsed = false"
-      >
-        <EduIcon :name="activeItem.icon" class="text-[18px] text-[#B45309]" />
-        <span class="truncate text-xs font-bold text-slate-900">{{ activeItem.title }}</span>
-      </button>
-      <div class="flex shrink-0 items-center gap-1">
-        <button
-          type="button"
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg bg-slate-100 text-slate-700"
-          aria-label="Perluas detail barang"
-          @click="isSheetCollapsed = false"
-        >
-          <EduIcon name="expand_less" class="text-[18px]" />
-        </button>
-        <button
-          type="button"
-          class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100"
-          aria-label="Tutup detail barang"
-          @click="handleCloseDetail"
-        >
-          <EduIcon name="close" class="text-[18px]" />
-        </button>
-      </div>
-    </div>
-
     <!-- 4B. OVERLAY SIDEBAR KANAN: Detail Barang Aktif (Desktop >= 768px) -->
     <aside
       aria-label="Detail Perlengkapan Tas Siaga"
@@ -1170,7 +1142,7 @@ onUnmounted(() => {
           <div class="flex shrink-0 items-center gap-1">
             <button
               type="button"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 md:hidden"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700 md:hidden"
               aria-label="Lipat detail barang"
               @click="isSheetCollapsed = true"
             >
@@ -1178,7 +1150,7 @@ onUnmounted(() => {
             </button>
             <button
               type="button"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-400 transition hover:bg-slate-100 hover:text-slate-700"
               aria-label="Tutup detail barang"
               @click="handleCloseDetail"
             >
@@ -1283,14 +1255,14 @@ onUnmounted(() => {
       v-if="isCompactBp && !isMobileChecklistOpen && isRightVisible && activeItem"
       v-model="mobileItemSnap"
       aria-label="Detail Perlengkapan Tas Siaga Mobile"
-      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
       compact-height="128px"
       half-height="42dvh"
       :full-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       :max-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       z-index-class="z-30"
       @height-change="onMobileSheetHeightChange"
@@ -1311,7 +1283,7 @@ onUnmounted(() => {
               :aria-label="
                 mobileItemSnap === 'compact' ? 'Buka detail barang' : 'Lipat detail barang'
               "
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               @click="toggleMobileItemCollapse"
             >
               <EduIcon
@@ -1322,7 +1294,7 @@ onUnmounted(() => {
             <button
               type="button"
               aria-label="Tutup detail barang"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               @click="handleCloseDetail"
             >
               <EduIcon name="close" class="text-[18px]" />
@@ -1340,7 +1312,7 @@ onUnmounted(() => {
       <!-- Isi Digulir: MENGAPA PENTING + Tips Penataan -->
       <div
         v-show="mobileItemSnap !== 'compact'"
-        class="flex-1 overflow-y-auto px-4 py-3 space-y-3 text-xs"
+        class="flex-1 overflow-y-auto px-4 pt-3 pb-4 space-y-3 text-xs"
       >
         <div>
           <h3 class="text-[10.5px] font-bold uppercase tracking-wider text-slate-400">
@@ -1405,14 +1377,14 @@ onUnmounted(() => {
       v-if="isCompactBp && isMobileChecklistOpen"
       v-model="mobileChecklistSnap"
       aria-label="Checklist Tas Siaga Bencana Mobile"
-      :bottom-offset="isMobile ? 'calc(64px + env(safe-area-inset-bottom, 0px))' : '0px'"
+      :bottom-offset="isMobile ? 'calc(56px + env(safe-area-inset-bottom, 0px))' : '0px'"
       compact-height="136px"
       half-height="48dvh"
       :full-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       :max-height="
-        isMobile ? 'calc(65dvh - 64px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
+        isMobile ? 'calc(65dvh - 56px - env(safe-area-inset-bottom, 0px))' : 'calc(68dvh - 76px)'
       "
       z-index-class="z-35"
       @height-change="onMobileSheetHeightChange"
@@ -1428,7 +1400,7 @@ onUnmounted(() => {
             <button
               type="button"
               aria-label="Tutup checklist"
-              class="flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+              class="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
               @click="handleCloseMobileChecklist"
             >
               <EduIcon name="close" class="text-[18px]" />
@@ -1475,13 +1447,13 @@ onUnmounted(() => {
         <div class="relative">
           <EduIcon
             name="search"
-            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-slate-400"
+            class="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-[16px] text-[#374151]"
           />
           <input
             v-model="searchQuery"
             type="text"
             placeholder="Cari barang..."
-            class="min-h-[38px] w-full rounded-xl border border-slate-200 bg-slate-50 pl-8 pr-8 text-xs text-slate-800 placeholder:text-slate-400 focus:border-[#FEBC2C] focus:bg-white focus:outline-none"
+            class="min-h-[38px] w-full rounded-xl border border-[#78716C] bg-white pl-9 pr-8 text-xs text-slate-800 placeholder:text-slate-500 focus:border-[#FEBC2C] focus:outline-none"
           />
           <button
             v-if="searchQuery"
@@ -1498,7 +1470,7 @@ onUnmounted(() => {
       <!-- Daftar 11 Barang -->
       <div
         v-show="mobileChecklistSnap !== 'compact'"
-        class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 py-1"
+        class="flex-1 overflow-y-auto divide-y divide-slate-100 px-4 pt-1 pb-4"
       >
         <div v-if="!filteredItems.length" class="py-8 text-center text-xs text-slate-400">
           Barang tidak ditemukan untuk filter tersebut.

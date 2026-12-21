@@ -134,7 +134,13 @@ export function getVolcanoPinSize(status, isLowZoom = false) {
 
 export function buildVolcanoMarkerIcon(
   L,
-  { status = 1, isLowZoom = false, isSelected = false, hasRecentVen = false, selectedLabelHtml = '' },
+  {
+    status = 1,
+    isLowZoom = false,
+    isSelected = false,
+    hasRecentVen = false,
+    selectedLabelHtml = '',
+  },
 ) {
   const level = Math.min(4, Math.max(1, Number(status) || 1))
   const style = VOLCANO_MARKER_STYLES[level]

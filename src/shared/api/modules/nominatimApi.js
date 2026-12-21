@@ -53,7 +53,12 @@ function formatReverseAddress(addr = {}, displayName = '') {
   const statePart = addr.state || addr.region || ''
 
   let title = local
-  if (addr.city_district && regencyPart && local === addr.city_district && addr.city_district !== regencyPart) {
+  if (
+    addr.city_district &&
+    regencyPart &&
+    local === addr.city_district &&
+    addr.city_district !== regencyPart
+  ) {
     title = `${addr.city_district}, ${regencyPart}`
   }
   if (!title && displayName) {

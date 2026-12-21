@@ -20,927 +20,147 @@
     "tables": [
       {
         "title": "Daftar Gunung Api Tipe A (76 Gunung)",
-        "columns": [
-          "Tipe",
-          "Gunung Api",
-          "Latitude (LU)",
-          "Longitude (BT)",
-          "Regional"
-        ],
+        "columns": ["Tipe", "Gunung Api", "Latitude (LU)", "Longitude (BT)", "Regional"],
         "rows": [
-          [
-            "A",
-            "Seulawah Agam",
-            "5.447028",
-            "95.656664",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Peut Sague",
-            "4.902609",
-            "96.288863",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Burni Telong",
-            "4.766995",
-            "96.824227",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Sinabung",
-            "3.169905",
-            "98.391041",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Sorik Marapi",
-            "0.685781",
-            "99.536326",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Marapi",
-            "-0.391069",
-            "100.457098",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Tandikat",
-            "-0.431490",
-            "100.319300",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Talang",
-            "-0.980094",
-            "100.680456",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Kerinci",
-            "-1.696001",
-            "101.267191",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Dempo",
-            "-4.015894",
-            "103.121473",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Kaba",
-            "-3.515538",
-            "102.626557",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Anak Krakatau",
-            "-6.102814",
-            "105.422793",
-            "Sumatera"
-          ],
-          [
-            "A",
-            "Sumbing",
-            "-7.383326",
-            "110.073623",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Salak",
-            "-6.718084",
-            "106.713329",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Gede",
-            "-6.787805",
-            "106.982276",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Tangkuban Parahu",
-            "-6.759896",
-            "107.615229",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Guntur",
-            "-7.155590",
-            "107.851283",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Papandayan",
-            "-7.316929",
-            "107.731637",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Galunggung",
-            "-7.257617",
-            "108.077490",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Ciremai",
-            "-6.895490",
-            "108.407726",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Slamet",
-            "-7.241794",
-            "109.214924",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Dieng",
-            "-7.218345",
-            "109.906572",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Sundoro",
-            "-7.301527",
-            "109.996990",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Merapi",
-            "-7.541307",
-            "110.446271",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Kelud",
-            "-7.937588",
-            "112.304160",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Arjuno Welirang",
-            "-7.733569",
-            "112.574709",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Bromo",
-            "-7.942861",
-            "112.952966",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Semeru",
-            "-8.112845",
-            "112.924763",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Lamongan",
-            "-7.981687",
-            "113.340462",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Raung",
-            "-8.120163",
-            "114.056033",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Ijen",
-            "-8.058562",
-            "114.242574",
-            "Jawa"
-          ],
-          [
-            "A",
-            "Batur",
-            "-8.240401",
-            "115.377905",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Agung",
-            "-8.343979",
-            "115.507482",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Rinjani/Barujari",
-            "-8.411111",
-            "116.423159",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Tambora",
-            "-8.246973",
-            "117.993205",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Sangeangapi",
-            "-8.197825",
-            "119.069354",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Inielika",
-            "-8.740591",
-            "120.976483",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Inierie",
-            "-8.878226",
-            "120.956038",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Ebulobo",
-            "-8.816140",
-            "121.191325",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Kelimutu",
-            "-8.765970",
-            "121.814898",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Iya",
-            "-8.894768",
-            "121.638719",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Rokatenda",
-            "-8.333086",
-            "121.706765",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Egon",
-            "-8.678368",
-            "122.453905",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Lewotobi Laki-laki",
-            "-8.538096",
-            "122.767356",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Lewotobi Perempuan",
-            "-8.551994",
-            "122.780172",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Lereboleng",
-            "-8.368342",
-            "122.835775",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Ili boleng",
-            "-8.343404",
-            "123.252370",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Ili Lewotolok",
-            "-8.273659",
-            "123.508398",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Ili Werung",
-            "-8.531772",
-            "123.573591",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Batutara",
-            "-7.789810",
-            "123.587492",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Sirung",
-            "-8.498084",
-            "124.131089",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Hobal (BL)",
-            "-8.554418",
-            "123.639348",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Anak Ranakah",
-            "-8.633779",
-            "120.533081",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "A",
-            "Wetar",
-            "-6.636496",
-            "126.658951",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Nieuwerkerk (BL)",
-            "-6.433417",
-            "125.242421",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Wurlali",
-            "-7.121144",
-            "128.683869",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Teon",
-            "-6.962426",
-            "129.143689",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Nila",
-            "-6.750946",
-            "129.516736",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Serua",
-            "-6.312679",
-            "130.016589",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Banda api",
-            "-4.523056",
-            "129.879649",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Dukono",
-            "1.698673",
-            "127.878017",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Ibu",
-            "1.492409",
-            "127.633670",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Gamkonora",
-            "1.377223",
-            "127.532529",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Gamalama",
-            "0.809690",
-            "127.332358",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Kie Besi",
-            "0.322824",
-            "127.398041",
-            "Maluku"
-          ],
-          [
-            "A",
-            "Colo",
-            "-0.170456",
-            "121.602492",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Ambang",
-            "0.748961",
-            "124.422015",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Soputan",
-            "1.114509",
-            "124.737790",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Lokon",
-            "1.363851",
-            "124.799218",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Mahawu",
-            "1.352764",
-            "124.862659",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Tangkoko",
-            "1.514796",
-            "125.185356",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Ruang",
-            "2.303909",
-            "125.367031",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Karangetang",
-            "2.777022",
-            "125.406095",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Awu",
-            "3.681553",
-            "125.454054",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Banua Wuhu (BL)",
-            "3.049349",
-            "125.670691",
-            "Sulawesi"
-          ],
-          [
-            "A",
-            "Sangir (BL)",
-            "3.618099",
-            "124.599818",
-            "Sulawesi"
-          ]
+          ["A", "Seulawah Agam", "5.447028", "95.656664", "Sumatera"],
+          ["A", "Peut Sague", "4.902609", "96.288863", "Sumatera"],
+          ["A", "Burni Telong", "4.766995", "96.824227", "Sumatera"],
+          ["A", "Sinabung", "3.169905", "98.391041", "Sumatera"],
+          ["A", "Sorik Marapi", "0.685781", "99.536326", "Sumatera"],
+          ["A", "Marapi", "-0.391069", "100.457098", "Sumatera"],
+          ["A", "Tandikat", "-0.431490", "100.319300", "Sumatera"],
+          ["A", "Talang", "-0.980094", "100.680456", "Sumatera"],
+          ["A", "Kerinci", "-1.696001", "101.267191", "Sumatera"],
+          ["A", "Dempo", "-4.015894", "103.121473", "Sumatera"],
+          ["A", "Kaba", "-3.515538", "102.626557", "Sumatera"],
+          ["A", "Anak Krakatau", "-6.102814", "105.422793", "Sumatera"],
+          ["A", "Sumbing", "-7.383326", "110.073623", "Jawa"],
+          ["A", "Salak", "-6.718084", "106.713329", "Jawa"],
+          ["A", "Gede", "-6.787805", "106.982276", "Jawa"],
+          ["A", "Tangkuban Parahu", "-6.759896", "107.615229", "Jawa"],
+          ["A", "Guntur", "-7.155590", "107.851283", "Jawa"],
+          ["A", "Papandayan", "-7.316929", "107.731637", "Jawa"],
+          ["A", "Galunggung", "-7.257617", "108.077490", "Jawa"],
+          ["A", "Ciremai", "-6.895490", "108.407726", "Jawa"],
+          ["A", "Slamet", "-7.241794", "109.214924", "Jawa"],
+          ["A", "Dieng", "-7.218345", "109.906572", "Jawa"],
+          ["A", "Sundoro", "-7.301527", "109.996990", "Jawa"],
+          ["A", "Merapi", "-7.541307", "110.446271", "Jawa"],
+          ["A", "Kelud", "-7.937588", "112.304160", "Jawa"],
+          ["A", "Arjuno Welirang", "-7.733569", "112.574709", "Jawa"],
+          ["A", "Bromo", "-7.942861", "112.952966", "Jawa"],
+          ["A", "Semeru", "-8.112845", "112.924763", "Jawa"],
+          ["A", "Lamongan", "-7.981687", "113.340462", "Jawa"],
+          ["A", "Raung", "-8.120163", "114.056033", "Jawa"],
+          ["A", "Ijen", "-8.058562", "114.242574", "Jawa"],
+          ["A", "Batur", "-8.240401", "115.377905", "Bali - Nusa Tenggara"],
+          ["A", "Agung", "-8.343979", "115.507482", "Bali - Nusa Tenggara"],
+          ["A", "Rinjani/Barujari", "-8.411111", "116.423159", "Bali - Nusa Tenggara"],
+          ["A", "Tambora", "-8.246973", "117.993205", "Bali - Nusa Tenggara"],
+          ["A", "Sangeangapi", "-8.197825", "119.069354", "Bali - Nusa Tenggara"],
+          ["A", "Inielika", "-8.740591", "120.976483", "Bali - Nusa Tenggara"],
+          ["A", "Inierie", "-8.878226", "120.956038", "Bali - Nusa Tenggara"],
+          ["A", "Ebulobo", "-8.816140", "121.191325", "Bali - Nusa Tenggara"],
+          ["A", "Kelimutu", "-8.765970", "121.814898", "Bali - Nusa Tenggara"],
+          ["A", "Iya", "-8.894768", "121.638719", "Bali - Nusa Tenggara"],
+          ["A", "Rokatenda", "-8.333086", "121.706765", "Bali - Nusa Tenggara"],
+          ["A", "Egon", "-8.678368", "122.453905", "Bali - Nusa Tenggara"],
+          ["A", "Lewotobi Laki-laki", "-8.538096", "122.767356", "Bali - Nusa Tenggara"],
+          ["A", "Lewotobi Perempuan", "-8.551994", "122.780172", "Bali - Nusa Tenggara"],
+          ["A", "Lereboleng", "-8.368342", "122.835775", "Bali - Nusa Tenggara"],
+          ["A", "Ili boleng", "-8.343404", "123.252370", "Bali - Nusa Tenggara"],
+          ["A", "Ili Lewotolok", "-8.273659", "123.508398", "Bali - Nusa Tenggara"],
+          ["A", "Ili Werung", "-8.531772", "123.573591", "Bali - Nusa Tenggara"],
+          ["A", "Batutara", "-7.789810", "123.587492", "Bali - Nusa Tenggara"],
+          ["A", "Sirung", "-8.498084", "124.131089", "Bali - Nusa Tenggara"],
+          ["A", "Hobal (BL)", "-8.554418", "123.639348", "Bali - Nusa Tenggara"],
+          ["A", "Anak Ranakah", "-8.633779", "120.533081", "Bali - Nusa Tenggara"],
+          ["A", "Wetar", "-6.636496", "126.658951", "Maluku"],
+          ["A", "Nieuwerkerk (BL)", "-6.433417", "125.242421", "Maluku"],
+          ["A", "Wurlali", "-7.121144", "128.683869", "Maluku"],
+          ["A", "Teon", "-6.962426", "129.143689", "Maluku"],
+          ["A", "Nila", "-6.750946", "129.516736", "Maluku"],
+          ["A", "Serua", "-6.312679", "130.016589", "Maluku"],
+          ["A", "Banda api", "-4.523056", "129.879649", "Maluku"],
+          ["A", "Dukono", "1.698673", "127.878017", "Maluku"],
+          ["A", "Ibu", "1.492409", "127.633670", "Maluku"],
+          ["A", "Gamkonora", "1.377223", "127.532529", "Maluku"],
+          ["A", "Gamalama", "0.809690", "127.332358", "Maluku"],
+          ["A", "Kie Besi", "0.322824", "127.398041", "Maluku"],
+          ["A", "Colo", "-0.170456", "121.602492", "Sulawesi"],
+          ["A", "Ambang", "0.748961", "124.422015", "Sulawesi"],
+          ["A", "Soputan", "1.114509", "124.737790", "Sulawesi"],
+          ["A", "Lokon", "1.363851", "124.799218", "Sulawesi"],
+          ["A", "Mahawu", "1.352764", "124.862659", "Sulawesi"],
+          ["A", "Tangkoko", "1.514796", "125.185356", "Sulawesi"],
+          ["A", "Ruang", "2.303909", "125.367031", "Sulawesi"],
+          ["A", "Karangetang", "2.777022", "125.406095", "Sulawesi"],
+          ["A", "Awu", "3.681553", "125.454054", "Sulawesi"],
+          ["A", "Banua Wuhu (BL)", "3.049349", "125.670691", "Sulawesi"],
+          ["A", "Sangir (BL)", "3.618099", "124.599818", "Sulawesi"]
         ]
       },
       {
         "title": "Daftar Gunung Api Tipe B (30 Gunung)",
-        "columns": [
-          "Tipe",
-          "Gunung Api",
-          "Latitude (LU)",
-          "Longitude (BT)",
-          "Regional"
-        ],
+        "columns": ["Tipe", "Gunung Api", "Latitude (LU)", "Longitude (BT)", "Regional"],
         "rows": [
-          [
-            "B",
-            "Burni Geureudong",
-            "4.793254",
-            "96.820460",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Sibayak",
-            "3.239658",
-            "98.504507",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Pusuk Bukit",
-            "2.614333",
-            "98.668112",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Talamau",
-            "0.073933",
-            "99.980202",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Sibual-buali",
-            "1.554116",
-            "99.255915",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Sumbing",
-            "-2.411531",
-            "101.725322",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Kunyit",
-            "-2.278645",
-            "101.482607",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Belirang Beriti",
-            "-2.826829",
-            "102.164462",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Bukit Daun",
-            "-3.383355",
-            "102.372887",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Lumut Balai",
-            "-4.223598",
-            "103.623192",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Sekincau Belirang",
-            "-5.099013",
-            "104.345009",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Rajabasa",
-            "-5.780917",
-            "105.631589",
-            "Sumatera"
-          ],
-          [
-            "B",
-            "Pulosari",
-            "-6.339538",
-            "105.975027",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Karang",
-            "-6.268606",
-            "106.049719",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Patuha",
-            "-7.166377",
-            "107.402126",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Wayang Windu",
-            "-7.206973",
-            "107.637712",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Talaga Bodas",
-            "-7.210963",
-            "108.065201",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Ungaran",
-            "-7.202709",
-            "110.339357",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Merbabu",
-            "-7.447476",
-            "110.438681",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Lawu",
-            "-7.637607",
-            "111.190246",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Wilis",
-            "-7.790263",
-            "111.632596",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Iyang Argopuro",
-            "-7.964978",
-            "113.573033",
-            "Jawa"
-          ],
-          [
-            "B",
-            "Ilimuda",
-            "-8.476915",
-            "122.761436",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "B",
-            "Ili labalekan",
-            "-8.541949",
-            "123.381805",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "B",
-            "Yersey (BL)",
-            "-7.651986",
-            "123.669043",
-            "Maluku"
-          ],
-          [
-            "B",
-            "Emperor of China (BL)",
-            "-6.804395",
-            "124.540490",
-            "Maluku"
-          ],
-          [
-            "B",
-            "Manuk",
-            "-5.542947",
-            "130.303878",
-            "Maluku"
-          ],
-          [
-            "B",
-            "Todoko",
-            "1.262777",
-            "127.482255",
-            "Maluku"
-          ],
-          [
-            "B",
-            "Sempu",
-            "1.135420",
-            "124.751460",
-            "Sulawesi"
-          ],
-          [
-            "B",
-            "Klabat",
-            "1.453409",
-            "125.030104",
-            "Sulawesi"
-          ]
+          ["B", "Burni Geureudong", "4.793254", "96.820460", "Sumatera"],
+          ["B", "Sibayak", "3.239658", "98.504507", "Sumatera"],
+          ["B", "Pusuk Bukit", "2.614333", "98.668112", "Sumatera"],
+          ["B", "Talamau", "0.073933", "99.980202", "Sumatera"],
+          ["B", "Sibual-buali", "1.554116", "99.255915", "Sumatera"],
+          ["B", "Sumbing", "-2.411531", "101.725322", "Sumatera"],
+          ["B", "Kunyit", "-2.278645", "101.482607", "Sumatera"],
+          ["B", "Belirang Beriti", "-2.826829", "102.164462", "Sumatera"],
+          ["B", "Bukit Daun", "-3.383355", "102.372887", "Sumatera"],
+          ["B", "Lumut Balai", "-4.223598", "103.623192", "Sumatera"],
+          ["B", "Sekincau Belirang", "-5.099013", "104.345009", "Sumatera"],
+          ["B", "Rajabasa", "-5.780917", "105.631589", "Sumatera"],
+          ["B", "Pulosari", "-6.339538", "105.975027", "Jawa"],
+          ["B", "Karang", "-6.268606", "106.049719", "Jawa"],
+          ["B", "Patuha", "-7.166377", "107.402126", "Jawa"],
+          ["B", "Wayang Windu", "-7.206973", "107.637712", "Jawa"],
+          ["B", "Talaga Bodas", "-7.210963", "108.065201", "Jawa"],
+          ["B", "Ungaran", "-7.202709", "110.339357", "Jawa"],
+          ["B", "Merbabu", "-7.447476", "110.438681", "Jawa"],
+          ["B", "Lawu", "-7.637607", "111.190246", "Jawa"],
+          ["B", "Wilis", "-7.790263", "111.632596", "Jawa"],
+          ["B", "Iyang Argopuro", "-7.964978", "113.573033", "Jawa"],
+          ["B", "Ilimuda", "-8.476915", "122.761436", "Bali - Nusa Tenggara"],
+          ["B", "Ili labalekan", "-8.541949", "123.381805", "Bali - Nusa Tenggara"],
+          ["B", "Yersey (BL)", "-7.651986", "123.669043", "Maluku"],
+          ["B", "Emperor of China (BL)", "-6.804395", "124.540490", "Maluku"],
+          ["B", "Manuk", "-5.542947", "130.303878", "Maluku"],
+          ["B", "Todoko", "1.262777", "127.482255", "Maluku"],
+          ["B", "Sempu", "1.135420", "124.751460", "Sulawesi"],
+          ["B", "Klabat", "1.453409", "125.030104", "Sulawesi"]
         ]
       },
       {
         "title": "Daftar Gunung Api Tipe C (21 Gunung)",
-        "columns": [
-          "Tipe",
-          "Gunung Api",
-          "Latitude (LU)",
-          "Longitude (BT)",
-          "Regional"
-        ],
+        "columns": ["Tipe", "Gunung Api", "Latitude (LU)", "Longitude (BT)", "Regional"],
         "rows": [
-          [
-            "C",
-            "Jaboi",
-            "5.803435",
-            "95.324023",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Gayo Lesten/Kembar",
-            "3.857110",
-            "97.663690",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Helatoba",
-            "2.074526",
-            "98.945174",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Marga Bayur/Besar",
-            "-4.432690",
-            "103.685604",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Pematang Bata/Suwoh",
-            "-5.230592",
-            "104.261657",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Ulubelu",
-            "-5.335496",
-            "104.590588",
-            "Sumatera"
-          ],
-          [
-            "C",
-            "Kiaraberes Gagak",
-            "-6.730200",
-            "106.649539",
-            "Jawa"
-          ],
-          [
-            "C",
-            "Perbakti",
-            "-6.757177",
-            "106.686518",
-            "Jawa"
-          ],
-          [
-            "C",
-            "Kawah Kamojang",
-            "-7.137980",
-            "107.800727",
-            "Jawa"
-          ],
-          [
-            "C",
-            "Kawah Manuk",
-            "-7.227575",
-            "107.731531",
-            "Jawa"
-          ],
-          [
-            "C",
-            "Kawah Karaha",
-            "-7.124446",
-            "108.076667",
-            "Jawa"
-          ],
-          [
-            "C",
-            "Waesano",
-            "-8.710685",
-            "119.988717",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "C",
-            "Poco Leok",
-            "-8.723700",
-            "20.439562",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "C",
-            "Kaldera Sokoria",
-            "-8.783467",
-            "121.764812",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "C",
-            "Ndetu Napi",
-            "-8.711673",
-            "121.808037",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "C",
-            "Riang Kotang",
-            "-8.284212",
-            "122.911493",
-            "Bali - Nusa Tenggara"
-          ],
-          [
-            "C",
-            "Batu kolok",
-            "1.161703",
-            "124.764001",
-            "Sulawesi"
-          ],
-          [
-            "C",
-            "Tempang",
-            "1.171547",
-            "124.843595",
-            "Sulawesi"
-          ],
-          [
-            "C",
-            "Tampusu",
-            "1.265879",
-            "124.852164",
-            "Sulawesi"
-          ],
-          [
-            "C",
-            "Lahendong",
-            "1.275056",
-            "124.829248",
-            "Sulawesi"
-          ],
-          [
-            "C",
-            "Sarongsong",
-            "1.283968",
-            "124.821566",
-            "Sulawesi"
-          ]
+          ["C", "Jaboi", "5.803435", "95.324023", "Sumatera"],
+          ["C", "Gayo Lesten/Kembar", "3.857110", "97.663690", "Sumatera"],
+          ["C", "Helatoba", "2.074526", "98.945174", "Sumatera"],
+          ["C", "Marga Bayur/Besar", "-4.432690", "103.685604", "Sumatera"],
+          ["C", "Pematang Bata/Suwoh", "-5.230592", "104.261657", "Sumatera"],
+          ["C", "Ulubelu", "-5.335496", "104.590588", "Sumatera"],
+          ["C", "Kiaraberes Gagak", "-6.730200", "106.649539", "Jawa"],
+          ["C", "Perbakti", "-6.757177", "106.686518", "Jawa"],
+          ["C", "Kawah Kamojang", "-7.137980", "107.800727", "Jawa"],
+          ["C", "Kawah Manuk", "-7.227575", "107.731531", "Jawa"],
+          ["C", "Kawah Karaha", "-7.124446", "108.076667", "Jawa"],
+          ["C", "Waesano", "-8.710685", "119.988717", "Bali - Nusa Tenggara"],
+          ["C", "Poco Leok", "-8.723700", "20.439562", "Bali - Nusa Tenggara"],
+          ["C", "Kaldera Sokoria", "-8.783467", "121.764812", "Bali - Nusa Tenggara"],
+          ["C", "Ndetu Napi", "-8.711673", "121.808037", "Bali - Nusa Tenggara"],
+          ["C", "Riang Kotang", "-8.284212", "122.911493", "Bali - Nusa Tenggara"],
+          ["C", "Batu kolok", "1.161703", "124.764001", "Sulawesi"],
+          ["C", "Tempang", "1.171547", "124.843595", "Sulawesi"],
+          ["C", "Tampusu", "1.265879", "124.852164", "Sulawesi"],
+          ["C", "Lahendong", "1.275056", "124.829248", "Sulawesi"],
+          ["C", "Sarongsong", "1.283968", "124.821566", "Sulawesi"]
         ]
       }
     ],

@@ -16,9 +16,9 @@ export const BAG_MODE_CAMERAS = {
     targetPos: { x: 0.15, y: -0.05, z: -0.1 },
   },
   EXPLODED_VIEW: {
-    // Jarak & target terpusat agar tas beserta seluruh 11 item dan badge terlihat utuh di antara panel kiri, kanan, atas, dan bawah
-    camPos: { x: 0.15, y: 1.5, z: 17.2 },
-    targetPos: { x: 0.15, y: 0.15, z: 0 },
+    // Jarak & target terpusat agar tas berada di tengah vertikal dan seluruh 11 item + badge terlihat utuh tanpa menabrak tombol atas/bawah
+    camPos: { x: 0.15, y: 1.45, z: 18.8 },
+    targetPos: { x: 0.15, y: 0.25, z: 0 },
   },
 }
 
@@ -258,6 +258,29 @@ export function animateSequentialPack(bagRig, camera, controls, onComplete) {
 export function focusItemInMode(item, mode, bagRig, camera, controls) {
   if (!item || !bagRig) return
 
+  const isCompact = typeof window !== 'undefined' && window.innerWidth < 1024
+  const fitItemFocus = (camPos, targetPos) => {
+    if (!camPos || !targetPos) return { camPos, targetPos }
+    const dx = camPos.x - targetPos.x
+    const dy = camPos.y - targetPos.y
+    const dz = camPos.z - targetPos.z
+    // Beri ruang aman atas agar badge alat tidak pernah tertutup bilah tombol atas (desktop & mobile)
+    const factor = isCompact ? 1.28 : 1.22
+    const yLift = isCompact ? 0.22 : 0.18
+    return {
+      camPos: {
+        x: targetPos.x + dx * factor,
+        y: targetPos.y + dy * factor + yLift,
+        z: targetPos.z + dz * factor,
+      },
+      targetPos: {
+        x: targetPos.x,
+        y: targetPos.y + yLift,
+        z: targetPos.z,
+      },
+    }
+  }
+
   if (mode === 'INTERIOR_POV') {
     bagRig.itemEntries.forEach((entry) => {
       gsap.killTweensOf(entry.group.position)
@@ -280,7 +303,8 @@ export function focusItemInMode(item, mode, bagRig, camera, controls) {
       })
     })
 
-    flyCamera(camera, controls, item.insideCamPos, item.insideTargetPos, 0.95)
+    const view = fitItemFocus(item.insideCamPos, item.insideTargetPos)
+    flyCamera(camera, controls, view.camPos, view.targetPos, 0.95)
     return
   }
 
@@ -297,7 +321,8 @@ export function focusItemInMode(item, mode, bagRig, camera, controls) {
     })
   })
 
-  flyCamera(camera, controls, item.explodedCamPos, item.explodedTargetPos, 0.95)
+  const view = fitItemFocus(item.explodedCamPos, item.explodedTargetPos)
+  flyCamera(camera, controls, view.camPos, view.targetPos, 0.95)
 }
 
 /**

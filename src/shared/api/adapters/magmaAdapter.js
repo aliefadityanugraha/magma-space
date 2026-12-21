@@ -155,8 +155,7 @@ function calcHaversineKm(lat1, lng1, lat2, lng2) {
   const dLat = toR(lat2 - lat1)
   const dLng = toR(lng2 - lng1)
   const a =
-    Math.sin(dLat / 2) ** 2 +
-    Math.cos(toR(lat1)) * Math.cos(toR(lat2)) * Math.sin(dLng / 2) ** 2
+    Math.sin(dLat / 2) ** 2 + Math.cos(toR(lat1)) * Math.cos(toR(lat2)) * Math.sin(dLng / 2) ** 2
   return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)))
 }
 
@@ -202,7 +201,8 @@ export function extractRadiusKmFromRecommendation(recommendation) {
   const rawText = Array.isArray(recommendation) ? recommendation.join(' ') : toText(recommendation)
   if (!rawText) return null
 
-  const regex = /\b(?:radius|jarak)\s+(?:bahaya\s+)?(?:minimal\s+)?(?:sekitar\s+)?(\d+(?:[.,]\d+)?)\s*km\b/gi
+  const regex =
+    /\b(?:radius|jarak)\s+(?:bahaya\s+)?(?:minimal\s+)?(?:sekitar\s+)?(\d+(?:[.,]\d+)?)\s*km\b/gi
   const matches = []
   let m
   while ((m = regex.exec(rawText)) !== null) {
@@ -304,8 +304,7 @@ export function mergeVolcanoListAndVar(listRaw, varRaw, fallbackVolcanoes = []) 
       const decodedKlim = decodeHtmlEntities(
         laporanRaw?.klimatologi?.deskripsi ?? fb.laporan_terakhir?.klimatologi?.deskripsi ?? '',
       )
-      const rekomendasiAsli =
-        laporanRaw?.rekomendasi ?? fb.laporan_terakhir?.rekomendasi ?? ''
+      const rekomendasiAsli = laporanRaw?.rekomendasi ?? fb.laporan_terakhir?.rekomendasi ?? ''
 
       const extractedRadius = extractRadiusKmFromRecommendation(rekomendasiAsli)
       const windInfo = inferWindFromKlimatologi(decodedKlim)
@@ -353,10 +352,14 @@ export function mergeVolcanoListAndVar(listRaw, varRaw, fallbackVolcanoes = []) 
       return {
         ...fb,
         ga_code: code,
-        ga_nama_gapi: toText(item.ga_nama_gapi || varEntry?.gunung_api?.nama || fb.ga_nama_gapi, code),
+        ga_nama_gapi: toText(
+          item.ga_nama_gapi || varEntry?.gunung_api?.nama || fb.ga_nama_gapi,
+          code,
+        ),
         ga_kab_gapi: toText(item.ga_kab_gapi || fb.ga_kab_gapi),
         ga_prov_gapi: toText(item.ga_prov_gapi || fb.ga_prov_gapi),
-        ga_elev_gapi: toNumber(item.ga_elev_gapi ?? varEntry?.gunung_api?.elevation ?? fb.ga_elev_gapi) ?? 0,
+        ga_elev_gapi:
+          toNumber(item.ga_elev_gapi ?? varEntry?.gunung_api?.elevation ?? fb.ga_elev_gapi) ?? 0,
         ga_lat_gapi: coordPair.lat,
         ga_lon_gapi: coordPair.lng,
         ga_status: statusNum,
@@ -412,7 +415,8 @@ export function adaptVolcanoList(raw) {
 export function adaptVenItem(raw) {
   const item = extractObject(raw)
   if (!item) return null
-  const dateStr = `${toText(item.local_date)} ${toText(item.local_time)} ${toText(item.time_zone)}`.trim()
+  const dateStr =
+    `${toText(item.local_date)} ${toText(item.local_time)} ${toText(item.time_zone)}`.trim()
   const summary = decodeHtmlEntities(item.deskripsi?.visual || item.deskripsi?.instrumental || '')
   return {
     id: `ven-${toText(item.id)}`,
@@ -520,16 +524,21 @@ export function adaptVarHistoryList(raw) {
         ? (() => {
             const d = new Date(tanggal)
             if (Number.isNaN(d.getTime())) return tanggal
-            return d.toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })
+            return d.toLocaleDateString('id-ID', {
+              day: '2-digit',
+              month: 'short',
+              year: 'numeric',
+            })
           })()
         : ''
       const visualDesc = decodeHtmlEntities(lap.visual?.deskripsi || '').trim()
       const seismicArr = Array.isArray(lap.gempa?.deskripsi) ? lap.gempa.deskripsi : []
-      const seismicSummary = seismicArr.length
-        ? `${seismicArr.length} jenis kegempaan terekam`
-        : ''
+      const seismicSummary = seismicArr.length ? `${seismicArr.length} jenis kegempaan terekam` : ''
       const note =
-        visualDesc || seismicSummary || decodeHtmlEntities(lap.visual?.lainnya || '') || 'Laporan rutin pos pengamatan.'
+        visualDesc ||
+        seismicSummary ||
+        decodeHtmlEntities(lap.visual?.lainnya || '') ||
+        'Laporan rutin pos pengamatan.'
       return {
         noticeNumber: notice,
         date: [datePretty, timeLabel].filter(Boolean).join(' · ') || tanggal || '-',
@@ -608,7 +617,10 @@ export function adaptEarthquakeItem(raw) {
     badge: mag !== null ? `GEMPA M${mag}` : 'GEMPA BUMI',
     bg: magBg,
     color: magColor,
-    title: toText(item.judul ?? item.title ?? (mag !== null ? `M ${mag} · ${area}` : area), 'Gempa Bumi'),
+    title: toText(
+      item.judul ?? item.title ?? (mag !== null ? `M ${mag} · ${area}` : area),
+      'Gempa Bumi',
+    ),
     area,
     lokasi: area,
     keterangan: keterangan || area,
@@ -725,7 +737,9 @@ export function adaptLandslideItem(raw) {
     [regency, province].filter(Boolean).join(', ') ||
     trimCleanWords(title, 45)
 
-  const regionParts = [village, district ? `Kec. ${district}` : '', regency, province].filter(Boolean)
+  const regionParts = [village, district ? `Kec. ${district}` : '', regency, province].filter(
+    Boolean,
+  )
   const { datetime, shortDate } = formatLandslideDateParts(
     item.local_datetime ?? item.iso_datetime ?? item.updated_at,
     toText(item.time_zone, 'WIB'),

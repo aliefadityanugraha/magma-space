@@ -23,14 +23,45 @@ function saveGlossaryPrefs(data) {
 }
 
 const RELATED_STOPWORDS = new Set([
-  'yang', 'dari', 'pada', 'dengan', 'atau', 'untuk', 'dalam', 'adalah', 'dapat',
-  'akan', 'secara', 'merupakan', 'berupa', 'terjadi', 'bagian', 'suatu', 'oleh',
-  'tidak', 'lebih', 'seperti', 'antara', 'sehingga', 'karena', 'hingga', 'telah',
-  'saat', 'juga', 'lain', 'lainnya', 'yaitu', 'serta', 'bisa', 'memiliki',
+  'yang',
+  'dari',
+  'pada',
+  'dengan',
+  'atau',
+  'untuk',
+  'dalam',
+  'adalah',
+  'dapat',
+  'akan',
+  'secara',
+  'merupakan',
+  'berupa',
+  'terjadi',
+  'bagian',
+  'suatu',
+  'oleh',
+  'tidak',
+  'lebih',
+  'seperti',
+  'antara',
+  'sehingga',
+  'karena',
+  'hingga',
+  'telah',
+  'saat',
+  'juga',
+  'lain',
+  'lainnya',
+  'yaitu',
+  'serta',
+  'bisa',
+  'memiliki',
 ])
 
 function extractKeywords(term) {
-  const raw = [term?.title || '', ...(term?.synonyms || []), term?.definition || ''].join(' ').toLowerCase()
+  const raw = [term?.title || '', ...(term?.synonyms || []), term?.definition || '']
+    .join(' ')
+    .toLowerCase()
   const words = raw.match(/[a-z]{4,}/g) || []
   return new Set(words.filter((w) => !RELATED_STOPWORDS.has(w)))
 }
@@ -111,7 +142,9 @@ export const useEducationStore = defineStore('education', () => {
 
   /** Daftar istilah tersaring sesuai tab ('ALL' / '3D') dan input pencarian real-time. */
   const filteredTerms = computed(() => {
-    const q = String(searchQuery.value || '').trim().toLowerCase()
+    const q = String(searchQuery.value || '')
+      .trim()
+      .toLowerCase()
     const base = filterMode.value === '3D' ? featured3DTerms.value : glossaryTerms.value
 
     if (!q) return base
@@ -120,7 +153,11 @@ export const useEducationStore = defineStore('education', () => {
       const inTitle = term.title?.toLowerCase().includes(q)
       const inDef = term.definition?.toLowerCase().includes(q)
       const inSynonyms = Array.isArray(term.synonyms)
-        ? term.synonyms.some((syn) => String(syn || '').toLowerCase().includes(q))
+        ? term.synonyms.some((syn) =>
+            String(syn || '')
+              .toLowerCase()
+              .includes(q),
+          )
         : false
       return Boolean(inTitle || inDef || inSynonyms)
     })

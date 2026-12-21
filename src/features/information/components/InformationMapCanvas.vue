@@ -3,12 +3,7 @@ import { ref, computed, watch, onMounted, onBeforeUnmount, nextTick } from 'vue'
 import L from 'leaflet'
 import 'leaflet/dist/leaflet.css'
 import { useInformationStore } from '../store/useInformationStore'
-import {
-  WMS_PUBLIC_URL,
-  WMS_LAYERS,
-  WMS_LAYER_LABELS,
-  getWmsLegendUrl,
-} from '@/shared/api'
+import { WMS_PUBLIC_URL, WMS_LAYERS, WMS_LAYER_LABELS, getWmsLegendUrl } from '@/shared/api'
 import {
   toRad,
   destPoint,
@@ -101,7 +96,11 @@ const wmsLegendErrors = ref({})
 
 const VOLCANO_LAYER_ITEMS = [
   { key: 'volcano', label: 'Gunung Api', dotClass: 'bg-[#FEBC2C]' },
-  { key: 'radius', label: 'Radius Resmi', dotClass: 'border-2 border-dashed border-lvl3 bg-lvl3/15' },
+  {
+    key: 'radius',
+    label: 'Radius Resmi',
+    dotClass: 'border-2 border-dashed border-lvl3 bg-lvl3/15',
+  },
   { key: 'krb', label: 'KRB Gunung', dotClass: 'bg-lvl4' },
   { key: 'var', label: 'Kegempaan VAR', dotClass: 'bg-[#FEBC2C]' },
   { key: 'vona', label: 'VONA & Angin', dotClass: 'bg-lvl3' },
@@ -200,8 +199,8 @@ const fallbackTriggeredForBasemap = new Set()
 const isDetailPanelOpen = computed(() =>
   Boolean(
     (store.selectedVolcanoCode && store.trayMode !== 'closed') ||
-      store.selectedEarthquake ||
-      store.selectedLandslide,
+    store.selectedEarthquake ||
+    store.selectedLandslide,
   ),
 )
 
@@ -412,7 +411,10 @@ const wmsLayerMap = {
     },
   ],
   landslide: [
-    { name: WMS_LAYERS.GERAKAN_TANAH, layer: createPmbgiWmsLayer(WMS_LAYERS.GERAKAN_TANAH, 10, 12) },
+    {
+      name: WMS_LAYERS.GERAKAN_TANAH,
+      layer: createPmbgiWmsLayer(WMS_LAYERS.GERAKAN_TANAH, 10, 12),
+    },
   ],
   quake: [{ name: WMS_LAYERS.KRB_GEMPA, layer: createPmbgiWmsLayer(WMS_LAYERS.KRB_GEMPA, 10, 12) }],
   tsunami: [
@@ -1054,7 +1056,9 @@ function renderEarthquakeMarkers() {
 
 function formatLandslideShortLoc(g) {
   if (g.shortLocation) return g.shortLocation
-  const raw = String(g.region || g.title || 'Wilayah Indonesia').replace(/\s+/g, ' ').trim()
+  const raw = String(g.region || g.title || 'Wilayah Indonesia')
+    .replace(/\s+/g, ' ')
+    .trim()
   if (raw.length <= 45) return raw
   const cut = raw.slice(0, 45)
   const sp = cut.lastIndexOf(' ')
@@ -1065,7 +1069,10 @@ function renderLandslideMarkers() {
   layerGroups.landslide.clearLayers()
 
   store.events
-    .filter((e) => e.type === 'landslide' && Number.isFinite(Number(e.lat)) && Number.isFinite(Number(e.lng)))
+    .filter(
+      (e) =>
+        e.type === 'landslide' && Number.isFinite(Number(e.lat)) && Number.isFinite(Number(e.lng)),
+    )
     .forEach((g) => {
       const latNum = Number(g.lat)
       const lngNum = Number(g.lng)
@@ -1234,7 +1241,12 @@ function updateFocusOverlayLayout() {
   const { a, g, v, c, lineStart } = areaFocusMeta
   const V = [Number(v.ga_lat_gapi), Number(v.ga_lon_gapi)]
   const P = [Number(a.lat), Number(a.lng)]
-  if (!Number.isFinite(V[0]) || !Number.isFinite(V[1]) || !Number.isFinite(P[0]) || !Number.isFinite(P[1])) {
+  if (
+    !Number.isFinite(V[0]) ||
+    !Number.isFinite(V[1]) ||
+    !Number.isFinite(P[0]) ||
+    !Number.isFinite(P[1])
+  ) {
     return
   }
 
@@ -1392,7 +1404,9 @@ function focusAreaLocal(id) {
         opacity: 0.72,
         fill: false,
         interactive: false,
-        className: withReveal ? 'ps-radius-path ps-focus-radius-layer ps-radius-reveal' : 'ps-radius-path ps-focus-radius-layer',
+        className: withReveal
+          ? 'ps-radius-path ps-focus-radius-layer ps-radius-reveal'
+          : 'ps-radius-path ps-focus-radius-layer',
       }).addTo(grp)
 
       areaFocusZoneCircle = L.circle(V, {
@@ -1456,9 +1470,7 @@ function focusAreaLocal(id) {
     const mapH = map.getSize().y || window.innerHeight || 720
     const vh = (typeof window !== 'undefined' && window.innerHeight) || mapH
     const topPad = isCompact ? 56 : 68
-    const bottomPad = isCompact
-      ? Math.min(Math.round(mapH * 0.6), Math.round(vh * 0.46) + 28)
-      : 68
+    const bottomPad = isCompact ? Math.min(Math.round(mapH * 0.6), Math.round(vh * 0.46) + 28) : 68
     const fitOpts = {
       paddingTopLeft: [leftPad + 24, topPad],
       paddingBottomRight: [rightPad + 24, bottomPad],
@@ -1580,9 +1592,10 @@ watch(
     nextTick(() => {
       if (!map) return
       const targetZoom = cmd.useMaxZoom ? Math.max(map.getZoom(), cmd.zoom) : cmd.zoom
-      const evId = store.openEventPopupId && eventMarkers[store.openEventPopupId]
-        ? store.openEventPopupId
-        : null
+      const evId =
+        store.openEventPopupId && eventMarkers[store.openEventPopupId]
+          ? store.openEventPopupId
+          : null
       if (evId) store.openEventPopupId = null
       navigateToTarget(cmd.lat, cmd.lng, targetZoom, cmd.animate, () => {
         if (evId) eventMarkers[evId]?.openPopup()
@@ -1784,12 +1797,12 @@ onMounted(() => {
     }
     const hasSelectedVolcano = Boolean(store.selectedVolcanoCode && store.trayMode !== 'closed')
     if (
-      prevCompact !== (z <= 6) ||
+      prevCompact !== z <= 6 ||
       hasSelectedVolcano ||
-      (store.layerState.radius && prevHighZoom !== (z >= 12))
+      (store.layerState.radius && prevHighZoom !== z >= 12)
     ) {
       renderVolcanoMarkers()
-      if (prevCompact !== (z <= 6)) {
+      if (prevCompact !== z <= 6) {
         renderEarthquakeMarkers()
         renderLandslideMarkers()
       }
@@ -1886,8 +1899,8 @@ onBeforeUnmount(() => {
     <!-- Combined Top-Right "Layer & Legenda" Trigger (Icon-only on mobile, full pill on md+) + Segmented Popover -->
     <div
       :class="[
-        'absolute top-[112px] md:top-[120px] ps-panel-transition flex flex-col items-end',
-        store.legendOpen ? 'z-30' : 'z-25',
+        'absolute top-[118px] md:top-[120px] ps-panel-transition flex flex-col items-end',
+        store.legendOpen ? 'z-45' : 'z-25',
         rightControlsOffsetClass,
       ]"
     >
@@ -1897,17 +1910,19 @@ onBeforeUnmount(() => {
         :data-tip="store.legendOpen ? '' : 'Atur layer & peta dasar'"
         :aria-expanded="store.legendOpen"
         :class="[
-          'ps-btn-tip ps-btn-tip--left relative w-11 h-11 md:w-auto md:h-10 md:px-3.5 rounded-xl bg-white/95 backdrop-blur border shadow-float transition-all flex items-center justify-center md:justify-start gap-2 cursor-pointer',
+          'ps-btn-tip ps-btn-tip--left relative w-11 h-11 md:w-auto md:h-10 md:px-3.5 rounded-full bg-white border shadow-float transition-colors flex items-center justify-center md:justify-start gap-2 cursor-pointer',
           store.legendOpen
             ? 'border-[#FEBC2C] ring-2 ring-[#FEBC2C]/25'
             : 'border-hairline hover:border-[#FEBC2C]',
         ]"
         @click="store.legendOpen = !store.legendOpen"
       >
-        <span class="ms-icon !text-[20px] md:!text-[18px] text-[#B45309]" aria-hidden="true">layers</span>
+        <span class="ms-icon !text-[20px] md:!text-[18px] text-[#B45309]" aria-hidden="true"
+          >layers</span
+        >
         <span class="hidden md:inline text-xs font-semibold text-ink">Layer &amp; Legenda</span>
         <span
-          class="hidden md:flex min-w-[20px] h-5 px-1.5 rounded-md bg-[#FEF3C7] text-[#B45309] font-mono text-[10.5px] font-bold items-center justify-center tabular-nums"
+          class="hidden md:flex min-w-[20px] h-5 px-1.5 rounded-md bg-[#FEF3C7] text-[#92400E] font-mono text-[11px] font-bold items-center justify-center tabular-nums"
         >
           {{ activeLayerCount }}
         </span>
@@ -1931,10 +1946,10 @@ onBeforeUnmount(() => {
       <!-- Compact Segmented Popover (w-252px) -->
       <div
         v-if="store.legendOpen"
-        class="w-[252px] max-w-[calc(100vw-1.5rem)] rounded-2xl bg-white border border-hairline shadow-float overflow-hidden mt-1.5"
+        class="w-[252px] max-w-[calc(100vw-1.5rem)] max-h-[calc(100dvh-236px)] md:max-h-[calc(100dvh-195px)] flex flex-col rounded-2xl bg-white border border-hairline shadow-float overflow-hidden mt-1.5"
       >
         <!-- Segmented Tab Switcher -->
-        <div class="p-1 bg-[#F7F6F2] border-b border-hairline grid grid-cols-2 gap-1">
+        <div class="shrink-0 p-1 bg-[#F7F6F2] border-b border-hairline grid grid-cols-2 gap-1">
           <button
             type="button"
             class="py-1 rounded-lg text-[11.5px] inline-flex items-center justify-center gap-1 transition-all cursor-pointer"
@@ -1966,11 +1981,11 @@ onBeforeUnmount(() => {
         <!-- TAB 1: LAYER (Compact Peta Dasar 3 Kartu + Gunung Api + Bencana Lain) -->
         <div
           v-if="layerPopoverTab === 'layers'"
-          class="p-2 space-y-0.5 max-h-[390px] overflow-y-auto thin-scroll"
+          class="flex-1 min-h-0 p-2 space-y-0.5 overflow-y-auto thin-scroll"
         >
           <!-- Seksi Peta Dasar (Satelit / Topografi / OSM) -->
           <div class="px-0.5 pb-2 mb-1.5 border-b border-[#E2E0D8]">
-            <div class="text-[10.5px] font-bold text-[#575B58] mb-1">Peta Dasar</div>
+            <div class="text-[11px] font-bold text-[#434745] mb-1">Peta Dasar</div>
             <div class="grid grid-cols-3 gap-1">
               <button
                 v-for="bm in BASEMAP_OPTIONS"
@@ -1982,13 +1997,13 @@ onBeforeUnmount(() => {
                 :class="
                   store.activeBasemap === bm.key
                     ? 'border-[#FEBC2C] bg-[#FEF9E7] text-[#92400E] font-bold'
-                    : 'border-[#E2E0D8] bg-white text-[#575B58] hover:border-[#FEBC2C]/60 font-medium'
+                    : 'border-[#E2E0D8] bg-white text-[#434745] hover:border-[#FEBC2C]/60 font-medium'
                 "
                 @click="selectBasemap(bm.key)"
               >
                 <span :class="['w-full h-1 rounded-full', bm.stripClass]" aria-hidden="true"></span>
                 <span class="ms-icon !text-[15px]" aria-hidden="true">{{ bm.icon }}</span>
-                <span class="text-[10px] leading-tight">{{ bm.label }}</span>
+                <span class="text-[11px] leading-tight">{{ bm.label }}</span>
               </button>
             </div>
           </div>
@@ -2075,7 +2090,9 @@ onBeforeUnmount(() => {
             <div class="font-bold text-ink">Simbol Peta</div>
             <div class="grid grid-cols-2 gap-1.5 text-ink tabular-nums">
               <div class="flex items-center gap-1.5">
-                <span class="w-[19px] h-[19px] rounded-full border-2 border-dashed border-lvl3 bg-lvl3/15 shrink-0"></span>
+                <span
+                  class="w-[19px] h-[19px] rounded-full border-2 border-dashed border-lvl3 bg-lvl3/15 shrink-0"
+                ></span>
                 <span>Radius Resmi</span>
               </div>
               <div class="flex items-center gap-1.5">
@@ -2088,7 +2105,9 @@ onBeforeUnmount(() => {
               </div>
               <div class="flex items-center gap-1.5">
                 <span class="w-[19px] h-[19px] flex items-center justify-center shrink-0">
-                  <span class="w-2.5 h-2.5 rounded-full bg-[#DC2626] border-[1.5px] border-white shadow-xs"></span>
+                  <span
+                    class="w-2.5 h-2.5 rounded-full bg-[#DC2626] border-[1.5px] border-white shadow-xs"
+                  ></span>
                 </span>
                 <span>Letusan (VEN)</span>
               </div>
@@ -2179,7 +2198,7 @@ onBeforeUnmount(() => {
           <span :class="['w-2 h-2 rounded-full shrink-0', toast.dotColor]"></span>
           <span class="min-w-0 truncate">
             <strong class="font-bold text-[#1C1F1D]">{{ toast.title }}</strong>
-            <span class="text-[#575B58]"> — {{ toast.desc }}</span>
+            <span class="text-[#434745]">: {{ toast.desc }}</span>
           </span>
           <button
             type="button"
@@ -2198,7 +2217,7 @@ onBeforeUnmount(() => {
     <div
       :class="[
         'absolute z-20 flex flex-col gap-1.5 ps-panel-transition',
-        'top-[164px] md:top-[170px] lg:top-auto lg:bottom-3',
+        'top-[170px] md:top-[172px] lg:top-auto lg:bottom-3',
         rightControlsOffsetClass,
       ]"
     >
@@ -2208,7 +2227,7 @@ onBeforeUnmount(() => {
         aria-label="Penunjuk arah Utara di atas"
         tabindex="0"
         data-tip="Utara di atas (U / T / S / B)"
-        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white/95 backdrop-blur-sm border border-[#E2E0D8] shadow-float flex flex-col items-center justify-center select-none"
+        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-full bg-white border border-[#E2E0D8] shadow-float flex flex-col items-center justify-center select-none"
       >
         <svg viewBox="0 0 28 28" class="w-6 h-6" aria-hidden="true">
           <text
@@ -2234,8 +2253,8 @@ onBeforeUnmount(() => {
         :disabled="store.gpsLocating"
         :class="
           store.selectedArea?.id === 'custom-map-point' && store.selectedArea?.sourceType === 'gps'
-            ? 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-basalt text-zinc-900 border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
-            : 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer disabled:opacity-60'
+            ? 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-full bg-basalt text-zinc-900 border border-basalt shadow-float flex items-center justify-center transition-colors cursor-pointer disabled:opacity-60'
+            : 'ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-full bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer disabled:opacity-60'
         "
         @click="store.locateMyGpsInDesaTab()"
       >
@@ -2251,20 +2270,18 @@ onBeforeUnmount(() => {
         type="button"
         aria-label="Reset peta dan hapus titik lokasi"
         data-tip="Reset peta"
-        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-[10px] bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer"
+        class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-full bg-white border border-hairline shadow-float flex items-center justify-center text-ink hover:bg-paper transition-colors cursor-pointer"
         @click="store.resetMapView()"
       >
         <span class="ms-icon !text-[20px]" aria-hidden="true">restart_alt</span>
       </button>
 
-      <div
-        class="bg-white border border-hairline rounded-[10px] shadow-float flex flex-col text-ink"
-      >
+      <div class="bg-white border border-hairline rounded-full shadow-float flex flex-col text-ink">
         <button
           type="button"
           aria-label="Perbesar peta"
           data-tip="Perbesar peta"
-          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-t-[9px] flex items-center justify-center hover:bg-paper border-b border-hairline cursor-pointer"
+          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-t-full flex items-center justify-center hover:bg-paper border-b border-hairline cursor-pointer"
           @click="store.zoomMap(1)"
         >
           <span class="ms-icon !text-[20px]" aria-hidden="true">add</span>
@@ -2273,20 +2290,22 @@ onBeforeUnmount(() => {
           type="button"
           aria-label="Perkecil peta"
           data-tip="Perkecil peta"
-          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-b-[9px] flex items-center justify-center hover:bg-paper cursor-pointer"
+          class="ps-btn-tip ps-btn-tip--left w-11 h-11 md:w-9 md:h-9 rounded-b-full flex items-center justify-center hover:bg-paper cursor-pointer"
           @click="store.zoomMap(-1)"
         >
           <span class="ms-icon !text-[20px]" aria-hidden="true">remove</span>
         </button>
       </div>
-      </div>
+    </div>
   </div>
 </template>
 
 <style scoped>
 .layer-toast-enter-active,
 .layer-toast-leave-active {
-  transition: opacity 180ms ease, transform 180ms ease;
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
 }
 
 .layer-toast-move {

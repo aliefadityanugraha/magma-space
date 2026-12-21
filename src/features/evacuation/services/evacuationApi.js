@@ -12,7 +12,9 @@
 import { assertSecureEndpoint } from '../utils/evacuationSecurity'
 import { getFreshIdToken } from './firebaseAuth'
 
-const RAW_BASE = String(import.meta.env.VITE_EVAC_API_BASE || '').trim().replace(/\/+$/, '')
+const RAW_BASE = String(import.meta.env.VITE_EVAC_API_BASE || '')
+  .trim()
+  .replace(/\/+$/, '')
 
 // Guard rate-limit 429 untuk POST /api/v1/locations (maks 8 req/menit per uid)
 let locationRateLimitedUntil = 0
@@ -29,7 +31,10 @@ function buildUrl(path) {
   return fullUrl
 }
 
-async function requestEvacApi(path, { method = 'GET', body, authRequired = false, timeoutMs = 8000 } = {}) {
+async function requestEvacApi(
+  path,
+  { method = 'GET', body, authRequired = false, timeoutMs = 8000 } = {},
+) {
   const url = buildUrl(path)
   const headers = {
     Accept: 'application/json',
@@ -75,7 +80,9 @@ async function requestEvacApi(path, { method = 'GET', body, authRequired = false
       }
       const err = new Error(json?.message || `Permintaan gagal (HTTP ${res.status})`)
       err.status = res.status
-      err.code = json?.code || (res.status === 401 ? 'UNAUTHORIZED' : res.status === 403 ? 'FORBIDDEN' : 'API_ERROR')
+      err.code =
+        json?.code ||
+        (res.status === 401 ? 'UNAUTHORIZED' : res.status === 403 ? 'FORBIDDEN' : 'API_ERROR')
       throw err
     }
 
@@ -109,7 +116,9 @@ export function registerUserProfile({ displayName, role = 'citizen' }) {
     method: 'POST',
     authRequired: true,
     body: {
-      displayName: String(displayName || '').trim().slice(0, 60),
+      displayName: String(displayName || '')
+        .trim()
+        .slice(0, 60),
       role: safeRole,
     },
   })
@@ -156,10 +165,11 @@ export function postActiveLocation({
       accuracy: Math.min(5000, Math.max(0.5, Number(accuracy) || 20)),
       status,
       note: String(note || '').slice(0, 140),
-      zoneKey: String(zoneKey || 'umum')
-        .toLowerCase()
-        .replace(/[^a-z0-9-]/g, '-')
-        .slice(0, 64) || 'umum',
+      zoneKey:
+        String(zoneKey || 'umum')
+          .toLowerCase()
+          .replace(/[^a-z0-9-]/g, '-')
+          .slice(0, 64) || 'umum',
     },
   })
 }
@@ -247,11 +257,15 @@ export function createMeetingPoint({ name, lat, lng, capacityStatus = 'AVAILABLE
     method: 'POST',
     authRequired: true,
     body: {
-      name: String(name || '').trim().slice(0, 100),
+      name: String(name || '')
+        .trim()
+        .slice(0, 100),
       lat: Number(lat),
       lng: Number(lng),
       capacityStatus: String(capacityStatus || 'AVAILABLE').toUpperCase(),
-      notes: String(notes || '').trim().slice(0, 200),
+      notes: String(notes || '')
+        .trim()
+        .slice(0, 200),
     },
   })
 }
@@ -275,7 +289,11 @@ export function joinFamilyCircle(circleCode) {
   return requestEvacApi('/api/v1/family-circles/join', {
     method: 'POST',
     authRequired: true,
-    body: { circleCode: String(circleCode || '').trim().toUpperCase() },
+    body: {
+      circleCode: String(circleCode || '')
+        .trim()
+        .toUpperCase(),
+    },
   })
 }
 
@@ -286,6 +304,10 @@ export function revokeFamilyCircle(circleCode) {
   return requestEvacApi('/api/v1/family-circles/revoke', {
     method: 'POST',
     authRequired: true,
-    body: { circleCode: String(circleCode || '').trim().toUpperCase() },
+    body: {
+      circleCode: String(circleCode || '')
+        .trim()
+        .toUpperCase(),
+    },
   })
 }

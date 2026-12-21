@@ -87,7 +87,13 @@ const _cameraToPin = new THREE.Vector3()
  * @param {Array<{ object: import('three/examples/jsm/renderers/CSS2DRenderer.js').CSS2DObject, button: HTMLButtonElement, normal: THREE.Vector3 }>} markers
  * @param {string | null} [activeTermId=null]
  */
-export function updateOcclusion(camera, terrainMesh, markers, activeTermId = null, { dimInactive = false } = {}) {
+export function updateOcclusion(
+  camera,
+  terrainMesh,
+  markers,
+  activeTermId = null,
+  { dimInactive = false } = {},
+) {
   if (!camera || !markers?.length) return
 
   const hasActive = Boolean(activeTermId)
@@ -182,15 +188,17 @@ export function createSceneManager(container, options = {}) {
   const width = container.clientWidth || 1280
   const height = container.clientHeight || 640
   const isCompactViewport = width < 768
+  const transparentBackground = Boolean(options.transparentBackground)
   let qualityTier = options.initialQuality || (isCompactViewport ? 'sedang' : 'tinggi')
   let pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? 1.5 : 2)
 
   // ===== Scene & kubah langit reaktif (tanpa kabut agar objek gunung 100% tajam) =====
   const scene = new THREE.Scene()
-  scene.background = new THREE.Color('#f0f9ff')
+  scene.background = transparentBackground ? null : new THREE.Color('#f0f9ff')
   scene.fog = null
 
   const skyDome = createSkyDome()
+  if (transparentBackground) skyDome.mesh.visible = false
   scene.add(skyDome.mesh)
 
   function computeResponsiveFov(w, h) {
@@ -205,7 +213,12 @@ export function createSceneManager(container, options = {}) {
     DEFAULT_OVERVIEW_CAMERA.camPos,
     DEFAULT_OVERVIEW_CAMERA.targetPos,
   )
-  const camera = new THREE.PerspectiveCamera(computeResponsiveFov(width, height), width / height, 0.1, 220)
+  const camera = new THREE.PerspectiveCamera(
+    computeResponsiveFov(width, height),
+    width / height,
+    0.1,
+    220,
+  )
   camera.position.set(initCamPos.x, initCamPos.y, initCamPos.z)
 
   // ===== Renderer sinematik (bayangan mati di HP agar hemat GPU & tetap >= 30 fps) =====
@@ -213,10 +226,16 @@ export function createSceneManager(container, options = {}) {
     const attempts = [
       {
         antialias: !isCompactViewport,
+        alpha: transparentBackground,
         powerPreference: isCompactViewport ? 'default' : 'high-performance',
       },
-      { antialias: false, powerPreference: 'default' },
-      { antialias: false, powerPreference: 'low-power', failIfMajorPerformanceCaveat: false },
+      { antialias: false, alpha: transparentBackground, powerPreference: 'default' },
+      {
+        antialias: false,
+        alpha: transparentBackground,
+        powerPreference: 'low-power',
+        failIfMajorPerformanceCaveat: false,
+      },
     ]
     let lastErr = null
     for (const opts of attempts) {
@@ -232,6 +251,9 @@ export function createSceneManager(container, options = {}) {
   const renderer = createRendererWithFallback()
   renderer.setPixelRatio(pixelRatio)
   renderer.setSize(width, height)
+  if (transparentBackground) {
+    renderer.setClearColor(0x000000, 0)
+  }
   renderer.outputColorSpace = THREE.SRGBColorSpace
   renderer.toneMapping = THREE.ACESFilmicToneMapping
   renderer.toneMappingExposure = 0.94
@@ -377,6 +399,7 @@ export function createSceneManager(container, options = {}) {
   contactShadow.rotation.x = -Math.PI / 2
   contactShadow.position.y = -4.81
   contactShadow.renderOrder = -1
+  if (transparentBackground) contactShadow.visible = false
   plinth.add(contactShadow)
   scene.add(plinth)
 
@@ -401,7 +424,13 @@ export function createSceneManager(container, options = {}) {
     const targetLed = new THREE.Color(ledHex)
 
     const { uTopColor, uMidColor, uBottomColor } = skyDome.uniforms
-    gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
+    gsap.killTweensOf([
+      uTopColor.value,
+      uMidColor.value,
+      uBottomColor.value,
+      ledMaterial.color,
+      ledMaterial.emissive,
+    ])
 
     if (instant) {
       uTopColor.value.copy(targetTop)
@@ -413,11 +442,41 @@ export function createSceneManager(container, options = {}) {
     }
 
     const dur = 0.9
-    gsap.to(uTopColor.value, { r: targetTop.r, g: targetTop.g, b: targetTop.b, duration: dur, ease: 'power2.out' })
-    gsap.to(uMidColor.value, { r: targetMid.r, g: targetMid.g, b: targetMid.b, duration: dur, ease: 'power2.out' })
-    gsap.to(uBottomColor.value, { r: targetBottom.r, g: targetBottom.g, b: targetBottom.b, duration: dur, ease: 'power2.out' })
-    gsap.to(ledMaterial.color, { r: targetLed.r, g: targetLed.g, b: targetLed.b, duration: dur, ease: 'power2.out' })
-    gsap.to(ledMaterial.emissive, { r: targetLed.r, g: targetLed.g, b: targetLed.b, duration: dur, ease: 'power2.out' })
+    gsap.to(uTopColor.value, {
+      r: targetTop.r,
+      g: targetTop.g,
+      b: targetTop.b,
+      duration: dur,
+      ease: 'power2.out',
+    })
+    gsap.to(uMidColor.value, {
+      r: targetMid.r,
+      g: targetMid.g,
+      b: targetMid.b,
+      duration: dur,
+      ease: 'power2.out',
+    })
+    gsap.to(uBottomColor.value, {
+      r: targetBottom.r,
+      g: targetBottom.g,
+      b: targetBottom.b,
+      duration: dur,
+      ease: 'power2.out',
+    })
+    gsap.to(ledMaterial.color, {
+      r: targetLed.r,
+      g: targetLed.g,
+      b: targetLed.b,
+      duration: dur,
+      ease: 'power2.out',
+    })
+    gsap.to(ledMaterial.emissive, {
+      r: targetLed.r,
+      g: targetLed.g,
+      b: targetLed.b,
+      duration: dur,
+      ease: 'power2.out',
+    })
   }
 
   // ===== Post-processing: bloom selektif (HANYA desktop & kualitas tinggi; HP langsung single-pass) =====
@@ -432,7 +491,7 @@ export function createSceneManager(container, options = {}) {
   const storedMaterials = new Map()
   const hiddenObjects = []
 
-  if (!isCompactViewport) {
+  if (!isCompactViewport && !transparentBackground) {
     try {
       bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.45, 0.6, 0.85)
       bloomComposer = new EffectComposer(renderer)
@@ -484,16 +543,21 @@ export function createSceneManager(container, options = {}) {
     }
   }
 
-  let useBloom = !isCompactViewport && qualityTier === 'tinggi' && Boolean(bloomComposer && finalComposer)
+  let useBloom =
+    !isCompactViewport && qualityTier === 'tinggi' && Boolean(bloomComposer && finalComposer)
 
   function applyQualityTier(nextTier, autoDegraded = false) {
-    const clean = nextTier === 'hemat' || nextTier === 'sedang' || nextTier === 'tinggi' ? nextTier : 'sedang'
+    const clean =
+      nextTier === 'hemat' || nextTier === 'sedang' || nextTier === 'tinggi' ? nextTier : 'sedang'
     // HP tidak pernah mengaktifkan bloom atau bayangan berat meski diminta 'tinggi'
     const effective = isCompactViewport && clean === 'tinggi' ? 'sedang' : clean
     qualityTier = effective
 
     const maxDpr = effective === 'hemat' ? 1.25 : effective === 'sedang' ? 1.5 : 2.0
-    pixelRatio = Math.min(window.devicePixelRatio || 1, isCompactViewport ? Math.min(1.5, maxDpr) : maxDpr)
+    pixelRatio = Math.min(
+      window.devicePixelRatio || 1,
+      isCompactViewport ? Math.min(1.5, maxDpr) : maxDpr,
+    )
     renderer.setPixelRatio(pixelRatio)
     if (bloomComposer) bloomComposer.setPixelRatio(pixelRatio)
     if (finalComposer) finalComposer.setPixelRatio(pixelRatio)
@@ -501,7 +565,8 @@ export function createSceneManager(container, options = {}) {
     const enableShadows = !isCompactViewport && effective !== 'hemat'
     renderer.shadowMap.enabled = enableShadows
     dirLight.castShadow = enableShadows
-    useBloom = !isCompactViewport && effective === 'tinggi' && Boolean(bloomComposer && finalComposer)
+    useBloom =
+      !isCompactViewport && effective === 'tinggi' && Boolean(bloomComposer && finalComposer)
 
     options.onQualityChange?.(effective, autoDegraded)
   }
@@ -644,14 +709,19 @@ export function createSceneManager(container, options = {}) {
       elapsed += delta
 
       // Monitor FPS hanya pada frame non-throttled agar tidak salah trigger auto-degrade
-      if (!isMobileAutoRotateIdle && qualityTier !== 'hemat' && wallDiffMs > 0 && wallDiffMs < 500) {
+      if (
+        !isMobileAutoRotateIdle &&
+        qualityTier !== 'hemat' &&
+        wallDiffMs > 0 &&
+        wallDiffMs < 500
+      ) {
         fpsSampleFrames++
         fpsSampleElapsedSec += wallDiffMs / 1000
         if (fpsSampleElapsedSec >= 0.75) {
           const avgFps = fpsSampleFrames / fpsSampleElapsedSec
-          if (avgFps < 28) {
+          if (avgFps < 18) {
             lowFpsDurationSec += fpsSampleElapsedSec
-            if (lowFpsDurationSec >= 3.0) {
+            if (lowFpsDurationSec >= 4.5) {
               lowFpsDurationSec = 0
               const nextTier = qualityTier === 'tinggi' ? 'sedang' : 'hemat'
               applyQualityTier(nextTier, true)
@@ -717,7 +787,13 @@ export function createSceneManager(container, options = {}) {
     labelRenderer.domElement.remove()
 
     const { uTopColor, uMidColor, uBottomColor } = skyDome.uniforms
-    gsap.killTweensOf([uTopColor.value, uMidColor.value, uBottomColor.value, ledMaterial.color, ledMaterial.emissive])
+    gsap.killTweensOf([
+      uTopColor.value,
+      uMidColor.value,
+      uBottomColor.value,
+      ledMaterial.color,
+      ledMaterial.emissive,
+    ])
 
     // Tunda pembersihan memori GPU (geometri, material, composer, renderer) ke macrotask berikutnya
     // dan hindari renderer.forceContextLoss() yang menyebabkan stall sinkron pada main thread Chrome.
