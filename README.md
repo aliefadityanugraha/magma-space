@@ -281,13 +281,13 @@ magma-space/
 
 ### Tim Pengembang
 
-Data di bawah merujuk pada daftar slot profil di `src/shared/components/DeveloperRosterSection.vue` (siap diperbarui dengan nama, institusi, dan tautan profil resmi anggota tim):
+Data di bawah merujuk pada daftar tim di `src/shared/components/DeveloperRosterSection.vue` (Universitas Dian Nuswantoro · Kediri, Jawa Timur):
 
-| No | Slot Profil (`DeveloperRosterSection.vue`) | Peran | Fokus Utama |
+| No | Nama | Peran | Fokus Utama |
 | :---: | :--- | :--- | :--- |
-| `01` | Nama Pengembang Pertama *(slot siap diisi)* | Frontend & GIS Architect | Peta interaktif multi-bahaya, integrasi layer PVMBG, dan Cek Desa |
-| `02` | Nama Pengembang Kedua *(slot siap diisi)* | 3D & Simulation Engineer | Diorama geologi 3D interaktif, glosarium 3D, dan Tas Siaga 72 Jam |
-| `03` | Nama Pengembang Ketiga *(slot siap diisi)* | Data & Mitigation Researcher | Kurasi 180 istilah geologi, alur evakuasi, dan kepatuhan data publik |
+| `01` | Alief Aditya Nugraha | Backend, 3D & Data API Engineer | Layanan backend Peta Siaga, integrasi data terbuka PVMBG, serta pemodelan diorama 3D gunung api dan Tas Siaga 72 Jam |
+| `02` | Tedo Haris Candra | UI/UX Designer & System Architect | Sistem desain antarmuka Peta Siaga, arsitektur informasi responsif, serta alur interaksi modul edukasi |
+| `03` | Moch. Misbach Hafist Afrizal | GIS Developer & Mitigation Researcher | Peta interaktif multi-bahaya, integrasi layer KRB & Cek Desa, rute evakuasi, serta kurasi 180 istilah geologi dan kepatuhan data publik |
 
 ### Atribusi Sumber Data & Peta Dasar
 
